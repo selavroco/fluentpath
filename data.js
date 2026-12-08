@@ -1182,7 +1182,7 @@ window.FP_CONTENT = {
       "sections": [
         {
           "title": "Section 1 · A course enquiry",
-          "voice": "en-GB",
+          "voice": "en-GB", "voice1": "f",
           "script": "Good morning, Hartwell Adult Learning. How can I help? I am calling about the evening photography course. Certainly. It starts on the twelfth of May and runs for six weeks. Classes are on Thursdays, from six fifteen until eight. The fee is one hundred and forty pounds, but that includes a printed workbook. You do not need to bring a camera for the first class; we begin with a phone photography exercise. The course is in Studio Three, beside the west entrance. Could you tell me the teacher's name? It is Daniel Price. There are still four places, but the early registration discount ends on Friday. You can register through our website or at the front desk. Please bring proof of your address when you register. Parking is free after five thirty in the small car park behind the building.",
           "questions": [
             {
@@ -1309,7 +1309,7 @@ window.FP_CONTENT = {
         },
         {
           "title": "Section 2 · City farm volunteer induction",
-          "voice": "en-GB",
+          "voice": "en-GB", "voice1": "f",
           "script": "Welcome to Greenway City Farm. My name is Ruth and I coordinate the volunteers. This short talk explains what your first morning will involve. We meet at the tool shed at nine o'clock, not at the main office, because the office is being painted. Please wear boots; the paths are muddy even in summer. You will be given gloves and a high-visibility vest, but you need to bring your own lunch. Tea and coffee are provided in the barn. In the first hour, I will show you where the animals are kept and explain the safety rules. After that, new volunteers usually work in the vegetable garden, weeding or watering. If you would prefer to work with the animals, tell me at the end of the tour. We also need help in the shop on Saturday mornings, serving customers and labelling produce. The farm is a charity, so all the money from the shop goes towards animal feed. One more thing: please sign the attendance book before you leave, as we report volunteer hours to the city council. If you cannot attend, send a message to the farm email address by eight o'clock on the morning of your shift.",
           "questions": [
             {
@@ -1438,7 +1438,9 @@ window.FP_CONTENT = {
         },
         {
           "title": "Section 3 · Planning a food waste project",
-          "voice": "en-GB",
+          "voice": "en-GB", "voice1": "f", "voice2": "m",
+          "script1": "So, for our psychology project, I think we should look at why households throw away food. How about: what makes people more likely to use leftovers? We can interview ten people and ask them to keep a diary for a week. Three days sounds realistic. We also need to record what food they throw out, not just what they say. Do we need ethical approval? Let us submit it on Monday then. I will write the questions this weekend. Wednesday at two in the library is fine. Oh, and remember the presentation is worth thirty percent of the mark.",
+          "script2": "Right. The brief says we need a clear research question, not just a general topic. That is better. But it might be too broad. We could focus on students living in shared flats. Good. A week might be too long. People will forget. What about three days? True. I can borrow the kitchen scales from the psychology lab. For interviews with adults, we need to submit a short form, but it is usually approved within two weeks. And I will check the lab timetable. Should we meet on Wednesday to review everything?",
           "script": "Mia: So, for our psychology project, I think we should look at why households throw away food. Liam: Right. The brief says we need a clear research question, not just a general topic. Mia: How about: what makes people more likely to use leftovers? Liam: That is better. But it might be too broad. We could focus on students living in shared flats. Mia: Good. We can interview ten people and ask them to keep a diary for a week. Liam: A week might be too long. People will forget. What about three days? Mia: Three days sounds realistic. We also need to record what food they throw out, not just what they say. Liam: True. I can borrow the kitchen scales from the psychology lab. Mia: Do we need ethical approval? Liam: For interviews with adults, we need to submit a short form, but it is usually approved within two weeks. Mia: Let us submit it on Monday then. I will write the questions this weekend. Liam: And I will check the lab timetable. Should we meet on Wednesday to review everything? Mia: Wednesday at two in the library is fine. Oh, and remember the presentation is worth thirty percent of the mark.",
           "questions": [
             {
@@ -1562,7 +1564,7 @@ window.FP_CONTENT = {
         },
         {
           "title": "Section 4 · Lecture on coastal erosion",
-          "voice": "en-GB",
+          "voice": "en-GB", "voice1": "m",
           "script": "In today's lecture I want to look at coastal erosion, and in particular why some cliffs retreat much faster than others. The first factor is the rock itself. Soft rocks such as clay wear away quickly, while granite can resist waves for centuries. The second factor is the shape of the coast. A bay focuses wave energy, so the sides of the bay are often eroded faster than the headland. The third factor is the supply of sand. Beaches act as a buffer, absorbing the force of the waves. When rivers are dammed or sand is removed for construction, the beach becomes narrower and the cliff is exposed. Sea defences can protect one stretch of coast, but they often move the problem along the shoreline. A sea wall may stop erosion in front of a town, yet the neighbouring beach can lose the sand that would otherwise have been carried along by currents. For this reason, planners increasingly prefer soft defences such as beach nourishment, where sand is added from elsewhere. This approach is cheaper in the short term, although it must be repeated every few years. Finally, sea level rise is making all of these processes more serious. Even a small increase allows waves to reach further inland during storms. Researchers now combine historical maps, aerial photographs and computer models to predict which sections are most at risk. Their results are used to decide where building should be avoided altogether.",
           "questions": [
             {

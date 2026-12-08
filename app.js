@@ -216,7 +216,7 @@ function exam(){
     source='<aside class="sheet-passage"><div class="passage-head"><span class="eyebrow">'+partLabel+' · '+esc(p.category.toUpperCase())+' · '+rangeLabel+'</span><h2>'+esc(p.title)+'</h2></div><div class="passage-body">'+p.passage+'</div></aside>';
   } else {
     var secObj=t.sections[s];
-    source='<aside class="sheet-passage listening-panel"><span class="eyebrow">'+partLabel+' · LISTENING · '+rangeLabel+'</span><h2>'+esc(secObj.title.replace(/^.*?· /,""))+'</h2><p>Listen once, then answer all '+count+' questions on this sheet. The transcript appears after submission.</p><button class="audio-play" data-action="audio" data-section="'+s+'"><span>\u25b6</span><b>Play section '+(s+1)+'</b><small>Browser speech \u00b7 replay allowed</small></button></aside>';
+    source='<aside class="sheet-passage listening-panel"><span class="eyebrow">'+partLabel+' · LISTENING · '+rangeLabel+'</span><h2>'+esc(secObj.title.replace(/^.*?· /,""))+'</h2><p>Listen once, then answer all '+count+' questions on this sheet. The transcript appears after submission.</p><button class="audio-play" data-action="audio" data-section="'+s+'"><span>\u25b6</span><b>Play section '+(s+1)+'</b><small>Natural British voice \u00b7 tap to stop</small></button></aside>';
   }
   var cards=secQs.map(function(q,k){
     var gn=start+k;
@@ -680,7 +680,87 @@ function accountModal(){
 }
 function renderAuthMode(m){authKind=m;var f=document.getElementById("accountForm");if(f)f.dataset.mode=m;var b=document.getElementById("authSubmit");if(b)b.textContent=m==="login"?"Sign in & sync →":"Create account & sync →";document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}
 function saveAccount(form){if(!server){saveLocalAccount(form,false);return;}var fd=new FormData(form),m=form.dataset.mode||"login",b=document.getElementById("authSubmit");b.disabled=true;b.textContent="Connecting…";fetch("/api/"+m,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:fd.get("email"),password:fd.get("password")})}).then(function(r){return r.json().then(function(x){if(!r.ok)throw Error(x.error||"Could not connect");return x;});}).then(function(x){csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);server=true;var local=S;S=Object.assign(fresh(),x.data||{});if(!S.profile)S.profile=local.profile;if(!S.attempts.length)S.attempts=local.attempts;if(!Object.keys(S.drafts||{}).length)S.drafts=local.drafts;save();modalRoot.innerHTML="";toast("Account connected and progress synced.");render();}).catch(function(e){toast(e.message);b.disabled=false;b.textContent=m==="login"?"Sign in & sync →":"Create account & sync →";});}
-function playAudio(i){var t=cur(),s=t&&t.sections[i];if(!s||!window.speechSynthesis){toast("Speech playback is not available in this browser.");return;}speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.script);u.lang=s.voice||"en-GB";u.rate=.94;speechSynthesis.speak(u);}
+var audioPlaying=false, audioSeq=0, audioIdx=0, audioFiles=[], audioTimer=null, audioObj=null;
+function sectionAudioFiles(s2){
+  if(s2.voice2){
+    var a=[],i;
+    for(i=1;i<=4;i++)a.push("audio/S3-"+i+".mp3");
+    for(i=1;i<=4;i++)a.push("audio/S3M-"+i+".mp3");
+    return a;
+  }
+  var n=s2.title.indexOf("Section 1")===0?6:s2.title.indexOf("Section 2")===0?8:s2.title.indexOf("Section 4")===0?11:0;
+  var pre=s2.title.indexOf("Section 1")===0?"S1":s2.title.indexOf("Section 2")===0?"S2":"S4";
+  var out=[];
+  for(var k=1;k<=n;k++)out.push("audio/"+pre+"-"+k+".mp3");
+  return out;
+}
+function playAudio(i){
+  var t=cur(),s2=t&&t.sections[i];
+  if(!s2){toast("Audio is not available for this section.");return;}
+  if(audioPlaying){stopAudio(false);return;}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  var btn=document.querySelector('[data-action="audio"][data-section="'+i+'"]');
+  var mySeq=++audioSeq;
+  function setBtn(txt,sub){
+    if(!btn)return;btn.disabled=false;
+    var bEl=btn.querySelector("b");if(bEl)bEl.textContent=txt;
+    var sm=btn.querySelector("small");if(sm)sm.textContent=sub;
+  }
+  audioPlaying=true;
+  audioFiles=sectionAudioFiles(s2);
+  audioIdx=0;
+  if(audioTimer)clearTimeout(audioTimer);
+  function step(){
+    if(!audioPlaying||mySeq!==audioSeq)return;
+    if(audioIdx>=audioFiles.length){
+      audioPlaying=false;
+      setBtn("Play section "+(i+1),"Natural voice \u00b7 tap Play to replay");
+      return;
+    }
+    var f=audioFiles[audioIdx++];
+    var a=new Audio();
+    a.preload="auto";
+    audioObj=a;
+    var done=false;
+    function fin(){
+      if(done)return;done=true;
+      audioTimer=setTimeout(step,180);
+    }
+    a.onended=fin;a.onerror=fin;
+    a.oncanplaythrough=function(){
+      if(!audioPlaying||mySeq!==audioSeq){fin();return;}
+      try{
+        var pr=a.play();
+        if(pr&&pr.catch)pr.catch(function(){});
+      }catch(e){}
+      var est=(a.duration&&isFinite(a.duration)?a.duration*1000+1500:9000);
+      setTimeout(fin,est);
+    };
+    a.src=f;
+    try{a.load();}catch(e){fin();}
+    setTimeout(function(){
+      if(done)return;
+      try{var pr2=a.play();if(pr2&&pr2.catch)pr2.catch(function(){});}catch(e){}
+      setTimeout(fin,9000);
+    },1800);
+  }
+  if(btn){btn.disabled=false;var bEl0=btn.querySelector("b");if(bEl0)bEl0.textContent="Playing\u2026 tap to stop";}
+  step();
+}
+function stopAudio(silent){
+  audioSeq++;
+  audioPlaying=false;
+  audioIdx=0;
+  if(audioTimer)clearTimeout(audioTimer);
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  if(audioObj){try{audioObj.pause();audioObj.currentTime=0;}catch(e){}audioObj=null;}
+  if(!silent){
+    document.querySelectorAll('[data-action="audio"]').forEach(function(bn){
+      bn.disabled=false;var bb=bn.querySelector("b");if(bb&&/^(Playing|Loading voice|Now the second speaker)/.test(bb.textContent))bb.textContent=bb.textContent.replace(/^(Playing|Loading voice|Now the second speaker).*/,"Play section");
+      var sm2=bn.querySelector("small");if(sm2)sm2.textContent="Natural voice \u00b7 replay allowed";
+    });
+  }
+}
 function aiHelp(){modal("Enable full AI feedback",'<p class="modal-lead">On this public site the built-in checker works instantly. For full AI feedback you can paste a personal OpenAI key in Settings (stored only in this browser), or run the local server with OPENAI_API_KEY=your-key.</p><div class="setup-steps"><code>OPENAI_API_KEY=your-key</code><p>PowerShell: $env:OPENAI_API_KEY="your-key"; node server.js</p></div>');}
 function bandRaw(n){var t=[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];for(var i=0;i<t.length;i++)if(n>=t[i][0])return t[i][1];return 1;}
 async function init(){try{if(location.protocol!=="file:"&&!staticHost()&&!location.search.includes("preview=local")){var r=await fetch("/api/session",{credentials:"same-origin"});if(r.ok){var x=await r.json();if(x.authenticated){server=true;csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);var d=await fetch("/api/data",{credentials:"same-origin"});if(d.ok){var q=await d.json();S=Object.assign(fresh(),q.data||{});S.settings=Object.assign({theme:"light"},S.settings||{});S.attempts=Array.isArray(S.attempts)?S.attempts:[];S.drafts=S.drafts||{};S.vocab=Array.isArray(S.vocab)?S.vocab:[];S.plan=S.plan||{target:"",date:"",days:[]};S.memo=S.memo||{};}}}}}catch(e){server=false;}var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings"].indexOf(p)>=0)page=p;render();maybeAuthGate();}
