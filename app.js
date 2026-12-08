@@ -104,7 +104,7 @@ function applyLangToNodes(){
 var C=window.FP_CONTENT||{},tests=C.tests||[],app=document.getElementById("view"),root=document.getElementById("modalRoot"),KEY="fluentpath.local.v3";
 function fresh(){return {profile:null,settings:{theme:"light",accent:"sage",dailyGoal:20,reminders:false,reminderTime:"19:00"},attempts:[],drafts:{},vocab:[],plan:{target:"",date:"",days:[]},memo:{}};}
 function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x){var o=JSON.parse(localStorage.getItem("fluentpath.local.v2")||"null");x=fresh();if(o){x.profile=o.profile||null;x.attempts=(o.attempts||[]).filter(function(a){return a.skill&&a.estimatedBand;});}}x=x||fresh();x.settings=Object.assign({theme:"light"},x.settings||{});x.attempts=Array.isArray(x.attempts)?x.attempts:[];x.drafts=x.drafts||{};x.vocab=Array.isArray(x.vocab)?x.vocab:[];x.plan=x.plan||{target:"",date:"",days:[]};x.memo=x.memo||{};return x;}catch(e){return fresh();}}
-var S=load(),page="home",run=null,server=false,csrf="",account="",ai=false,wp=null,wf="task1",wq="",wcat="All",ci=0,mode="cue",fullStep=0,cq="",ccat="All",rec=null,stream=null,parts=[],blob=null,blobUrl="",recSec=0,lastTranscript="",recog=null,examTick,recTick,writeInt=null,writeLeft=0,authKind="login",mockFilter="All",game=null,gameTick=null,pendingPhoto=null;
+var S=load(),page="home",run=null,server=false,csrf="",account="",ai=false,wp=null,wf="task1",wq="",wcat="All",ci=0,mode="cue",fullStep=0,cq="",ccat="All",rec=null,stream=null,parts=[],blob=null,blobUrl="",recSec=0,lastTranscript="",recog=null,examTick,recTick,writeInt=null,writeLeft=0,authKind="login",mockFilter="All",game=null,gameTick=null,pendingPhoto=null,audioSeqN=0,audioMidTimer=null,audioPreTimer=null;
 function nextInterval(level){ var levels=[1,3,7,14,30]; return levels[Math.min(level,levels.length-1)]||1; }
 function reviewWord(id,grade){ var w=S.vocab.find(function(x){return x.id===id;}); if(!w)return; var now=Date.now(); if(grade===1){ w.level=Math.min(w.level+1,5); }else{ w.level=Math.max(w.level-1,0); } w.nextReview=now+nextInterval(w.level)*86400000; w.lastReview=now; save(); }
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -118,7 +118,7 @@ function nav(p){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);
 function modal(t,h){root.innerHTML='<div class="modal-backdrop" data-action="close"><section class="modal"><button class="modal-x" data-action="close" aria-label="Close">×</button><p class="eyebrow">FLUENTPATH</p><h2>'+esc(t)+'</h2><div class="modal-body">'+h+'</div></section></div>';}
 function heading(k,t,s,x){return '<div class="page-heading"><div><span class="eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
 function latest(s){return S.attempts.filter(function(a){return a.skill===s&&Number.isFinite(Number(a.estimatedBand));}).sort(function(a,b){return new Date(b.date)-new Date(a.date);})[0]||null;}
-function chrome(){var n=S.profile&&S.profile.name?S.profile.name:"Your profile",i=n==="Your profile"?"F":n.charAt(0).toUpperCase();document.getElementById("sidebarName").innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"");document.getElementById("sidebarGoal").textContent=S.profile&&S.profile.target?"Target band "+S.profile.target:"Set your IELTS goal";var avHtml=avatarInner(S.profile||{name:n});document.getElementById("avatarInitial").innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n==="Your profile"?"Profile":n.split(" ")[0];document.getElementById("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date());document.body.classList.toggle("theme-dark",S.settings.theme==="dark");document.getElementById("themeToggle").innerHTML='<img class="theme-logo-img" src="logo.svg" alt="" '+(S.settings.theme==="dark"?'style="filter:invert(1)"':"")+'>';document.getElementById("accountButton").innerHTML=(server||currentLocalUser())?"Synced ✓":"Save &amp; sync ↗";document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
+function chrome(){var n=S.profile&&S.profile.name?S.profile.name:"Your profile",i=n==="Your profile"?"F":n.charAt(0).toUpperCase();document.getElementById("sidebarName").innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"");document.getElementById("sidebarGoal").textContent=S.profile&&S.profile.target?"Target band "+S.profile.target:"Set your IELTS goal";var avHtml=avatarInner(S.profile||{name:n});document.getElementById("avatarInitial").innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n==="Your profile"?"Profile":n.split(" ")[0];document.getElementById("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date());document.body.classList.toggle("theme-dark",S.settings.theme==="dark");applyAccent();document.getElementById("themeToggle").innerHTML='<img class="theme-logo-img" src="logo.svg" alt="" '+(S.settings.theme==="dark"?'style="filter:invert(1)"':"")+'>';document.getElementById("accountButton").innerHTML=(server||currentLocalUser())?"Synced ✓":"Save &amp; sync ↗";document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
 function L(en,ru,uz){return CURRENT_LANG==="uz"?(uz||ru||en):CURRENT_LANG==="ru"?ru:en;}
 function greeting(n){
   var h=new Date().getHours();
@@ -216,7 +216,7 @@ function exam(){
     source='<aside class="sheet-passage"><div class="passage-head"><span class="eyebrow">'+partLabel+' · '+esc(p.category.toUpperCase())+' · '+rangeLabel+'</span><h2>'+esc(p.title)+'</h2></div><div class="passage-body">'+p.passage+'</div></aside>';
   } else {
     var secObj=t.sections[s];
-    source='<aside class="sheet-passage listening-panel"><span class="eyebrow">'+partLabel+' · LISTENING · '+rangeLabel+'</span><h2>'+esc(secObj.title.replace(/^.*?· /,""))+'</h2><p>Listen once, then answer all '+count+' questions on this sheet. The transcript appears after submission.</p><button class="audio-play" data-action="audio" data-section="'+s+'"><span>\u25b6</span><b>Play section '+(s+1)+'</b><small>Natural British voice \u00b7 tap to stop</small></button></aside>';
+    source='<aside class="sheet-passage listening-panel"><span class="eyebrow">'+partLabel+' \u00b7 LISTENING \u00b7 '+rangeLabel+'</span><h2>'+esc(secObj.title.replace(/^.*?· /,""))+'</h2><p>Read the '+count+' questions on this sheet first. When you tap Play, the audio starts after a short reading pause, then plays again after a short pause halfway through \u2014 just like the real IELTS test. The transcript appears after submission.</p><button class="audio-play" data-action="audio" data-section="'+s+'" data-testid="listen-play"><span>\u25b6</span><b>Play section '+(s+1)+'</b><small>Natural British voice \u00b7 tap to stop</small></button><div class="listen-status" id="listenStatus" aria-live="polite"></div></aside>';
   }
   var cards=secQs.map(function(q,k){
     var gn=start+k;
@@ -411,7 +411,7 @@ function plan(){
 }
 function vocab(){
   var now=Date.now(), due=S.vocab.filter(function(w){return w.nextReview<=now;});
-  var cards=S.vocab.map(function(w){var overdue=w.nextReview<=now;return '<div class="vocab-card"><div class="vocab-word">'+esc(w.word)+'</div><div class="vocab-translate">'+esc(w.translation||"")+'</div>'+(w.example?'<div class="vocab-example">'+esc(w.example)+'</div>':"")+'<div class="vocab-actions"><button data-action="vocab-review" data-id="'+w.id+'" class="btn btn-primary btn-sm">'+(overdue?'Review':'Known')+'</button><button data-action="vocab-delete" data-id="'+w.id+'" class="btn btn-outline btn-sm">Delete</button></div></div>';}).join("");
+  var cards=S.vocab.map(function(w){var overdue=w.nextReview<=now;return '<div class="vocab-card"><div class="vocab-word">'+esc(w.word)+' <button class="speak-btn" data-action="vocab-speak" data-id="'+w.id+'" title="Listen" aria-label="Listen to word">\u25b6</button></div><div class="vocab-translate">'+esc(w.translation||"")+'</div>'+(w.example?'<div class="vocab-example">'+esc(w.example)+'</div>':"")+'<div class="vocab-actions"><button data-action="vocab-review" data-id="'+w.id+'" class="btn btn-primary btn-sm">'+(overdue?'Review':'Known')+'</button><button data-action="vocab-delete" data-id="'+w.id+'" class="btn btn-outline btn-sm">Delete</button></div></div>';}).join("");
   app.innerHTML=heading(t('vocab.kicker'),t('vocab.title'),t('vocab.subtitle'))+'<div style="display:flex;gap:10px;margin-bottom:16px"><label style="flex:1"><input id="vocabWord" placeholder="Word"></label><label style="flex:1"><input id="vocabTrans" placeholder="Translation"></label><label style="flex:1"><input id="vocabEx" placeholder="Example"></label><button class="btn btn-primary" data-action="vocab-add">'+t('vocab.saveWord')+'</button></div><div class="vocab-grid">'+(S.vocab.length?cards:'<div class="empty-box">'+t('vocab.noWords')+'</div>')+'</div><div style="margin-top:14px"><span class="badge">'+S.vocab.length+' words</span><span class="badge accent">'+due.length+' due</span></div>';
 }
 var GAME_WORDS=[
@@ -540,17 +540,47 @@ function games(){
 function tools(){
   app.innerHTML=heading(t('tools.kicker'),t('tools.title'),t('tools.subtitle'))+'<div class="tools-grid"><div class="tool-card"><h3>IELTS band score calculator</h3><p>Average your four skill bands.</p><div class="calc-row"><input id="calcL" placeholder="Listening 0-40"><input id="calcR" placeholder="Reading 0-40"></div><div class="calc-row"><input id="calcW" placeholder="Writing 0-9"><input id="calcS" placeholder="Speaking 0-9"></div><button class="btn btn-primary" data-action="calc-band">Calculate</button><div class="calc-result" id="calcResult"></div></div><div class="tool-card"><h3>Listening score calculator</h3><p>Get your Listening band from correct answers out of 40.</p><div class="calc-row"><input id="calcListening" placeholder="Correct answers 0-40"></div><button class="btn btn-primary" data-action="calc-listening">Calculate</button><div class="calc-result" id="calcListeningResult"></div></div><div class="tool-card"><h3>Reading score calculator</h3><p>Get your Academic Reading band from correct answers out of 40.</p><div class="calc-row"><input id="calcReading" placeholder="Correct answers 0-40"></div><button class="btn btn-primary" data-action="calc-reading">Calculate</button><div class="calc-result" id="calcReadingResult"></div></div></div>';
 }
+function overallBand(){
+  var skills=["Listening","Reading","Writing","Speaking"],vals=skills.map(function(sk){var x=latest(sk);return x?Number(x.estimatedBand):null;});
+  var known=vals.map(function(v){return v!==null&&v!==undefined;});
+  if(!known.every(Boolean))return null;
+  var avg=vals.reduce(function(a,b){return a+b;},0)/4;
+  return Math.round(avg*2)/2;
+}
+function certName(){return (S.profile&&S.profile.name)||"IELTS Learner";}
+function certHTML(){
+  var ob=overallBand();
+  var skills=["Listening","Reading","Writing","Speaking"];
+  var chips=skills.map(function(sk){var x=latest(sk);return '<div class="cert-skill"><span>'+sk+'</span><b>'+(x?Number(x.estimatedBand).toFixed(1):"\u2014")+'</b></div>';}).join("");
+  var bandTxt=ob!==null?ob.toFixed(1):"\u2014";
+  return '<section class="cert-card" id="certCard"><div class="cert-head"><img class="cert-logo" src="logo.svg" alt=""><div><b>Fluentpath</b><small>by selvaro</small></div><span class="cert-badge">IELTS PRACTICE CERTIFICATE</span></div><h2>Certificate of practice</h2><p class="cert-name">This certifies that <b>'+esc(certName())+'</b> completed practice mocks on Fluentpath.</p><div class="cert-band">'+bandTxt+'</div><p class="cert-band-label">Overall practice band (average of latest Listening, Reading, Writing and Speaking)</p><div class="cert-skills">'+chips+'</div><p class="cert-note">Unofficial practice estimate \u00b7 not an official IELTS result \u00b7 '+esc(date(Date.now()))+'</p><div class="cert-actions"><button class="btn btn-primary" data-action="share-cert">Share certificate</button><button class="btn btn-outline" data-action="print-cert">Print / Save PDF</button></div></section>';
+}
 function results(){
   var names=["Listening","Reading","Writing","Speaking"],cards=names.map(function(s){var x=latest(s);return '<div class="score-skill"><small>'+s.toUpperCase()+'</small><b>'+(x?Number(x.estimatedBand).toFixed(1):"—")+'</b><span>'+(x?"Latest · "+date(x.date):"No assessed practice")+'</span></div>';}).join("");
   var rows=S.attempts.map(function(x){return '<div class="history-row"><div class="history-date">'+date(x.date)+'</div><div class="history-main"><b>'+esc(x.title)+'</b><small>'+x.skill+(x.rawScore!=null?" · "+x.rawScore+" / 40":" · AI estimate")+'</small></div><strong>'+Number(x.estimatedBand).toFixed(1)+'</strong></div>';}).join("");
-  app.innerHTML=heading(t('results.kicker'),t('results.title'),t('results.subtitle'))+'<div class="score-skill-grid">'+cards+'</div><section class="history-panel surface"><span class="eyebrow">YOUR ATTEMPTS</span><h2>Practice history</h2>'+(rows||'<div class="empty-box">Complete a mock or request AI feedback to see a result.</div>')+'</section><p class="score-disclaimer">All scores are estimates, not official IELTS results.</p>';
+  app.innerHTML=heading(t('results.kicker'),t('results.title'),t('results.subtitle'))+'<div class="score-skill-grid">'+cards+'</div>'+certHTML()+'<section class="history-panel surface"><span class="eyebrow">YOUR ATTEMPTS</span><h2>Practice history</h2>'+(rows||'<div class="empty-box">Complete a mock or request AI feedback to see a result.</div>')+'</section><p class="score-disclaimer">All scores are estimates, not official IELTS results.</p>';
 }
 function profile(){
   var p=S.profile||{name:"",target:"7.0",level:"",date:"",minutes:20};
   app.innerHTML=heading(t('profile.kicker'),t('profile.title'),t('profile.subtitle'))+'<form id="profileForm" class="profile-form surface"><span class="eyebrow">YOUR IELTS GOAL</span><div class="profile-avatar-row"><span class="avatar avatar-lg" id="profileAvatar">'+avatarInner(p)+'</span><div><b>'+esc(p.name||"Your profile")+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"")+'</b><small>'+(isVerified()?"Verified account":"Guest profile \u2014 create an email account to get the verified tick")+'</small><div class="photo-actions"><label class="btn btn-outline btn-sm photo-upload">Upload photo<input id="photoInput" type="file" accept="image/*"></label><button type="button" class="btn btn-outline btn-sm" data-action="remove-photo">Remove</button></div></div></div><div class="form-grid"><label>Your name<input name="name" value="'+esc(p.name)+'"></label><label>Target band<select name="target">'+["6.0","6.5","7.0","7.5","8.0","8.5","9.0"].map(function(x){return '<option '+(p.target===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></label><label>English level<select name="level">'+["Beginner","Elementary","Intermediate","Upper Intermediate","Advanced"].map(function(x){return '<option '+(p.level===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></label><label>Exam date<input name="date" type="date" value="'+esc(p.date)+'"></label><label>Daily study time<select name="minutes">'+[20,30,45,60,90,120,150,180].map(function(x){return '<option value="'+x+'" '+(Number(p.minutes)===x?"selected":"")+'>'+x+' min'+(x===60?" (1 hour)":x===120?" (2 hours)":x===180?" (3 hours)":"")+'</option>';}).join("")+'</select></label></div><button class="btn btn-primary">Save profile →</button></form>';
 }
 function settings(){
-  app.innerHTML=heading(t('settings.kicker'),t('settings.title'),t('settings.subtitle'))+'<section class="settings-card surface"><h2>Colour theme</h2><button class="btn btn-outline" data-action="theme" data-value="light">Light · forest and ivory</button> <button class="btn btn-outline" data-action="theme" data-value="dark">Dark · juniper and moss</button></section><section class="settings-card surface"><h2>Language</h2><button class="btn btn-outline" data-action="lang" data-value="en">English</button> <button class="btn btn-outline" data-action="lang" data-value="ru">Русский</button> <button class="btn btn-outline" data-action="lang" data-value="uz">O\u2018zbek</button></section><section class="settings-card surface"><h2>AI scoring</h2><p>'+(ai?"Configured on server ✓":"Public site: the built-in checker works instantly. For full AI, add your personal OpenAI key below (stored only in this browser) or run the server with OPENAI_API_KEY.")+'</p><label class="ai-key-label">Personal OpenAI API key<input id="aiKeyInput" type="password" autocomplete="off" placeholder="sk-... (optional)"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-ai-key">Save key</button><button class="btn btn-outline btn-sm" data-action="clear-ai-key">Remove key</button></div></section><section class="settings-card surface"><h2>Clear local data</h2><button class="btn btn-danger" data-action="clear-data">Clear this browser\'s profile and attempts</button></section>';
+  app.innerHTML=heading(t('settings.kicker'),t('settings.title'),t('settings.subtitle'))+'<section class="settings-card surface"><h2>Colour theme</h2><button class="btn btn-outline" data-action="theme" data-value="light">Light · forest and ivory</button> <button class="btn btn-outline" data-action="theme" data-value="dark">Dark · juniper and moss</button></section><section class="settings-card surface"><h2>Accent colour</h2><div class="accent-row"><button class="accent-swatch" data-action="accent" data-value="coral" title="Coral"><i style="background:#ff4d4d"></i><span>Coral</span></button><button class="accent-swatch" data-action="accent" data-value="violet" title="Violet"><i style="background:#7c3aed"></i><span>Violet</span></button><button class="accent-swatch" data-action="accent" data-value="ocean" title="Ocean"><i style="background:#2563eb"></i><span>Ocean</span></button><button class="accent-swatch" data-action="accent" data-value="teal" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button class="accent-swatch" data-action="accent" data-value="amber" title="Amber"><i style="background:#d97706"></i><span>Amber</span></button><button class="accent-swatch" data-action="accent" data-value="pink" title="Pink"><i style="background:#db2777"></i><span>Pink</span></button></div></section><section class="settings-card surface"><h2>Language</h2><button class="btn btn-outline" data-action="lang" data-value="en">English</button> <button class="btn btn-outline" data-action="lang" data-value="ru">Русский</button> <button class="btn btn-outline" data-action="lang" data-value="uz">O\u2018zbek</button></section><section class="settings-card surface"><h2>AI scoring</h2><p>'+(ai?"Configured on server ✓":"Public site: the built-in checker works instantly. For full AI, add your personal OpenAI key below (stored only in this browser) or run the server with OPENAI_API_KEY.")+'</p><label class="ai-key-label">Personal OpenAI API key<input id="aiKeyInput" type="password" autocomplete="off" placeholder="sk-... (optional)"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-ai-key">Save key</button><button class="btn btn-outline btn-sm" data-action="clear-ai-key">Remove key</button></div></section><section class="settings-card surface"><h2>Clear local data</h2><button class="btn btn-danger" data-action="clear-data">Clear this browser\'s profile and attempts</button></section>';
+}
+var ACCENTS={coral:{a:"#ff4d4d",s:"#ffe6e6",p:"#a855f7"},violet:{a:"#7c3aed",s:"#ede9fe",p:"#ff4d4d"},ocean:{a:"#2563eb",s:"#dbeafe",p:"#06b6d4"},teal:{a:"#0d9488",s:"#ccfbf1",p:"#4f46e5"},amber:{a:"#d97706",s:"#fef3c7",p:"#e11d48"},pink:{a:"#db2777",s:"#fce7f3",p:"#8b5cf6"}};
+function applyAccent(){
+  var key=(S.settings&&S.settings.accent)||"coral";
+  var ac=ACCENTS[key]||ACCENTS.coral;
+  var r=document.documentElement.style;
+  r.setProperty("--accent",ac.a);
+  r.setProperty("--accent-soft",ac.s);
+  r.setProperty("--accent-purple",ac.p);
+  r.setProperty("--accent-purple-soft",ac.s);
+}
+function speakWord(w){
+  if(!w)return;
+  try{stopAudio(true);}catch(e){}
+  if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u);}
 }
 function render(){chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
 document.addEventListener("click",function(e){
@@ -593,6 +623,10 @@ document.addEventListener("click",function(e){
   if(a==="back-games"){clearInterval(gameTick);game=null;games();return;}
   if(a==="save-ai-key"){var ki=document.getElementById("aiKeyInput");var kv=ki?ki.value.trim():"";if(!kv){toast("Paste a key first.");return;}localStorage.setItem('fp.openaiKey',kv);toast("AI key saved in this browser.");return;}
   if(a==="clear-ai-key"){localStorage.removeItem('fp.openaiKey');var ki2=document.getElementById("aiKeyInput");if(ki2)ki2.value="";toast("AI key removed.");return;}
+  if(a==="accent"){S.settings.accent=b.dataset.value;save();render();return;}
+  if(a==="vocab-speak"){var vw=S.vocab.find(function(x){return x.id===b.dataset.id;});if(vw)speakWord(vw.word+(vw.example?". "+vw.example:""));return;}
+  if(a==="share-cert"){var ob=overallBand();var txt="Fluentpath IELTS practice certificate \u00b7 "+certName()+" \u00b7 Overall practice band: "+(ob!==null?ob.toFixed(1):"\u2014")+" \u00b7 https://selavroco.github.io/fluentpath/";if(navigator.share){navigator.share({title:"Fluentpath certificate",text:txt}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("Certificate text copied \u2014 paste it anywhere to share.");});}else{toast(txt);}return;}
+  if(a==="print-cert"){window.print();return;}
   if(a==="theme"){S.settings.theme=b.dataset.value;save();render();return;}
   if(a==="lang"){setLang(b.dataset.value);return;}
   if(a==="setup-ai"){aiHelp();return;}
@@ -680,8 +714,13 @@ function accountModal(){
 }
 function renderAuthMode(m){authKind=m;var f=document.getElementById("accountForm");if(f)f.dataset.mode=m;var b=document.getElementById("authSubmit");if(b)b.textContent=m==="login"?"Sign in & sync →":"Create account & sync →";document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}
 function saveAccount(form){if(!server){saveLocalAccount(form,false);return;}var fd=new FormData(form),m=form.dataset.mode||"login",b=document.getElementById("authSubmit");b.disabled=true;b.textContent="Connecting…";fetch("/api/"+m,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:fd.get("email"),password:fd.get("password")})}).then(function(r){return r.json().then(function(x){if(!r.ok)throw Error(x.error||"Could not connect");return x;});}).then(function(x){csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);server=true;var local=S;S=Object.assign(fresh(),x.data||{});if(!S.profile)S.profile=local.profile;if(!S.attempts.length)S.attempts=local.attempts;if(!Object.keys(S.drafts||{}).length)S.drafts=local.drafts;save();modalRoot.innerHTML="";toast("Account connected and progress synced.");render();}).catch(function(e){toast(e.message);b.disabled=false;b.textContent=m==="login"?"Sign in & sync →":"Create account & sync →";});}
-var audioPlaying=false, audioSeq=0, audioIdx=0, audioFiles=[], audioTimer=null, audioObj=null;
+var audioPlaying=false, audioSeq=0, audioIdx=0, audioFiles=[], audioTimer=null, audioObj=null, audioMidTimer=null, audioPreTimer=null, audioOnEnd=null, audioStatusFn=null;
 function sectionAudioFiles(s2){
+  if(!s2)return [];
+  if(s2.audioFiles){
+    if(s2.voice2)return (s2.audioFiles.f||[]).concat(s2.audioFiles.m||[]);
+    return (s2.audioFiles||[]).slice();
+  }
   if(s2.voice2){
     var a=[],i;
     for(i=1;i<=4;i++)a.push("S3-"+i+".mp3");
@@ -693,6 +732,10 @@ function sectionAudioFiles(s2){
   var out=[];
   for(var k=1;k<=n;k++)out.push(pre+"-"+k+".mp3");
   return out;
+}
+function listenStatus(msg){
+  var el=document.getElementById("listenStatus");
+  if(el)el.textContent=msg;
 }
 function playAudio(i){
   var t=cur(),s2=t&&t.sections[i];
@@ -710,11 +753,14 @@ function playAudio(i){
   audioFiles=sectionAudioFiles(s2);
   audioIdx=0;
   if(audioTimer)clearTimeout(audioTimer);
+  if(audioMidTimer)clearTimeout(audioMidTimer);
+  if(audioPreTimer)clearTimeout(audioPreTimer);
   function step(){
     if(!audioPlaying||mySeq!==audioSeq)return;
     if(audioIdx>=audioFiles.length){
       audioPlaying=false;
       setBtn("Play section "+(i+1),"Natural voice \u00b7 tap Play to replay");
+      listenStatus("Section finished. You can replay it or move to the next part.");
       return;
     }
     var f=audioFiles[audioIdx++];
@@ -724,9 +770,29 @@ function playAudio(i){
     var done=false;
     function fin(){
       if(done)return;done=true;
-      audioTimer=setTimeout(step,180);
+      if(!audioPlaying||mySeq!==audioSeq)return;
+      if(audioIdx>=audioFiles.length){
+        audioTimer=setTimeout(step,180);
+      }else if(audioIdx===Math.ceil(audioFiles.length/2)){
+        audioTimer=setTimeout(step,180);
+      }else{
+        audioTimer=setTimeout(step,180);
+      }
     }
-    a.onended=fin;a.onerror=fin;
+    a.onended=function(){
+      if(!audioPlaying||mySeq!==audioSeq){fin();return;}
+      if(audioIdx===Math.ceil(audioFiles.length/2)&&audioIdx<audioFiles.length){
+        listenStatus("Pause \u2014 read the remaining questions ("+audioFiles.length+" parts in total).");
+        audioMidTimer=setTimeout(function(){
+          if(!audioPlaying||mySeq!==audioSeq)return;
+          listenStatus("Audio continues\u2026");
+          fin();
+        },20000);
+      }else{
+        fin();
+      }
+    };
+    a.onerror=fin;
     a.oncanplaythrough=function(){
       if(!audioPlaying||mySeq!==audioSeq){fin();return;}
       try{
@@ -745,15 +811,23 @@ function playAudio(i){
     },1800);
   }
   if(btn){btn.disabled=false;var bEl0=btn.querySelector("b");if(bEl0)bEl0.textContent="Playing\u2026 tap to stop";}
-  step();
+  listenStatus("Reading time \u2014 look through the questions on this sheet\u2026");
+  audioPreTimer=setTimeout(function(){
+    if(!audioPlaying||mySeq!==audioSeq)return;
+    listenStatus("Audio is playing\u2026 tap the button to stop.");
+    step();
+  },20000);
 }
 function stopAudio(silent){
   audioSeq++;
   audioPlaying=false;
   audioIdx=0;
   if(audioTimer)clearTimeout(audioTimer);
+  if(audioMidTimer)clearTimeout(audioMidTimer);
+  if(audioPreTimer)clearTimeout(audioPreTimer);
   if(window.speechSynthesis)speechSynthesis.cancel();
   if(audioObj){try{audioObj.pause();audioObj.currentTime=0;}catch(e){}audioObj=null;}
+  listenStatus("");
   if(!silent){
     document.querySelectorAll('[data-action="audio"]').forEach(function(bn){
       bn.disabled=false;var bb=bn.querySelector("b");if(bb&&/^(Playing|Loading voice|Now the second speaker)/.test(bb.textContent))bb.textContent=bb.textContent.replace(/^(Playing|Loading voice|Now the second speaker).*/,"Play section");

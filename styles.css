@@ -993,6 +993,10 @@ body.theme-dark .bg-decor span{opacity:.14}
 .sidebar-collapsed .avatar{width:38px;height:38px;font-size:15px}
 .sidebar-collapsed .sidebar-toggle{right:-13px}
 body.theme-dark .sidebar-collapsed .nav-item.active{background:#2b2145}
+body.theme-dark .cert-card{background:linear-gradient(135deg,#111c31,#1b2440);color:#e8effc;border-color:#3b4f78}
+body.theme-dark .cert-skill{background:#16263f;border-color:#24365a;color:#e8effc}
+body.theme-dark .listen-status{color:#c084fc}
+body.theme-dark .accent-swatch{background:#16263f;color:#c7d4ee;border-color:#24365a}
 
 @media(min-width:901px){
   .sidebar-collapsed .main-area{margin-left:78px}
@@ -1007,3 +1011,32 @@ body.theme-dark .sidebar-collapsed .nav-item.active{background:#2b2145}
   .sidebar-collapsed .nav-item span:not(.nav-icon){display:inline}
   .sidebar-collapsed .main-area{margin-left:0}
 }
+
+/* ===== v4: certificate, accents, listening status, vocab speak ===== */
+.cert-card{margin:22px 0;padding:30px 34px;border-radius:20px;background:linear-gradient(135deg,#fff7ed,#f5f3ff 55%,#eff6ff);border:2px solid #ddd6fe;box-shadow:0 14px 36px rgba(124,58,237,.14);text-align:center;position:relative;overflow:hidden}
+.cert-card:before{content:"IELTS";position:absolute;right:18px;top:6px;font-size:74px;font-weight:900;color:#7c3aed;opacity:.07;transform:rotate(6deg)}
+.cert-head{display:flex;align-items:center;gap:12px;text-align:left;position:relative}
+.cert-logo{width:52px;height:52px;border-radius:12px}
+.cert-head b{display:block;font-size:21px;line-height:1.1}
+.cert-head small{display:block;font-size:12px;color:#7c3aed;font-weight:800;letter-spacing:1px}
+.cert-badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#fff;background:linear-gradient(135deg,#ff4d4d,#a855f7);padding:8px 13px;border-radius:20px}
+.cert-card h2{font-size:32px;margin:16px 0 6px;letter-spacing:-.5px}
+.cert-name{font-size:17px;color:#475569;margin:0 auto 8px;max-width:560px;line-height:1.6}
+.cert-band{font-size:clamp(64px,9vw,104px);font-weight:900;line-height:1;color:var(--accent-purple);margin:8px 0 2px}
+.cert-band-label{font-size:13px;color:var(--muted);margin:0 0 18px}
+.cert-skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto 16px}
+.cert-skill{background:#fff;border:1px solid var(--border);border-radius:13px;padding:13px 8px}
+.cert-skill span{display:block;font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+.cert-skill b{display:block;font-size:26px;margin-top:3px;color:var(--ink)}
+.cert-note{font-size:12px;color:var(--muted)}
+.cert-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.accent-row{display:flex;gap:10px;flex-wrap:wrap}
+.accent-swatch{display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid var(--border);border-radius:26px;background:var(--surface);font-size:14px;font-weight:700;color:var(--ink)}
+.accent-swatch i{width:20px;height:20px;border-radius:50%;display:block;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.accent-swatch:hover{border-color:var(--accent-purple)}
+.listen-status{min-height:22px;margin-top:12px;font-size:14px;font-weight:800;color:#6d28d9}
+.audio-play{width:100%;text-align:left}
+.speak-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff4d4d,#a855f7);color:#fff;font-size:13px;margin-left:8px;vertical-align:middle;box-shadow:0 4px 12px rgba(168,85,247,.35)}
+.speak-btn:hover{transform:scale(1.08)}
+@media(max-width:640px){.cert-skills{grid-template-columns:repeat(2,minmax(0,1fr))}.cert-card{padding:22px 18px}.cert-badge{display:none}}
+@media print{body>*:not(#view){display:none!important}.cert-actions{display:none!important}.sidebar,.topbar,.mobile-nav,.bg-decor,.journey-line{display:none!important}.main-area{margin:0!important}}
