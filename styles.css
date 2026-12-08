@@ -885,3 +885,89 @@ body{font-size:17px;background:#ffffff}
 .plan-day{display:grid;grid-template-columns:112px minmax(0,1fr) 46px;gap:16px;align-items:start}
 .plan-day small{display:block;line-height:1.6}
 @media(max-width:700px){.plan-day{grid-template-columns:1fr}}
+
+/* ===== v3: whole-part sheet (passage left, all questions right), mini map, dark theme, journey line ===== */
+
+/* Journey line: small wandering trail behind the content, white background */
+.journey-line{position:fixed;inset:0;height:100%;z-index:0;pointer-events:none}
+.journey-line path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Dark theme — full variable set (was missing, so the toggle did nothing) */
+body.theme-dark{
+  --bg:#0b1220; --bg-soft:#0f1a2e; --surface:#111c31; --surface-soft:#182740;
+  --border:#24365a; --ink:#e8effc; --muted:#94a7c9;
+  --accent:#ff6b6b; --accent-soft:#3a1f28; --accent-purple:#c084fc; --accent-purple-soft:#2b2145;
+  --accent-orange:#fbbf24; --shadow:0 4px 20px rgba(0,0,0,.45); --shadow-lg:0 8px 40px rgba(0,0,0,.55);
+}
+body.theme-dark body{background:#0b1220}
+body.theme-dark .sidebar,body.theme-dark .topbar{background:#0f1a2e}
+body.theme-dark .brand-copy small{color:#c084fc}
+body.theme-dark .nav-item{color:#c7d4ee}
+body.theme-dark .nav-item.active{background:#2b2145;color:#f0abfc}
+body.theme-dark .exam-top,body.theme-dark .sheet-head{background:rgba(17,28,49,.92)}
+body.theme-dark .reading-passage{background:linear-gradient(180deg,#1a2440,#111c31)}
+body.theme-dark .passage-body{color:#dbe6f7}
+body.theme-dark .exam-progress{background:#24365a}
+body.theme-dark .answer-option{background:#16263f;color:#e8effc;border-color:#24365a}
+body.theme-dark .answer-option.chosen{background:#3a1f28;border-color:#ff6b6b}
+body.theme-dark .fill-answer{background:#0f1a2e;color:#e8effc;border-color:#3b4f78}
+body.theme-dark .home-hero{background:linear-gradient(120deg,#1a2440,#2b2145 60%,#111c31)}
+body.theme-dark .home-hero h1,body.theme-dark .home-hero p{color:#e8effc}
+body.theme-dark .modal{background:#111c31;color:#e8effc}
+body.theme-dark .modal p{color:#b9c8e4}
+.theme-logo-img{width:22px;height:22px;display:block}
+
+/* ===== Exam sheet layout ===== */
+.exam-top{position:sticky;top:64px;z-index:26;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);padding:10px 0}
+body.theme-dark .exam-top{background:rgba(15,26,46,.95)}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap;margin:14px 0 18px}
+.sheet-head h1{font-size:clamp(26px,3vw,38px);margin:4px 0 6px;letter-spacing:-.5px;color:var(--ink)}
+.sheet-head p{font-size:15px;color:var(--muted);margin:0}
+.part-nav{display:flex;gap:8px;flex-wrap:wrap}
+.part-nav-btn{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:13px;font-weight:700;color:var(--muted);max-width:230px}
+.part-nav-btn span{color:var(--accent-purple);font-weight:800}
+.part-nav-btn b{font-weight:700;text-align:left;line-height:1.3}
+.part-nav-btn:hover{border-color:var(--accent-purple)}
+.part-nav-btn.selected{background:linear-gradient(135deg,#ff4d4d,#a855f7);border-color:transparent;color:#fff}
+.part-nav-btn.selected span{color:#fff}
+.sheet-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start;max-width:1500px;margin:0 auto}
+.sheet-passage{position:sticky;top:150px;border:1px solid #ffe4e6;border-radius:16px;background:linear-gradient(180deg,#fff7f7,#ffffff);padding:24px;max-height:calc(100vh - 195px);display:flex;flex-direction:column}
+body.theme-dark .sheet-passage{background:linear-gradient(180deg,#1a2440,#111c31);border-color:#24365a}
+.sheet-passage .passage-head h2{font-size:26px;margin:6px 0 12px;color:var(--ink)}
+.sheet-passage .passage-body{font-size:17.5px;line-height:1.8;color:#334155;overflow-y:auto;max-height:none;flex:1;padding-right:10px;scrollbar-width:thin}
+body.theme-dark .sheet-passage .passage-body{color:#dbe6f7}
+.sheet-passage .passage-body p{margin:0 0 14px}
+.sheet-passage .passage-body p b{color:#e11d48;margin-right:7px}
+body.theme-dark .sheet-passage .passage-body p b{color:#fda4af}
+.listening-panel{background:linear-gradient(180deg,#f5f3ff,#ffffff);border-color:#ddd6fe}
+body.theme-dark .listening-panel{background:linear-gradient(180deg,#241c44,#111c31)}
+.listening-panel h2{font-size:26px;margin:6px 0 10px;color:var(--ink)}
+.listening-panel p{font-size:16px;color:var(--muted);line-height:1.65}
+.sheet-qs{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sheet-q{background:var(--surface);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);padding:20px 22px}
+.sheet-q h3{font-size:20px;line-height:1.5;margin:8px 0 12px;color:var(--ink);font-weight:700}
+.sheet-q .answer-option{font-size:16px;padding:13px 15px}
+.sheet-q .fill-answer{font-size:17px;padding:13px 15px}
+.sheet-foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--border)}
+.sheet-foot-nav{display:flex;gap:10px;flex-wrap:wrap}
+.mini-map{display:flex;align-items:center;gap:12px}
+.mini-map-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.mini-map-dots{display:flex;gap:4px;flex-wrap:wrap;max-width:560px}
+.mini-map-dots .question-dot{width:28px;height:28px;font-size:11px;border-radius:8px}
+.mini-map-dots .question-dot.inpart{border-color:#a855f7}
+.mini-map-dots .question-dot.answered{background:#16a34a;color:#fff;border-color:#16a34a}
+.mini-map-dots .question-dot.answered.inpart{background:#15803d;border-color:#15803d}
+@media(max-width:1100px){
+  .sheet-layout{grid-template-columns:1fr}
+  .sheet-passage{position:static;max-height:none}
+  .sheet-passage .passage-body{max-height:520px}
+  .exam-top{top:58px}
+}
+
+/* Dark theme surfaces (full coverage) */
+body.theme-dark .view,body.theme-dark .page-title,body.theme-dark .settings-card,body.theme-dark .settings-card h2,body.theme-dark .usage-note{color:#e8effc}
+body.theme-dark .page-subtitle,body.theme-dark .settings-card p{color:#b9c8e4}
+body.theme-dark .surface,body.theme-dark .settings-card{background:#111c31;border-color:#24365a}
+body.theme-dark .main-area{background:#0b1220}
+body.theme-dark .view h1,body.theme-dark .view h2,body.theme-dark .view h3{color:#e8effc}
+body.theme-dark .bg-decor span{opacity:.14}

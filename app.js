@@ -118,7 +118,7 @@ function nav(p){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);
 function modal(t,h){root.innerHTML='<div class="modal-backdrop" data-action="close"><section class="modal"><button class="modal-x" data-action="close" aria-label="Close">×</button><p class="eyebrow">FLUENTPATH</p><h2>'+esc(t)+'</h2><div class="modal-body">'+h+'</div></section></div>';}
 function heading(k,t,s,x){return '<div class="page-heading"><div><span class="eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
 function latest(s){return S.attempts.filter(function(a){return a.skill===s&&Number.isFinite(Number(a.estimatedBand));}).sort(function(a,b){return new Date(b.date)-new Date(a.date);})[0]||null;}
-function chrome(){var n=S.profile&&S.profile.name?S.profile.name:"Your profile",i=n==="Your profile"?"F":n.charAt(0).toUpperCase();document.getElementById("sidebarName").innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"");document.getElementById("sidebarGoal").textContent=S.profile&&S.profile.target?"Target band "+S.profile.target:"Set your IELTS goal";var avHtml=avatarInner(S.profile||{name:n});document.getElementById("avatarInitial").innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n==="Your profile"?"Profile":n.split(" ")[0];document.getElementById("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date());document.body.classList.toggle("theme-dark",S.settings.theme==="dark");document.getElementById("themeToggle").textContent=S.settings.theme==="dark"?"☼":"◐";document.getElementById("accountButton").innerHTML=(server||currentLocalUser())?"Synced ✓":"Save &amp; sync ↗";document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
+function chrome(){var n=S.profile&&S.profile.name?S.profile.name:"Your profile",i=n==="Your profile"?"F":n.charAt(0).toUpperCase();document.getElementById("sidebarName").innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"");document.getElementById("sidebarGoal").textContent=S.profile&&S.profile.target?"Target band "+S.profile.target:"Set your IELTS goal";var avHtml=avatarInner(S.profile||{name:n});document.getElementById("avatarInitial").innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n==="Your profile"?"Profile":n.split(" ")[0];document.getElementById("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date());document.body.classList.toggle("theme-dark",S.settings.theme==="dark");document.getElementById("themeToggle").innerHTML='<img class="theme-logo-img" src="logo.svg" alt="" '+(S.settings.theme==="dark"?'style="filter:invert(1)"':"")+'>';document.getElementById("accountButton").innerHTML=(server||currentLocalUser())?"Synced ✓":"Save &amp; sync ↗";document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
 function L(en,ru,uz){return CURRENT_LANG==="uz"?(uz||ru||en):CURRENT_LANG==="ru"?ru:en;}
 function greeting(n){
   var h=new Date().getHours();
@@ -181,27 +181,50 @@ function mocks(){
 }
 function cur(){return tests.find(function(t){return run&&t.id===run.id;});}
 function sec(t,i){if(t.skill==="Listening")return Math.floor(i/10);var n=0;for(var j=0;j<t.passages.length;j++){n+=t.passages[j].questions.length;if(i<n)return j;}return 2;}
-function startTest(id){var t=tests.find(function(x){return x.id===id;});if(!t)return;run={id:id,i:0,left:t.duration*60,answers:new Array(40).fill(null)};page="mocks";examClock();render();}
+function startTest(id){var t=tests.find(function(x){return x.id===id;});if(!t)return;run={id:id,i:0,sec:0,left:t.duration*60,answers:new Array(40).fill(null)};page="mocks";examClock();render();}
 function examClock(){clearInterval(examTick);examTick=setInterval(function(){if(!run)return;run.left=Math.max(0,run.left-1);var x=document.getElementById("examClock");if(x)x.textContent=clock(run.left);if(!run.left)finish(true);},1000);}
-function scrollToQuestion(){var q=document.querySelector(".question-card")||document.querySelector(".listening-audio-panel");if(!q)return;var y=q.getBoundingClientRect().top+window.scrollY-176;window.scrollTo(0,Math.max(0,y));}
+function updateAnsweredCount(){if(!run||!cur())return;var t2=cur();var n=t2.questions.filter(function(qq,jj){return hasAns(qq,run.answers[jj]);}).length;var h=document.querySelector(".sheet-head p");if(h){var parts=h.textContent.split("\u00b7");if(parts.length>=3){parts[2]=" "+n+" / 40 answered";h.textContent=parts.join(" \u00b7 ");}}var pr=document.querySelector(".exam-progress span");if(pr)pr.style.width=(n/40*100)+"%";}
+function sheetRange(t,s){var a=0;for(var j=0;j<s;j++)a+=t.skill==="Reading"?t.passages[j].questions.length:t.sections[j].questions.length;var n=t.skill==="Reading"?t.passages[s].questions.length:t.sections[s].questions.length;return [a,a+n];}
+function scrollToQ(qn){var el=document.getElementById("q-"+qn);if(!el)return;var y=el.getBoundingClientRect().top+window.scrollY-180;window.scrollTo(0,Math.max(0,y));}
 function normAns(v){return String(v==null?"":v).toLowerCase().trim().replace(/[.,;:!?]+$/g,"").replace(/\s+/g," ");}
 function hasAns(q,v){return q.type==="fill"?normAns(v)!=="":q.type==="multi"?(Array.isArray(v)&&v.length>0):(v!==null&&v!==undefined);}
 function isCorrect(q,v){if(q.type==="fill"){var n=normAns(v);if(!n)return false;var all=[q.answerText].concat(q.aliases||[]);return all.some(function(z){return normAns(z)===n;});}if(q.type==="multi"){if(!Array.isArray(v))return false;var a=[].concat(q.answer).sort(),b=v.slice().sort();return a.length===b.length&&a.every(function(x,i){return x===b[i];});}return v===q.answer;}
 function ansText(q,v){if(v===null||v===undefined||v===""||(Array.isArray(v)&&!v.length))return "Not answered";if(q.type==="fill")return String(v);if(q.type==="multi")return v.slice().sort().map(function(i){return q.options[i];}).join(", ");return q.options&&q.options[v]!==undefined?q.options[v]:"—";}
 function correctText(q){if(q.type==="fill")return q.answerText;if(q.type==="multi")return [].concat(q.answer).sort().map(function(i){return q.options[i];}).join(", ");return q.options?q.options[q.answer]:"—";}
-function questionControls(q,val){
+function questionControls(q,val,gn){
   var diagram=q.diagram?'<div class="q-diagram">'+q.diagram+'</div>':"";
-  if(q.type==="fill"){return diagram+'<label class="fill-label">Write your answer</label><input class="fill-answer" type="text" autocomplete="off" placeholder="Type here…" value="'+esc(val==null?"":val)+'">';}
-  if(q.type==="multi"){var cur=Array.isArray(val)?val:[];return diagram+'<div class="multi-hint">'+esc(q.instruction||"Choose TWO answers.")+'</div><div class="answer-list">'+q.options.map(function(o,j){var on=cur.indexOf(j)>=0;return '<button class="answer-option '+(on?"chosen":"")+'" data-action="multi-answer" data-index="'+j+'"><span class="option-letter">'+String.fromCharCode(65+j)+'</span>'+esc(o)+'<i>'+(on?"√":"")+'</i></button>';}).join("")+'</div>';}
-  return diagram+'<div class="answer-list">'+(q.options||[]).map(function(o,j){return '<button class="answer-option '+(val===j?"chosen":"")+'" data-action="answer" data-index="'+j+'"><span class="option-letter">'+String.fromCharCode(65+j)+'</span>'+esc(o)+'<i>'+(val===j?"√":"")+'</i></button>';}).join("")+'</div>';
+  if(q.type==="fill"){return diagram+'<label class="fill-label">Write your answer</label><input class="fill-answer" data-q="'+gn+'" type="text" autocomplete="off" placeholder="Type here…" value="'+esc(val==null?"":val)+'">';}
+  if(q.type==="multi"){var cur=Array.isArray(val)?val:[];return diagram+'<div class="multi-hint">'+esc(q.instruction||"Choose TWO answers.")+'</div><div class="answer-list">'+q.options.map(function(o,j){var on=cur.indexOf(j)>=0;return '<button class="answer-option '+(on?"chosen":"")+'" data-action="multi-answer" data-q="'+gn+'" data-index="'+j+'"><span class="option-letter">'+String.fromCharCode(65+j)+'</span>'+esc(o)+'<i>'+(on?"√":"")+'</i></button>';}).join("")+'</div>';}
+  return diagram+'<div class="answer-list">'+(q.options||[]).map(function(o,j){return '<button class="answer-option '+(val===j?"chosen":"")+'" data-action="answer" data-q="'+gn+'" data-index="'+j+'"><span class="option-letter">'+String.fromCharCode(65+j)+'</span>'+esc(o)+'<i>'+(val===j?"√":"")+'</i></button>';}).join("")+'</div>';
 }
 function exam(){
-  var t=cur(),i=run.i,q=t.questions[i],s=sec(t,i),sections=t.skill==="Reading"?t.passages:t.sections,done=t.questions.filter(function(qq,jj){return hasAns(qq,run.answers[jj]);}).length;
-  var starts=[];sections.forEach(function(x2,j2){starts.push(j2===0?0:starts[j2-1]+sections[j2-1].questions.length);});
-  var tabs=sections.map(function(x,j){var ra=starts[j]+1,rb=starts[j]+x.questions.length;return '<button class="section-tab '+(j===s?"selected":"")+'" data-action="jump-section" data-section="'+j+'"><span>0'+(j+1)+' · Q'+ra+'-'+rb+'</span><b>'+esc(x.title.replace(/^.*?· /,""))+'</b></button>';}).join(""),map=t.questions.map(function(qq,j){return '<button class="question-dot '+(j===i?"current ":"")+(hasAns(qq,run.answers[j])?"answered":"")+'" data-action="jump" data-index="'+j+'">'+(j+1)+'</button>';}).join("");
-  var p=t.skill==="Reading"?t.passages[s]:null,source=p?'<article class="reading-passage"><div class="passage-head"><span class="eyebrow">PASSAGE 0'+(s+1)+' · '+p.category.toUpperCase()+'</span><h2>'+esc(p.title)+'</h2></div><div class="passage-body">'+p.passage+'</div></article>':'<article class="listening-audio-panel"><span class="eyebrow">SECTION 0'+(s+1)+' · LISTENING</span><h2>'+esc(t.sections[s].title.replace(/^.*?· /,""))+'</h2><p>Listen; the transcript appears after submission.</p><button class="audio-play" data-action="audio" data-section="'+s+'"><span>▶</span><b>Play section</b><small>Browser speech · replay allowed</small></button></article>';
-  var opts=questionControls(q,run.answers[i]);
-  app.innerHTML='<div class="exam-top"><button class="back-link" data-action="leave">← Back to library</button><div class="exam-name"><span class="skill-chip">'+t.skill.toUpperCase()+'</span><b>'+esc(t.title)+'</b></div><div class="exam-clock"><span>TIME LEFT</span><b id="examClock">'+clock(run.left)+'</b></div></div><div class="exam-progress"><span style="width:'+done/40*100+'%"></span></div><div class="exam-layout"><aside class="exam-sections"><span class="eyebrow">PAPER MAP</span><div class="section-tabs">'+tabs+'</div><div class="number-map"><div class="map-title"><b>Questions</b><span>'+done+' / 40</span></div><div class="question-map">'+map+'</div></div><button class="btn btn-primary submit-test" data-action="submit">Finish mock →</button></aside><section class="exam-main"><div class="exam-question-head"><span class="eyebrow">'+t.skill.toUpperCase()+' · QUESTION '+(i+1)+' OF 40</span><span class="question-section-label">SECTION 0'+(s+1)+' · ITEM '+(i-starts[s]+1)+'</span></div><div class="exam-question-grid two-col">'+source+'<article class="question-card"><div class="question-card-top"><span class="question-number">Q'+String(i+1).padStart(2,"0")+'</span><span class="question-kind">'+esc(q.kind||"Choose one answer")+'</span></div><h2>'+esc(q.q)+'</h2>'+(q.instruction?'<p class="q-instruction">'+esc(q.instruction)+'</p>':"")+opts+'<div class="question-controls"><button class="btn btn-outline" data-action="prev" '+(!i?"disabled":"")+'>← Previous</button><span>'+(i+1)+' / 40</span><button class="btn btn-primary" data-action="next" '+(i===39?"disabled":"")+'>Next →</button></div></article></div></section></div><div class="exam-disclaimer">Original practice questions · score is an estimate.</div>';
+  var t=cur(); if(!t)return;
+  var sections=t.skill==="Reading"?t.passages:t.sections;
+  if(run.sec===undefined||run.sec===null)run.sec=sec(t,run.i||0);
+  var s=run.sec;
+  var range=sheetRange(t,s), start=range[0], end=range[1], count=end-start;
+  var secQs=t.questions.slice(start,end);
+  var done=t.questions.filter(function(qq,jj){return hasAns(qq,run.answers[jj]);}).length;
+  var partLabel=(t.skill==="Reading"?"PASSAGE ":"SECTION ")+(s+1);
+  var partTitle=esc((t.skill==="Reading"?t.passages[s].title:t.sections[s].title).replace(/^.*?· /,""));
+  var rangeLabel="Questions "+(start+1)+"\u2013"+end;
+  var dots=t.questions.map(function(qq,j){return '<button class="question-dot '+(hasAns(qq,run.answers[j])?"answered":"")+(j>=start&&j<end?" inpart":"")+'" data-action="jump" data-index="'+j+'" title="Q'+(j+1)+'">'+(j+1)+'</button>';}).join("");
+  var navBtns=sections.map(function(x,j){return '<button class="part-nav-btn '+(j===s?"selected":"")+'" data-action="jump-section" data-section="'+j+'"><span>0'+(j+1)+'</span><b>'+esc(x.title.replace(/^.*?· /,""))+'</b></button>';}).join("");
+  var source;
+  if(t.skill==="Reading"){
+    var p=t.passages[s];
+    source='<aside class="sheet-passage"><div class="passage-head"><span class="eyebrow">'+partLabel+' · '+esc(p.category.toUpperCase())+' · '+rangeLabel+'</span><h2>'+esc(p.title)+'</h2></div><div class="passage-body">'+p.passage+'</div></aside>';
+  } else {
+    var secObj=t.sections[s];
+    source='<aside class="sheet-passage listening-panel"><span class="eyebrow">'+partLabel+' · LISTENING · '+rangeLabel+'</span><h2>'+esc(secObj.title.replace(/^.*?· /,""))+'</h2><p>Listen once, then answer all '+count+' questions on this sheet. The transcript appears after submission.</p><button class="audio-play" data-action="audio" data-section="'+s+'"><span>\u25b6</span><b>Play section '+(s+1)+'</b><small>Browser speech \u00b7 replay allowed</small></button></aside>';
+  }
+  var cards=secQs.map(function(q,k){
+    var gn=start+k;
+    return '<article class="sheet-q" id="q-'+gn+'"><div class="question-card-top"><span class="question-number">Q'+String(gn+1).padStart(2,"0")+'</span><span class="question-kind">'+esc(q.kind||"Choose one answer")+'</span></div><h3>'+esc(q.q)+'</h3>'+(q.instruction?'<p class="q-instruction">'+esc(q.instruction)+'</p>':"")+questionControls(q,run.answers[gn],gn)+'</article>';
+  }).join("");
+  var prevBtn=s>0?'<button class="btn btn-outline" data-action="jump-section" data-section="'+(s-1)+'">\u2190 Previous part</button>':"";
+  var nextBtn=s<sections.length-1?'<button class="btn btn-primary" data-action="jump-section" data-section="'+(s+1)+'">Next part \u2192</button>':'<button class="btn btn-primary" data-action="submit">Finish mock \u2192</button>';
+  app.innerHTML='<div class="exam-top"><button class="back-link" data-action="leave">\u2190 Back to library</button><div class="exam-name"><span class="skill-chip">'+t.skill.toUpperCase()+'</span><b>'+esc(t.title)+'</b></div><div class="exam-clock"><span>TIME LEFT</span><b id="examClock">'+clock(run.left)+'</b></div></div><div class="exam-progress"><span style="width:'+done/40*100+'%"></span></div><div class="sheet-head"><div><span class="eyebrow">'+partLabel+'</span><h1>'+partTitle+'</h1><p>'+rangeLabel+' \u00b7 '+count+' questions on this sheet \u00b7 '+done+' / 40 answered</p></div><div class="part-nav">'+navBtns+'</div></div><div class="sheet-layout">'+source+'<section class="sheet-qs">'+cards+'</section></div><div class="sheet-foot"><div class="sheet-foot-nav">'+prevBtn+nextBtn+'</div><div class="mini-map"><span class="mini-map-label">Jump to question</span><div class="mini-map-dots">'+dots+'</div></div></div><div class="exam-disclaimer">Original practice questions \u00b7 score is an estimate.</div>';
 }
 function band(t,n){for(var i=0;i<t.rawBand.length;i++)if(n>=t.rawBand[i][0])return t.rawBand[i][1];return 1;}
 function finish(auto){if(!run)return;var t=cur(),n=0;run.answers.forEach(function(a,i){if(isCorrect(t.questions[i],a)){n++;}});clearInterval(examTick);var a={id:"mock-"+Date.now(),testId:t.id,title:t.title,skill:t.skill,date:new Date().toISOString(),rawScore:n,total:40,estimatedBand:band(t,n),answers:run.answers.slice(),official:false};S.attempts.unshift(a);save();run=null;resultsMock(a,t,auto);}
@@ -537,12 +560,10 @@ document.addEventListener("click",function(e){
   if(a==="mock-filter"){mockFilter=b.dataset.value;mocks();return;}
   if(a==="leave"){if(run&&!confirm("Leave this mock? Answers will not be submitted."))return;clearInterval(examTick);run=null;mocks();return;}
   if(a==="back-mocks"){nav("mocks");return;}
-  if(a==="answer"){run.answers[run.i]=Number(b.dataset.index);exam();return;}
-  if(a==="multi-answer"){var curM=Array.isArray(run.answers[run.i])?run.answers[run.i].slice():[];var ixM=Number(b.dataset.index);var posM=curM.indexOf(ixM);if(posM>=0)curM.splice(posM,1);else curM.push(ixM);run.answers[run.i]=curM;exam();return;}
-  if(a==="prev"){if(run.i>0)run.i--;exam();scrollToQuestion();return;}
-  if(a==="next"){if(run.i<39)run.i++;exam();scrollToQuestion();return;}
-  if(a==="jump"){run.i=Number(b.dataset.index);exam();scrollToQuestion();return;}
-  if(a==="jump-section"){var t=cur(),n=Number(b.dataset.section);run.i=t.skill==="Reading"?t.passages.slice(0,n).reduce(function(x,p){return x+p.questions.length;},0):n*10;exam();scrollToQuestion();return;}
+  if(a==="answer"){var qa=Number(b.dataset.q);run.answers[qa]=Number(b.dataset.index);run.i=qa;var cardA=b.closest(".sheet-q");if(cardA){cardA.querySelectorAll(".answer-option").forEach(function(x){x.classList.toggle("chosen",x===b);});}var dq=document.querySelectorAll(".mini-map-dots .question-dot")[qa];if(dq)dq.classList.toggle("answered",true);updateAnsweredCount();return;}
+  if(a==="multi-answer"){var qm=Number(b.dataset.q);run.answers[qm]=Array.isArray(run.answers[qm])?run.answers[qm]:[];var curM2=run.answers[qm].slice();var ixM2=Number(b.dataset.index);var posM2=curM2.indexOf(ixM2);if(posM2>=0)curM2.splice(posM2,1);else curM2.push(ixM2);run.answers[qm]=curM2;run.i=qm;var cardM=b.closest(".sheet-q");if(cardM){var optsM=cardM.querySelectorAll(".answer-option");optsM.forEach(function(x){x.classList.toggle("chosen",curM2.indexOf(Number(x.dataset.index))>=0);});}var dq2=document.querySelectorAll(".mini-map-dots .question-dot")[qm];if(dq2)dq2.classList.toggle("answered",curM2.length>0);updateAnsweredCount();return;}
+  if(a==="jump"){var tJ=cur(),nJ=Number(b.dataset.index);run.i=nJ;var sJ=sec(tJ,nJ);if(sJ!==run.sec){run.sec=sJ;exam();}var rJ=sheetRange(tJ,sJ);var yJ=document.getElementById("q-"+nJ);if(yJ)window.scrollTo(0,Math.max(0,yJ.getBoundingClientRect().top+window.scrollY-180));return;}
+  if(a==="jump-section"){run.sec=Number(b.dataset.section);run.i=sheetRange(cur(),run.sec)[0];exam();window.scrollTo(0,0);return;}
   if(a==="submit"){var ttSub=cur();var n=ttSub.questions.filter(function(qq,jj){return !hasAns(qq,run.answers[jj]);}).length;if(n&&!confirm(n+" unanswered questions. Submit anyway?"))return;finish(false);return;}
   if(a==="audio"){playAudio(Number(b.dataset.section));return;}
   if(a==="wtask"){wf=b.dataset.value;wcat="All";wq="";writing();return;}
@@ -577,12 +598,12 @@ document.addEventListener("click",function(e){
   if(a==="setup-ai"){aiHelp();return;}
   if(a==="clear-data"){if(confirm("Clear this browser's profile, drafts and attempts?")){S=fresh();localStorage.removeItem(KEY);save();render();toast("Local data cleared.");}return;}
   if(a==="auth-gate-mode"){renderGateMode(b.dataset.value);return;}
-  if(a==="guest-continue"){localStorage.setItem('fp.guest',"1");modalRoot.innerHTML="";toast(L("You are browsing as a guest.","\u0412\u044b \u0432\u043e\u0448\u043b\u0438 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c.","Siz mehmon sifatida kirdingiz."));return;}
-  if(a==="signout-local"){localStorage.removeItem('fp.session');localStorage.setItem('fp.guest',"1");account="";modalRoot.innerHTML="";render();toast("Signed out.");return;}
+  if(a==="guest-continue"){modalRoot.innerHTML="";toast(L("You are browsing as a guest.","\u0412\u044b \u0432\u043e\u0448\u043b\u0438 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c.","Siz mehmon sifatida kirdingiz."));return;}
+  if(a==="signout-local"){localStorage.removeItem('fp.session');account="";modalRoot.innerHTML="";render();toast("Signed out.");showAuthGate("register");return;}
   if(a==="remove-photo"){pendingPhoto="";if(S.profile)S.profile.photo="";updateLocalUser({photo:""});save();profile();return;}
   if(a==="account"){accountModal();return;}
   if(a==="auth-mode"){renderAuthMode(b.dataset.value);return;}
-  if(a==="signout"){fetch("/api/logout",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":csrf}}).finally(function(){server=false;ai=false;csrf="";account="";localStorage.removeItem('fp.session');modalRoot.innerHTML="";render();});return;}
+  if(a==="signout"){fetch("/api/logout",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":csrf}}).finally(function(){server=false;ai=false;csrf="";account="";localStorage.removeItem('fp.session');modalRoot.innerHTML="";render();showAuthGate("register");});return;}
   if(a==="calc-band"){var l=Number(document.getElementById("calcL").value||0),r=Number(document.getElementById("calcR").value||0),w=Number(document.getElementById("calcW").value||0),s=Number(document.getElementById("calcS").value||0);var avg=((l/40*9)+(r/40*9)+w+s)/4;document.getElementById("calcResult").textContent="Estimated overall band: "+Math.round(avg*2)/2;return;}
   if(a==="calc-listening"){var n=Number(document.getElementById("calcListening").value||0);var b=bandRaw(n);document.getElementById("calcListeningResult").textContent="Estimated Listening band: "+b;return;}
   if(a==="calc-reading"){var n=Number(document.getElementById("calcReading").value||0);var b=bandRaw(n);document.getElementById("calcReadingResult").textContent="Estimated Reading band: "+b;return;}
@@ -608,7 +629,7 @@ for(var i=0;i<days;i++){
 S.plan={target:target,date:date,minutes:daily,days:planDays};save();plan();return;}
 });
 document.addEventListener("input",function(e){
-  if(e.target.classList&&e.target.classList.contains("fill-answer")&&run){run.answers[run.i]=e.target.value;return;}
+  if(e.target.classList&&e.target.classList.contains("fill-answer")&&run){var qf=Number(e.target.dataset.q);run.answers[qf]=e.target.value;var df=document.querySelectorAll(".mini-map-dots .question-dot")[qf];if(df)df.classList.toggle("answered",String(e.target.value).trim()!=="");updateAnsweredCount();return;}
   if(e.target.id==="essay"&&wp){var d=S.drafts[wp.id]||{text:""};d.text=e.target.value;d.updated=new Date().toISOString();S.drafts[wp.id]=d;save();var x=document.getElementById("wordCount");if(x)x.textContent=wc(d.text);}
   if(e.target.id==="writeSearch"){wq=e.target.value;var p=e.target.selectionStart;writing();var x=document.getElementById("writeSearch");x.focus();x.setSelectionRange(p,p);}
   if(e.target.id==="cueSearch"){cq=e.target.value;var p=e.target.selectionStart;speaking();var x=document.getElementById("cueSearch");if(x){x.focus();x.setSelectionRange(p,p);}}
@@ -637,7 +658,7 @@ function authGateHTML(mode){
 }
 function showAuthGate(mode){root.innerHTML=authGateHTML(mode||"register");}
 function renderGateMode(m){var f=document.getElementById("gateForm");if(f)f.dataset.mode=m;var b=document.getElementById("gateSubmit");if(b)b.textContent=m==="login"?L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"):L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192");document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}
-function maybeAuthGate(){if(server||localStorage.getItem('fp.session')||localStorage.getItem('fp.guest'))return;showAuthGate("register");}
+function maybeAuthGate(){if(server||localStorage.getItem('fp.session'))return;showAuthGate("register");}
 async function saveLocalAccount(form,isGate){
   var fd=new FormData(form),mode=form.dataset.mode||"login",email=String(fd.get("email")||"").trim().toLowerCase(),pw=String(fd.get("password")||"");
   var btn=document.getElementById(isGate?"gateSubmit":"authSubmit");if(btn)btn.disabled=true;
@@ -647,7 +668,7 @@ async function saveLocalAccount(form,isGate){
   var users=localUsers(),hash=await hashPassword(email,pw);
   if(mode==="register"){if(users[email]){fail(L("This email already has an account \u2014 sign in instead.","\u0423 \u044d\u0442\u043e\u0433\u043e email \u0443\u0436\u0435 \u0435\u0441\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2014 \u0432\u043e\u0439\u0434\u0438\u0442\u0435.","Bu emailda hisob bor \u2014 kirishni tanlang."));renderGateMode("login");return;}users[email]={passHash:hash,name:"",photo:"",verified:true,createdAt:new Date().toISOString()};}
   else{var u=users[email];if(!u||u.passHash!==hash){fail(L("Email or password is incorrect.","Email \u0438\u043b\u0438 \u043f\u0430\u0440\u043e\u043b\u044c \u043d\u0435\u0432\u0435\u0440\u043d\u044b.","Email yoki parol noto\u2018g\u2018ri."));return;}}
-  saveLocalUsers(users);localStorage.setItem('fp.session',email);localStorage.removeItem('fp.guest');account=email;server=false;
+  saveLocalUsers(users);localStorage.setItem('fp.session',email);account=email;server=false;
   var rec=users[email];if(rec&&(rec.photo||rec.name)){S.profile=Object.assign({target:"7.0",minutes:60},S.profile||{},{name:(S.profile&&S.profile.name)||rec.name||"",photo:(S.profile&&S.profile.photo)||rec.photo||""});}
   save();modalRoot.innerHTML="";toast(L("Welcome! Account created \u2713","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c! \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0441\u043e\u0437\u0434\u0430\u043d \u2713","Xush kelibsiz! Hisob yaratildi \u2713"));render();
 }
