@@ -971,3 +971,39 @@ body.theme-dark .surface,body.theme-dark .settings-card{background:#111c31;borde
 body.theme-dark .main-area{background:#0b1220}
 body.theme-dark .view h1,body.theme-dark .view h2,body.theme-dark .view h3{color:#e8effc}
 body.theme-dark .bg-decor span{opacity:.14}
+
+/* ===== Collapsed sidebar: icons only, clean and stable ===== */
+.sidebar{overflow:visible}
+.sidebar-collapsed .sidebar{width:78px;padding:20px 10px}
+.sidebar-collapsed .main-area{margin-left:78px}
+.sidebar-collapsed .brand{justify-content:center;padding:0;margin-bottom:20px}
+.sidebar-collapsed .brand-copy,
+.sidebar-collapsed .nav-heading,
+.sidebar-collapsed .profile-copy,
+.sidebar-collapsed .profile-chevron,
+.sidebar-collapsed .nav-count,
+.sidebar-collapsed .lang-btn[data-value="ru"],
+.sidebar-collapsed .lang-btn[data-value="uz"]{display:none}
+.sidebar-collapsed .lang-switch{justify-content:center}
+.sidebar-collapsed .lang-btn[data-value="en"]{padding:7px 12px}
+.sidebar-collapsed .nav-item,.sidebar-collapsed .profile-button{justify-content:center;padding-left:0;padding-right:0;gap:0}
+.sidebar-collapsed .nav-item .nav-icon{width:26px;font-size:19px}
+.sidebar-collapsed .nav-item span:not(.nav-icon){display:none}
+.sidebar-collapsed .profile-button{height:48px}
+.sidebar-collapsed .avatar{width:38px;height:38px;font-size:15px}
+.sidebar-collapsed .sidebar-toggle{right:-13px}
+body.theme-dark .sidebar-collapsed .nav-item.active{background:#2b2145}
+
+@media(min-width:901px){
+  .sidebar-collapsed .main-area{margin-left:78px}
+}
+@media(max-width:900px){
+  .sidebar{width:252px}
+  .sidebar-collapsed .sidebar{width:252px;padding:20px 12px 20px}
+  .sidebar-collapsed .brand-copy,.sidebar-collapsed .nav-heading,.sidebar-collapsed .profile-copy,
+  .sidebar-collapsed .profile-chevron,.sidebar-collapsed .nav-count{display:block}
+  .sidebar-collapsed .lang-btn[data-value="ru"],.sidebar-collapsed .lang-btn[data-value="uz"]{display:block}
+  .sidebar-collapsed .nav-item,.sidebar-collapsed .profile-button{justify-content:flex-start;padding:0 10px;gap:10px}
+  .sidebar-collapsed .nav-item span:not(.nav-icon){display:inline}
+  .sidebar-collapsed .main-area{margin-left:0}
+}
