@@ -684,14 +684,14 @@ var audioPlaying=false, audioSeq=0, audioIdx=0, audioFiles=[], audioTimer=null, 
 function sectionAudioFiles(s2){
   if(s2.voice2){
     var a=[],i;
-    for(i=1;i<=4;i++)a.push("audio/S3-"+i+".mp3");
-    for(i=1;i<=4;i++)a.push("audio/S3M-"+i+".mp3");
+    for(i=1;i<=4;i++)a.push("S3-"+i+".mp3");
+    for(i=1;i<=4;i++)a.push("S3M-"+i+".mp3");
     return a;
   }
   var n=s2.title.indexOf("Section 1")===0?6:s2.title.indexOf("Section 2")===0?8:s2.title.indexOf("Section 4")===0?11:0;
   var pre=s2.title.indexOf("Section 1")===0?"S1":s2.title.indexOf("Section 2")===0?"S2":"S4";
   var out=[];
-  for(var k=1;k<=n;k++)out.push("audio/"+pre+"-"+k+".mp3");
+  for(var k=1;k<=n;k++)out.push(pre+"-"+k+".mp3");
   return out;
 }
 function playAudio(i){
