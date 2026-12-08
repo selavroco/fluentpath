@@ -732,3 +732,156 @@ label input,label select,label textarea{padding:9px 11px;border-radius:9px;borde
 .game-points span{font-size:10px;font-weight:800;color:var(--accent);flex:none;padding-top:2px}
 #challengeClock.danger{color:var(--accent)}
 @media(max-width:700px){.game-options{grid-template-columns:1fr}.game-def{font-size:18px}.game-question{font-size:22px}.game-panel{padding:18px}}
+
+/* ===== Fluentpath v2: bigger fonts, wider layout, more colour ===== */
+body{font-size:17px;background:#ffffff}
+.app-shell{position:relative;z-index:1}
+.sidebar{width:252px}
+.main-area{margin-left:252px}
+.sidebar-collapsed .sidebar{width:76px}
+.sidebar-collapsed .main-area{margin-left:76px}
+.brand-mark{width:48px;height:48px;border:none;background:none;box-shadow:none;padding:0}
+.brand-mark img{width:100%;height:100%;display:block;border-radius:12px}
+.mini-mark{width:36px;height:36px}
+.brand-copy b{font-size:22px;letter-spacing:-.3px}
+.brand-copy small{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#7c3aed;text-transform:none}
+.nav-item{font-size:16px;padding:13px 15px}
+.nav-heading{font-size:11px;letter-spacing:1.6px}
+.lang-switch{display:flex;gap:6px}
+.lang-btn{font-size:13px;font-weight:800;padding:7px 12px}
+.view{max-width:1460px;padding:40px 52px 90px}
+.page-title{font-size:clamp(36px,4.2vw,56px);line-height:1.08;letter-spacing:-1px}
+.page-subtitle{font-size:18px;line-height:1.65;max-width:840px}
+.eyebrow{font-size:12px;letter-spacing:1.6px}
+.btn{font-size:16px;padding:13px 22px}
+.btn-sm{font-size:14px;padding:9px 14px}
+.home-hero h1,.focus-copy h1{font-size:clamp(38px,4.6vw,60px)}
+.home-hero p{font-size:18px}
+.skill-tile h3{font-size:23px}
+.skill-tile p{font-size:15px}
+.skill-tile-foot small{font-size:13px}
+.mock-card-title h2{font-size:24px}
+.mock-card-title p{font-size:15px;line-height:1.65}
+.prompt-card h3{font-size:18px}
+.prompt-card p{font-size:14px;line-height:1.65}
+.section-tab b{font-size:13px}
+.question-dot{width:38px;height:38px;font-size:13px}
+
+/* floating IELTS words on a white background */
+.bg-decor{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bg-decor span{position:absolute;font-weight:900;white-space:nowrap;opacity:.10;animation:fpFloat 9s ease-in-out infinite alternate}
+.bd1{top:10%;left:36%;font-size:58px;color:#a855f7;transform:rotate(-7deg)}
+.bd2{top:22%;left:72%;font-size:30px;color:#ff4d4d;transform:rotate(6deg);animation-delay:-2s}
+.bd3{top:38%;left:30%;font-size:26px;color:#0d9488;transform:rotate(-4deg);animation-delay:-4s}
+.bd4{top:55%;left:64%;font-size:34px;color:#7c3aed;transform:rotate(5deg);animation-delay:-1s}
+.bd5{top:70%;left:34%;font-size:30px;color:#f59e0b;transform:rotate(-6deg);animation-delay:-5s}
+.bd6{top:82%;left:68%;font-size:26px;color:#ec4899;transform:rotate(4deg);animation-delay:-3s}
+.bd7{top:30%;left:88%;font-size:44px;color:#f59e0b;transform:rotate(10deg);animation-delay:-6s}
+.bd8{top:88%;left:48%;font-size:22px;color:#2563eb;transform:rotate(-3deg);animation-delay:-7s}
+@keyframes fpFloat{from{translate:0 0}to{translate:0 -20px}}
+
+/* ===== Exam: passage left, questions right (real IELTS layout) ===== */
+.exam-layout{grid-template-columns:292px minmax(0,1fr)}
+.exam-question-grid.two-col{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr);gap:22px;align-items:start}
+.reading-passage{position:sticky;top:150px;padding:22px;border:1px solid #ffe4e6;background:linear-gradient(180deg,#fff7f7,#ffffff)}
+.reading-passage .passage-body{font-size:18px;line-height:1.85;max-height:calc(100vh - 270px);color:#334155}
+.passage-body p{margin:0 0 15px}
+.passage-body p b{color:#e11d48;margin-right:7px}
+.listening-audio-panel{position:sticky;top:150px;border:1px solid #ddd6fe;background:linear-gradient(180deg,#f5f3ff,#ffffff)}
+.listening-audio-panel h2{font-size:24px}
+.listening-audio-panel p{font-size:16px}
+.question-card{max-width:none;margin:0;padding:26px;width:100%}
+.question-card h2{font-size:24px;line-height:1.45;margin:10px 0 14px}
+.question-kind{font-size:11px;font-weight:800;color:#7c3aed;background:#f5f3ff;padding:6px 11px;border-radius:20px}
+.q-instruction{font-size:15px;font-weight:700;color:#6d28d9;background:#f5f3ff;border:1px solid #ddd6fe;padding:11px 13px;border-radius:10px;margin:0 0 14px;line-height:1.55}
+.answer-option{font-size:17px;padding:16px 18px;line-height:1.5}
+.fill-label{display:block;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;margin-top:4px}
+.fill-answer{width:100%;font-size:19px;padding:15px 16px;border:2px solid #ddd6fe;border-radius:11px;margin-top:8px;color:var(--ink);background:#fff}
+.fill-answer:focus{border-color:#a855f7;outline:none;box-shadow:0 0 0 4px rgba(168,85,247,.16)}
+.q-diagram{margin:0 0 16px}
+.q-diagram svg{width:100%;height:auto;display:block}
+.multi-hint{font-size:14px;font-weight:700;color:#6d28d9;margin-bottom:10px}
+@media(max-width:1180px){
+  .exam-question-grid.two-col{grid-template-columns:1fr}
+  .reading-passage,.listening-audio-panel{position:static}
+  .reading-passage .passage-body{max-height:380px}
+}
+@media(max-width:900px){
+  .sidebar{width:252px}
+  .main-area{margin-left:0}
+  .view{padding:24px 18px 80px}
+}
+
+/* ===== Writing: bigger text + charts ===== */
+.writing-workspace{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.writing-brief h1{font-size:27px;line-height:1.35}
+.task-prompt{font-size:18px;line-height:1.8}
+.essay-editor{font-size:19px;line-height:1.85;min-height:440px}
+.chart-figure{margin:18px 0;background:#ffffff;border:1px solid #e9d5ff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(124,58,237,.07)}
+.chart-figure figcaption{font-size:15px;font-weight:800;color:#6d28d9;margin-bottom:12px}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#475569;margin-bottom:8px}
+.chart-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.chart-table-wrap{overflow-x:auto}
+.chart-table{width:100%;border-collapse:collapse;font-size:15px}
+.chart-table th,.chart-table td{border:1px solid #e2e8f0;padding:10px 12px;text-align:left}
+.chart-table th{background:#f5f3ff;color:#6d28d9}
+.process-flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.process-step{flex:1 1 125px;background:linear-gradient(135deg,#fff1f2,#f5f3ff);border:1px solid #fecdd3;border-radius:12px;padding:13px}
+.process-step b{display:block;color:#e11d48;font-size:13px}
+.process-step span{font-size:14px;font-weight:700;color:#334155;line-height:1.5;display:block;margin-top:4px}
+.process-arrow{align-self:center;color:#a855f7;font-weight:900;font-size:19px}
+.prompt-visual{margin:10px 0 4px}
+.prompt-visual .chart-figure{margin:0;padding:11px}
+.prompt-visual .chart-svg{max-height:175px}
+.prompt-visual figcaption{font-size:12px;margin-bottom:7px}
+.ai-key-label{display:block;margin-top:14px;font-size:13px;font-weight:700;color:var(--muted)}
+.ai-key-label input{width:100%;margin-top:7px;padding:12px 13px;border:1px solid var(--border);border-radius:10px;font-size:15px;color:var(--ink)}
+.ai-key-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* ===== Speaking: bigger + modes + transcript ===== */
+.speaking-modebar{flex-wrap:wrap}
+.speaking-modebar button{font-size:15px;padding:11px 19px}
+.speaking-modebar button.active{background:linear-gradient(135deg,#ff4d4d,#a855f7);color:#fff;border-color:transparent}
+.cue-card h2,.part1-card h2{font-size:27px}
+.part1-question p,.part3-question p,.cue-points div{font-size:16px;line-height:1.65}
+.record-button{min-width:156px;height:56px;font-size:16px}
+#recClock{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.rec-transcript{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:13px 15px;margin-top:13px}
+.rec-transcript p{font-size:15px;color:#475569;line-height:1.65;margin:6px 0 0}
+
+/* ===== Plan blocks ===== */
+.plan-block{display:inline-block;background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe;border-radius:16px;padding:5px 11px;margin:2px 5px 2px 0;font-size:12.5px;font-weight:700;line-height:1.5}
+.plan-day.done{opacity:.6}
+
+/* ===== Auth gate / verified / photos ===== */
+.auth-gate-card{max-width:470px}
+.auth-logo-img{width:76px;height:76px;display:block;margin-bottom:10px}
+.auth-gate-card h2{font-size:27px}
+.guest-btn{margin-top:10px}
+.verified-tick{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;font-weight:900;vertical-align:2px;margin-left:4px;line-height:1}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar-lg{width:78px;height:78px;font-size:29px}
+.profile-avatar-row{display:flex;gap:17px;align-items:center;background:linear-gradient(135deg,#fff1f2,#f5f3ff);border:1px solid #ffe4e6;border-radius:15px;padding:17px;margin-bottom:19px}
+.profile-avatar-row small{display:block;color:var(--muted);font-size:13.5px;margin:4px 0 11px}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.photo-upload{cursor:pointer}
+.photo-upload input{display:none}
+
+/* Assessment report layout */
+.assessment-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;margin-bottom:18px;flex-wrap:wrap}
+.assessment-band{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:210px;padding:20px;border:1px solid #ddd6fe;border-radius:14px;background:linear-gradient(135deg,#fff1f2,#f5f3ff);text-align:center}
+.assessment-band span{display:block;font-size:11px;letter-spacing:1.3px;color:var(--muted);font-weight:800}
+.assessment-band b{display:block;font-size:44px;line-height:1.05;color:#7c3aed}
+.criteria-list{display:flex;flex-direction:column}
+.criterion-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--border)}
+.criterion-row span{font-size:16px;font-weight:700;color:var(--ink)}
+.criterion-row b{font-size:21px;color:#7c3aed}
+.criterion-row small{grid-column:1/-1;font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55}
+.assessment-section h3{font-size:20px;margin:20px 0 8px}
+.assessment-section p{font-size:16px;line-height:1.7}
+@media(max-width:1024px){.writing-workspace{grid-template-columns:1fr}}
+
+.plan-day{display:grid;grid-template-columns:112px minmax(0,1fr) 46px;gap:16px;align-items:start}
+.plan-day small{display:block;line-height:1.6}
+@media(max-width:700px){.plan-day{grid-template-columns:1fr}}

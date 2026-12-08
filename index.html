@@ -10,16 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
 </head>
 <body>
+  <div class="bg-decor" aria-hidden="true"><span class="bd bd1">Band 7.5</span><span class="bd bd2">IELTS</span><span class="bd bd3">Reading</span><span class="bd bd4">Listening</span><span class="bd bd5">Writing</span><span class="bd bd6">Speaking</span><span class="bd bd7">8.0</span><span class="bd bd8">Vocabulary</span></div>
   <div class="app-shell">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="brand" id="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 44 44" role="img"><path d="M10 32V12h20M10 21h15M25 32l5-5 4 4 5-8"/><circle cx="34" cy="13" r="2.4"/></svg>
+          <img src="logo.svg" alt="Fluentpath logo">
         </div>
-        <div class="brand-copy"><b>Fluentpath</b><small>IELTS, WITH DIRECTION</small></div>
+        <div class="brand-copy"><b>Fluentpath</b><small>by selvaro</small></div>
       </div>
       <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse navigation" aria-expanded="true">‹</button>
 
@@ -27,6 +29,7 @@
       <div class="lang-switch" id="langSwitch">
         <button class="lang-btn active" data-action="lang" data-value="en">EN</button>
         <button class="lang-btn" data-action="lang" data-value="ru">RU</button>
+        <button class="lang-btn" data-action="lang" data-value="uz">UZ</button>
       </div>
 
       <p class="nav-heading" data-i18n="nav.yourLearning">YOUR LEARNING</p>
@@ -51,7 +54,7 @@
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-brand" data-page="home"><span class="brand-mark mini-mark"><svg viewBox="0 0 44 44"><path d="M10 32V12h20M10 21h15M25 32l5-5 4 4 5-8"/><circle cx="34" cy="13" r="2.4"/></svg></span><b>Fluentpath</b></button>
+          <button class="mobile-brand" data-page="home"><span class="brand-mark mini-mark"><img src="logo.svg" alt="Fluentpath logo"></span><b>Fluentpath</b></button>
           <span class="breadcrumb" id="breadcrumb">Your IELTS practice space</span>
         </div>
         <div class="topbar-right">
