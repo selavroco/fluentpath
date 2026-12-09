@@ -113,7 +113,24 @@ function date(v){return new Intl.DateTimeFormat("en",{month:"short",day:"numeric
 function clock(v){return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");}
 function toast(s){var x=document.getElementById("toast");x.textContent=s;x.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("show");},3200);}
 var saveT;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(server&&csrf){clearTimeout(saveT);saveT=setTimeout(function(){fetch("/api/data",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(S)}).catch(function(){toast("Saved locally; sync will retry later.");});},400);}}
+function apiBase(){
+  var b=(localStorage.getItem('fp.apiBase')||"").trim();
+  if(b)return b.replace(/\/+$/,"");
+  return location.protocol==="http:"||location.protocol==="https:"?"":null;
+}
+async function serverFetch(path,opts){
+  var base=apiBase();
+  if(base===null)throw new Error("offline");
+  opts=opts||{};
+  opts.credentials=opts.credentials||"include";
+  return fetch(base+path,opts);
+}
+async function serverAvailable(){
+  if(apiBase()===null)return false;
+  try{var r=await serverFetch("/api/health");return r.ok;}catch(e){return false;}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(server&&csrf){clearTimeout(saveT);saveT=setTimeout(function(){serverFetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(S)}).then(function(r){if(!r.ok)throw new Error("sync");}).catch(function(){toast("Saved locally; sync will retry later.");});},400);}}
+function flushSave(){if(!(server&&csrf))return Promise.resolve(true);clearTimeout(saveT);return serverFetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(S)}).then(function(r){return r.ok;}).catch(function(){return false;});}
 function nav(p){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(writeInt);clearInterval(recTick);if(rec&&rec.state==="recording")stopRec();location.hash=p;render();}
 function modal(t,h){root.innerHTML='<div class="modal-backdrop" data-action="close"><section class="modal"><button class="modal-x" data-action="close" aria-label="Close">×</button><p class="eyebrow">FLUENTPATH</p><h2>'+esc(t)+'</h2><div class="modal-body">'+h+'</div></section></div>';}
 function heading(k,t,s,x){return '<div class="page-heading"><div><span class="eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
@@ -547,13 +564,47 @@ function overallBand(){
   var avg=vals.reduce(function(a,b){return a+b;},0)/4;
   return Math.round(avg*2)/2;
 }
+function provisionalBand(){
+  var skills=["Listening","Reading","Writing","Speaking"],vals=skills.map(function(sk){var x=latest(sk);return x?Number(x.estimatedBand):null;}).filter(function(v){return v!==null&&v!==undefined&&isFinite(Number(v));});
+  if(vals.length<2)return null;
+  var avg=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  return Math.round(avg*2)/2;
+}
 function certName(){return (S.profile&&S.profile.name)||"IELTS Learner";}
+function certBandText(v){return v===null||v===undefined||v===""||isNaN(Number(v))?"\u2014":Number(v).toFixed(1);}
+function certAttemptsCount(){return (S.attempts||[]).length;}
+function certDateStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function certScore(ob){if(ob===null||ob===undefined)return "\u2014";var n=Number(ob);if(!isFinite(n))return "\u2014";return String(Math.round(n*2)/2).replace(/\.0$/,"");}
 function certHTML(){
   var ob=overallBand();
+  var pb=ob===null?provisionalBand():null;
+  var displayBand=ob!==null?ob:pb;
   var skills=["Listening","Reading","Writing","Speaking"];
-  var chips=skills.map(function(sk){var x=latest(sk);return '<div class="cert-skill"><span>'+sk+'</span><b>'+(x?Number(x.estimatedBand).toFixed(1):"\u2014")+'</b></div>';}).join("");
-  var bandTxt=ob!==null?ob.toFixed(1):"\u2014";
-  return '<section class="cert-card" id="certCard"><div class="cert-head"><img class="cert-logo" src="logo.svg" alt=""><div><b>Fluentpath</b><small>by selvaro</small></div><span class="cert-badge">IELTS PRACTICE CERTIFICATE</span></div><h2>Certificate of practice</h2><p class="cert-name">This certifies that <b>'+esc(certName())+'</b> completed practice mocks on Fluentpath.</p><div class="cert-band">'+bandTxt+'</div><p class="cert-band-label">Overall practice band (average of latest Listening, Reading, Writing and Speaking)</p><div class="cert-skills">'+chips+'</div><p class="cert-note">Unofficial practice estimate \u00b7 not an official IELTS result \u00b7 '+esc(date(Date.now()))+'</p><div class="cert-actions"><button class="btn btn-primary" data-action="share-cert">Share certificate</button><button class="btn btn-outline" data-action="print-cert">Print / Save PDF</button></div></section>';
+  var chips=skills.map(function(sk){var x=latest(sk);return '<div class="cert-skill"><span>'+sk+'</span><b>'+certBandText(x?x.estimatedBand:null)+'</b></div>';}).join("");
+  var bandTxt=certBandText(displayBand);
+  var scoreTxt=certScore(displayBand);
+  var attempts=certAttemptsCount();
+  var hasBand=ob!==null&&ob!==undefined;
+  var hasProvisional=!hasBand&&pb!==null&&pb!==undefined;
+  var photoHtml="";
+  var ph=(S.profile&&S.profile.photo)||"";
+  if(ph)photoHtml='<img class="cert-photo" src="'+ph+'" alt="Candidate photo">';
+  else photoHtml='<div class="cert-photo-empty">'+esc((certName()||"F").charAt(0).toUpperCase())+'</div>';
+  return '<section class="cert-trf" id="certCard" aria-label="Fluentpath IELTS mock certificate">'
+    +'<div class="cert-trf-top"><div class="cert-trf-brand"><img class="cert-logo-sm" src="logo.svg" alt=""><div><b>Fluentpath</b><small>IELTS MOCK TEST \u00b7 by selvaro</small></div></div>'
+    +'<div class="cert-trf-title"><h2>Test Report Form</h2><span>MOCK \u00b7 PRACTICE CERTIFICATE \u00b7 NOT AN OFFICIAL IELTS RESULT</span></div>'
+    +'<div class="cert-trf-mark"><span class="cert-mark-big">MOCK</span><small>Practice only</small></div></div>'
+    +'<div class="cert-trf-body"><div class="cert-trf-photo">'+photoHtml+'</div>'
+    +'<div class="cert-trf-fields"><div class="cert-field"><span>Candidate name</span><b>'+esc(certName())+'</b></div>'
+    +'<div class="cert-field"><span>Test type</span><b>Fluentpath IELTS Mock (Academic)</b></div>'
+    +'<div class="cert-field cert-field-wide"><span>Certificate date</span><b>'+esc(certDateStr())+'</b></div></div>'
+    +'<div class="cert-trf-overall"><small>'+(hasProvisional?"Provisional Overall Band":"Overall Band Score")+'</small><b>'+bandTxt+'</b>'+(hasProvisional?'<span class="cert-prov">after 2+ mocks</span>':"")+'</div></div>'
+    +'<div class="cert-trf-scores">'+chips+'</div>'
+    +'<div class="cert-trf-foot"><p class="cert-trf-note">This is a <b>practice</b> certificate from Fluentpath mock tests. It is <b>not</b> an official IELTS result and cannot be used for university or visa applications. Official IELTS results are issued by IELTS partners (British Council / IDP / Cambridge).</p>'
+    +'<div class="cert-trf-meta"><span>Attempts completed: <b>'+attempts+'</b></span><span>Overall: <b>'+scoreTxt+'</b></span><span>Issued: '+esc(certDateStr())+'</span></div>'
+    +(hasBand?'<p class="cert-trf-ready">Band ready \u2014 share it with friends or print it as PDF.</p>':hasProvisional?'<p class="cert-trf-ready">Provisional band after 2+ mocks \u2014 complete all 4 skills for the final overall band.</p>':'<p class="cert-trf-ready">Complete at least 2 mocks to see a provisional band, or all 4 skills for the final overall band.</p>')
+    +'<div class="cert-actions"><button class="btn btn-primary" data-action="share-cert">Share certificate</button><button class="btn btn-outline" data-action="print-cert">Print / Save PDF</button></div></div>'
+    +'</section>';
 }
 function results(){
   var names=["Listening","Reading","Writing","Speaking"],cards=names.map(function(s){var x=latest(s);return '<div class="score-skill"><small>'+s.toUpperCase()+'</small><b>'+(x?Number(x.estimatedBand).toFixed(1):"—")+'</b><span>'+(x?"Latest · "+date(x.date):"No assessed practice")+'</span></div>';}).join("");
@@ -565,7 +616,7 @@ function profile(){
   app.innerHTML=heading(t('profile.kicker'),t('profile.title'),t('profile.subtitle'))+'<form id="profileForm" class="profile-form surface"><span class="eyebrow">YOUR IELTS GOAL</span><div class="profile-avatar-row"><span class="avatar avatar-lg" id="profileAvatar">'+avatarInner(p)+'</span><div><b>'+esc(p.name||"Your profile")+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"")+'</b><small>'+(isVerified()?"Verified account":"Guest profile \u2014 create an email account to get the verified tick")+'</small><div class="photo-actions"><label class="btn btn-outline btn-sm photo-upload">Upload photo<input id="photoInput" type="file" accept="image/*"></label><button type="button" class="btn btn-outline btn-sm" data-action="remove-photo">Remove</button></div></div></div><div class="form-grid"><label>Your name<input name="name" value="'+esc(p.name)+'"></label><label>Target band<select name="target">'+["6.0","6.5","7.0","7.5","8.0","8.5","9.0"].map(function(x){return '<option '+(p.target===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></label><label>English level<select name="level">'+["Beginner","Elementary","Intermediate","Upper Intermediate","Advanced"].map(function(x){return '<option '+(p.level===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></label><label>Exam date<input name="date" type="date" value="'+esc(p.date)+'"></label><label>Daily study time<select name="minutes">'+[20,30,45,60,90,120,150,180].map(function(x){return '<option value="'+x+'" '+(Number(p.minutes)===x?"selected":"")+'>'+x+' min'+(x===60?" (1 hour)":x===120?" (2 hours)":x===180?" (3 hours)":"")+'</option>';}).join("")+'</select></label></div><button class="btn btn-primary">Save profile →</button></form>';
 }
 function settings(){
-  app.innerHTML=heading(t('settings.kicker'),t('settings.title'),t('settings.subtitle'))+'<section class="settings-card surface"><h2>Colour theme</h2><button class="btn btn-outline" data-action="theme" data-value="light">Light · forest and ivory</button> <button class="btn btn-outline" data-action="theme" data-value="dark">Dark · juniper and moss</button></section><section class="settings-card surface"><h2>Accent colour</h2><div class="accent-row"><button class="accent-swatch" data-action="accent" data-value="coral" title="Coral"><i style="background:#ff4d4d"></i><span>Coral</span></button><button class="accent-swatch" data-action="accent" data-value="violet" title="Violet"><i style="background:#7c3aed"></i><span>Violet</span></button><button class="accent-swatch" data-action="accent" data-value="ocean" title="Ocean"><i style="background:#2563eb"></i><span>Ocean</span></button><button class="accent-swatch" data-action="accent" data-value="teal" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button class="accent-swatch" data-action="accent" data-value="amber" title="Amber"><i style="background:#d97706"></i><span>Amber</span></button><button class="accent-swatch" data-action="accent" data-value="pink" title="Pink"><i style="background:#db2777"></i><span>Pink</span></button></div></section><section class="settings-card surface"><h2>Language</h2><button class="btn btn-outline" data-action="lang" data-value="en">English</button> <button class="btn btn-outline" data-action="lang" data-value="ru">Русский</button> <button class="btn btn-outline" data-action="lang" data-value="uz">O\u2018zbek</button></section><section class="settings-card surface"><h2>AI scoring</h2><p>'+(ai?"Configured on server ✓":"Public site: the built-in checker works instantly. For full AI, add your personal OpenAI key below (stored only in this browser) or run the server with OPENAI_API_KEY.")+'</p><label class="ai-key-label">Personal OpenAI API key<input id="aiKeyInput" type="password" autocomplete="off" placeholder="sk-... (optional)"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-ai-key">Save key</button><button class="btn btn-outline btn-sm" data-action="clear-ai-key">Remove key</button></div></section><section class="settings-card surface"><h2>Clear local data</h2><button class="btn btn-danger" data-action="clear-data">Clear this browser\'s profile and attempts</button></section>';
+  app.innerHTML=heading(t('settings.kicker'),t('settings.title'),t('settings.subtitle'))+'<section class="settings-card surface"><h2>Accounts server</h2><p>Public site accounts are saved on the Fluentpath server when it is reachable. Paste your deployed API URL here (for example https://fluentpath-api.onrender.com) so sign-ups and results sync across devices. Leave empty for the built-in local server.</p><label class="ai-key-label">API server URL<input id="apiBaseInput" type="url" autocomplete="off" placeholder="https://your-api.example.com" value="'+esc(localStorage.getItem('fp.apiBase')||"")+'"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-api-base">Save server URL</button><button class="btn btn-outline btn-sm" data-action="clear-api-base">Use local server</button></div><p class="fine-print" id="apiBaseStatus">'+(localStorage.getItem('fp.apiBase')?("Using API: "+esc(localStorage.getItem('fp.apiBase'))):"Using built-in local server (same origin). Sign in to sync.")+'</p></section><section class="settings-card surface"><h2>Colour theme</h2><button class="btn btn-outline" data-action="theme" data-value="light">Light · forest and ivory</button> <button class="btn btn-outline" data-action="theme" data-value="dark">Dark · juniper and moss</button></section><section class="settings-card surface"><h2>Accent colour</h2><div class="accent-row"><button class="accent-swatch" data-action="accent" data-value="coral" title="Coral"><i style="background:#ff4d4d"></i><span>Coral</span></button><button class="accent-swatch" data-action="accent" data-value="violet" title="Violet"><i style="background:#7c3aed"></i><span>Violet</span></button><button class="accent-swatch" data-action="accent" data-value="ocean" title="Ocean"><i style="background:#2563eb"></i><span>Ocean</span></button><button class="accent-swatch" data-action="accent" data-value="teal" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button class="accent-swatch" data-action="accent" data-value="amber" title="Amber"><i style="background:#d97706"></i><span>Amber</span></button><button class="accent-swatch" data-action="accent" data-value="pink" title="Pink"><i style="background:#db2777"></i><span>Pink</span></button></div></section><section class="settings-card surface"><h2>Language</h2><button class="btn btn-outline" data-action="lang" data-value="en">English</button> <button class="btn btn-outline" data-action="lang" data-value="ru">Русский</button> <button class="btn btn-outline" data-action="lang" data-value="uz">O\u2018zbek</button></section><section class="settings-card surface"><h2>AI scoring</h2><p>'+(ai?"Configured on server ✓":"Public site: the built-in checker works instantly. For full AI, add your personal OpenAI key below (stored only in this browser) or run the server with OPENAI_API_KEY.")+'</p><label class="ai-key-label">Personal OpenAI API key<input id="aiKeyInput" type="password" autocomplete="off" placeholder="sk-... (optional)"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-ai-key">Save key</button><button class="btn btn-outline btn-sm" data-action="clear-ai-key">Remove key</button></div></section><section class="settings-card surface"><h2>Clear local data</h2><button class="btn btn-danger" data-action="clear-data">Clear this browser\'s profile and attempts</button></section>';
 }
 var ACCENTS={coral:{a:"#ff4d4d",s:"#ffe6e6",p:"#a855f7"},violet:{a:"#7c3aed",s:"#ede9fe",p:"#ff4d4d"},ocean:{a:"#2563eb",s:"#dbeafe",p:"#06b6d4"},teal:{a:"#0d9488",s:"#ccfbf1",p:"#4f46e5"},amber:{a:"#d97706",s:"#fef3c7",p:"#e11d48"},pink:{a:"#db2777",s:"#fce7f3",p:"#8b5cf6"}};
 function applyAccent(){
@@ -623,6 +674,8 @@ document.addEventListener("click",function(e){
   if(a==="back-games"){clearInterval(gameTick);game=null;games();return;}
   if(a==="save-ai-key"){var ki=document.getElementById("aiKeyInput");var kv=ki?ki.value.trim():"";if(!kv){toast("Paste a key first.");return;}localStorage.setItem('fp.openaiKey',kv);toast("AI key saved in this browser.");return;}
   if(a==="clear-ai-key"){localStorage.removeItem('fp.openaiKey');var ki2=document.getElementById("aiKeyInput");if(ki2)ki2.value="";toast("AI key removed.");return;}
+  if(a==="save-api-base"){var av=(document.getElementById("apiBaseInput")||{}).value||"";av=String(av).trim().replace(/\/+$/,"");if(av&&!/^https?:\/\//i.test(av)){toast("Enter a URL starting with https://");return;}if(av)localStorage.setItem('fp.apiBase',av);else localStorage.removeItem('fp.apiBase');toast(av?"Server URL saved. Sign in to sync.":"Using the built-in local server.");render();return;}
+  if(a==="clear-api-base"){localStorage.removeItem('fp.apiBase');toast("Using the built-in local server.");render();return;}
   if(a==="accent"){S.settings.accent=b.dataset.value;save();render();return;}
   if(a==="vocab-speak"){var vw=S.vocab.find(function(x){return x.id===b.dataset.id;});if(vw)speakWord(vw.word+(vw.example?". "+vw.example:""));return;}
   if(a==="share-cert"){var ob=overallBand();var txt="Fluentpath IELTS practice certificate \u00b7 "+certName()+" \u00b7 Overall practice band: "+(ob!==null?ob.toFixed(1):"\u2014")+" \u00b7 https://selavroco.github.io/fluentpath/";if(navigator.share){navigator.share({title:"Fluentpath certificate",text:txt}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("Certificate text copied \u2014 paste it anywhere to share.");});}else{toast(txt);}return;}
@@ -633,11 +686,11 @@ document.addEventListener("click",function(e){
   if(a==="clear-data"){if(confirm("Clear this browser's profile, drafts and attempts?")){S=fresh();localStorage.removeItem(KEY);save();render();toast("Local data cleared.");}return;}
   if(a==="auth-gate-mode"){renderGateMode(b.dataset.value);return;}
   if(a==="guest-continue"){modalRoot.innerHTML="";toast(L("You are browsing as a guest.","\u0412\u044b \u0432\u043e\u0448\u043b\u0438 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c.","Siz mehmon sifatida kirdingiz."));return;}
-  if(a==="signout-local"){localStorage.removeItem('fp.session');account="";modalRoot.innerHTML="";render();toast("Signed out.");showAuthGate("register");return;}
+  if(a==="signout-local"){flushSave().then(function(){localStorage.removeItem('fp.session');server=false;csrf="";account="";modalRoot.innerHTML="";render();toast("Signed out.");showAuthGate("register");});return;}
   if(a==="remove-photo"){pendingPhoto="";if(S.profile)S.profile.photo="";updateLocalUser({photo:""});save();profile();return;}
   if(a==="account"){accountModal();return;}
   if(a==="auth-mode"){renderAuthMode(b.dataset.value);return;}
-  if(a==="signout"){fetch("/api/logout",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":csrf}}).finally(function(){server=false;ai=false;csrf="";account="";localStorage.removeItem('fp.session');modalRoot.innerHTML="";render();showAuthGate("register");});return;}
+  if(a==="signout"){flushSave().then(function(){return serverFetch("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrf}}).catch(function(){});}).finally(function(){server=false;ai=false;csrf="";account="";localStorage.removeItem('fp.session');modalRoot.innerHTML="";render();showAuthGate("register");});return;}
   if(a==="calc-band"){var l=Number(document.getElementById("calcL").value||0),r=Number(document.getElementById("calcR").value||0),w=Number(document.getElementById("calcW").value||0),s=Number(document.getElementById("calcS").value||0);var avg=((l/40*9)+(r/40*9)+w+s)/4;document.getElementById("calcResult").textContent="Estimated overall band: "+Math.round(avg*2)/2;return;}
   if(a==="calc-listening"){var n=Number(document.getElementById("calcListening").value||0);var b=bandRaw(n);document.getElementById("calcListeningResult").textContent="Estimated Listening band: "+b;return;}
   if(a==="calc-reading"){var n=Number(document.getElementById("calcReading").value||0);var b=bandRaw(n);document.getElementById("calcReadingResult").textContent="Estimated Reading band: "+b;return;}
@@ -672,7 +725,7 @@ document.addEventListener("change",function(e){if(e.target.id==="topicSelect"){c
 document.addEventListener("submit",function(e){
   if(e.target.id==="profileForm"){e.preventDefault();var f=new FormData(e.target);S.profile={name:String(f.get("name")||"").trim(),target:f.get("target"),level:f.get("level"),date:f.get("date"),minutes:Number(f.get("minutes")),photo:(pendingPhoto!==null?pendingPhoto:(((S.profile||{}).photo)||""))};if(currentLocalUser())updateLocalUser({photo:S.profile.photo,name:S.profile.name});pendingPhoto=null;save();toast("Profile saved.");nav("home");}
   if(e.target.id==="accountForm"){e.preventDefault();saveAccount(e.target);}
-  if(e.target.id==="gateForm"){e.preventDefault();saveLocalAccount(e.target,true);}
+  if(e.target.id==="gateForm"){e.preventDefault();serverAvailable().then(function(ok){if(ok){serverAuthSubmit(e.target,true);}else{saveLocalAccount(e.target,true);}});}
 });
 document.getElementById("themeToggle").onclick=function(){S.settings.theme=S.settings.theme==="dark"?"light":"dark";save();render();};
 document.getElementById("accountButton").onclick=accountModal;
@@ -688,7 +741,7 @@ function avatarInner(p){var lu=currentLocalUser();var ph=(lu&&lu.photo)||(p&&p.p
 function readPhotoFile(file){var rd=new FileReader();rd.onload=function(){var img=new Image();img.onload=function(){var max=256,sc=Math.min(1,max/Math.max(img.width||1,img.height||1)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round((img.width||1)*sc));cv.height=Math.max(1,Math.round((img.height||1)*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);var data=cv.toDataURL("image/jpeg",0.85);pendingPhoto=data;if(S.profile){S.profile.photo=data;save();}updateLocalUser({photo:data});var av=document.getElementById("profileAvatar");if(av)av.innerHTML='<img src="'+data+'" alt="">';chrome();var av2=document.getElementById("profileAvatar");if(av2)av2.innerHTML='<img src="'+data+'" alt="">';};img.src=String(rd.result||"");};rd.readAsDataURL(file);}
 function authGateHTML(mode){
   var create=mode!=="login";
-  return '<div class="modal-backdrop auth-gate"><section class="modal auth-gate-card"><img class="auth-logo-img" src="logo.svg" alt="Fluentpath logo"><p class="eyebrow">FLUENTPATH \u00b7 BY SELVARO</p><h2>'+L("Welcome to Fluentpath","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Fluentpath","Fluentpathga xush kelibsiz")+'</h2><p class="modal-lead">'+L("Create an account with your email and a password, or continue as a guest. Guests can practise everything \u2014 accounts get a verified profile tick.","\u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u043f\u043e email \u0438 \u043f\u0430\u0440\u043e\u043b\u044e \u0438\u043b\u0438 \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c. \u0413\u043e\u0441\u0442\u044f\u043c \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432\u0441\u044f \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0430, \u0430 \u0443 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u0432 \u0435\u0441\u0442\u044c \u0433\u0430\u043b\u043e\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0435\u043d\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0438\u043b\u044f.","Email va parol bilan hisob yarating yoki mehmon sifatida davom eting. Mehmonlar hammasini ishlata oladi \u2014 hisoblarga tasdiq belgisi beriladi.")+'</p><div class="account-tabs"><button class="'+(create?"active":"")+'" data-action="auth-gate-mode" data-value="register">'+L("Create account","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442","Hisob yaratish")+'</button><button class="'+(!create?"active":"")+'" data-action="auth-gate-mode" data-value="login">'+L("Sign in","\u0412\u043e\u0439\u0442\u0438","Kirish")+'</button></div><form id="gateForm" data-mode="'+(create?"register":"login")+'"><label>Email<input name="email" type="email" required placeholder="you@gmail.com"></label><label>'+L("Password (min. 9 characters)","\u041f\u0430\u0440\u043e\u043b\u044c (\u043c\u0438\u043d. 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0438)","Parol (kamida 9 belgi)")+'<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="gateSubmit">'+(create?L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192"):L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"))+'</button></form><button class="btn btn-outline full-width guest-btn" data-action="guest-continue">'+L("Continue as guest","\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c","Mehmon sifatida davom etish")+'</button><p class="fine-print">'+L("By selvaro \u00b7 On the public site your account and progress are stored in this browser.","By selvaro \u00b7 \u041d\u0430 \u043f\u0443\u0431\u043b\u0438\u0447\u043d\u043e\u043c \u0441\u0430\u0439\u0442\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u0445\u0440\u0440\u0430\u043d\u044f\u0442\u0441\u044f \u0432 \u044d\u0442\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.","By selvaro \u00b7 Ochiq saytda hisob va taraqqiyot shu brauzerda saqlanadi.")+'</p></section></div>';
+  return '<div class="modal-backdrop auth-gate"><section class="modal auth-gate-card"><img class="auth-logo-img" src="logo.svg" alt="Fluentpath logo"><p class="eyebrow">FLUENTPATH \u00b7 BY SELVARO</p><h2>'+L("Welcome to Fluentpath","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Fluentpath","Fluentpathga xush kelibsiz")+'</h2><p class="modal-lead">'+L("Create an account with your email and a password, or continue as a guest. Guests can practise everything \u2014 accounts get a verified profile tick.","\u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u043f\u043e email \u0438 \u043f\u0430\u0440\u043e\u043b\u044e \u0438\u043b\u0438 \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c. \u0413\u043e\u0441\u0442\u044f\u043c \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432\u0441\u044f \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0430, \u0430 \u0443 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u0432 \u0435\u0441\u0442\u044c \u0433\u0430\u043b\u043e\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0435\u043d\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0438\u043b\u044f.","Email va parol bilan hisob yarating yoki mehmon sifatida davom eting. Mehmonlar hammasini ishlata oladi \u2014 hisoblarga tasdiq belgisi beriladi.")+'</p><div class="account-tabs"><button class="'+(create?"active":"")+'" data-action="auth-gate-mode" data-value="register">'+L("Create account","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442","Hisob yaratish")+'</button><button class="'+(!create?"active":"")+'" data-action="auth-gate-mode" data-value="login">'+L("Sign in","\u0412\u043e\u0439\u0442\u0438","Kirish")+'</button></div><form id="gateForm" data-mode="'+(create?"register":"login")+'"><label>Email<input name="email" type="email" required placeholder="you@gmail.com"></label><label>'+L("Password (min. 9 characters)","\u041f\u0430\u0440\u043e\u043b\u044c (\u043c\u0438\u043d. 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0438)","Parol (kamida 9 belgi)")+'<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="gateSubmit">'+(create?L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192"):L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"))+'</button></form><button class="btn btn-outline full-width guest-btn" data-action="guest-continue">'+L("Continue as guest","\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c","Mehmon sifatida davom etish")+'</button><p class="fine-print">'+L("By selvaro \u00b7 Accounts and results are saved on the server.","By selvaro \u00b7 \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f \u043d\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435.","By selvaro \u00b7 Hisob va natijalar serverda saqlanadi.")+'</p></section></div>';
 }
 function showAuthGate(mode){root.innerHTML=authGateHTML(mode||"register");}
 function renderGateMode(m){var f=document.getElementById("gateForm");if(f)f.dataset.mode=m;var b=document.getElementById("gateSubmit");if(b)b.textContent=m==="login"?L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"):L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192");document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}
@@ -709,11 +762,42 @@ async function saveLocalAccount(form,isGate){
 function staticHost(){return location.protocol==="file:"||!/^https?:$/.test(location.protocol)||/\.github\.io$/.test(location.hostname);}
 function accountModal(){
   if(server){modal("Account connected",'<p>Signed in as <b>'+esc(account)+'</b>. Your progress syncs with this server.</p><button class="btn btn-outline" data-action="signout">Sign out</button>');return;}
-  var luAcc=currentLocalUser();if(luAcc){modal("Account connected \u2713",'<p>Signed in as <b>'+esc(luAcc.email)+'</b> <span class="verified-tick">\u2713</span></p><p class="fine-print">Public site: your account and progress are stored in this browser. Run the local server for cross-device sync.</p><button class="btn btn-outline" data-action="signout-local">Sign out</button>');return;}
-  modal("Save your progress",'<p class="modal-lead">Sign in or create an account. On the public site it is stored in this browser; on the local server it syncs.</p><div class="account-tabs"><button class="active" data-action="auth-mode" data-value="login">Sign in</button><button data-action="auth-mode" data-value="register">Create account</button></div><form id="accountForm" data-mode="login"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="authSubmit">Sign in & sync →</button></form><p class="fine-print">Local browser practice remains available without an account.</p>');
+  var luAcc=currentLocalUser();if(luAcc){modal("Account connected \u2713",'<p>Signed in as <b>'+esc(luAcc.email)+'</b> <span class="verified-tick">\u2713</span></p><p class="fine-print">Local browser account. Use the server sign-in for cross-device accounts \u2014 your results stay saved here either way.</p><button class="btn btn-outline" data-action="signout-local">Sign out</button>');return;}
+  modal("Save your progress",'<p class="modal-lead">Sign in or create an account. When the Fluentpath server is reachable, your account and all results are stored on the server and survive sign-out.</p><div class="account-tabs"><button class="active" data-action="auth-mode" data-value="login">Sign in</button><button data-action="auth-mode" data-value="register">Create account</button></div><form id="accountForm" data-mode="login"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="authSubmit">Sign in & sync →</button></form><p class="fine-print">Local browser practice remains available without an account.</p>');
 }
 function renderAuthMode(m){authKind=m;var f=document.getElementById("accountForm");if(f)f.dataset.mode=m;var b=document.getElementById("authSubmit");if(b)b.textContent=m==="login"?"Sign in & sync →":"Create account & sync →";document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}
-function saveAccount(form){if(!server){saveLocalAccount(form,false);return;}var fd=new FormData(form),m=form.dataset.mode||"login",b=document.getElementById("authSubmit");b.disabled=true;b.textContent="Connecting…";fetch("/api/"+m,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:fd.get("email"),password:fd.get("password")})}).then(function(r){return r.json().then(function(x){if(!r.ok)throw Error(x.error||"Could not connect");return x;});}).then(function(x){csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);server=true;var local=S;S=Object.assign(fresh(),x.data||{});if(!S.profile)S.profile=local.profile;if(!S.attempts.length)S.attempts=local.attempts;if(!Object.keys(S.drafts||{}).length)S.drafts=local.drafts;save();modalRoot.innerHTML="";toast("Account connected and progress synced.");render();}).catch(function(e){toast(e.message);b.disabled=false;b.textContent=m==="login"?"Sign in & sync →":"Create account & sync →";});}
+function saveAccount(form){
+  serverAvailable().then(function(ok){
+    if(!ok){saveLocalAccount(form,false);return;}
+    serverAuthSubmit(form,false);
+  });
+}
+async function serverAuthSubmit(form,isGate){
+  var fd=new FormData(form),m=form.dataset.mode||"login",btnId=isGate?"gateSubmit":"authSubmit";
+  var b=document.getElementById(btnId);if(b)b.disabled=true;
+  function fail(msg){toast(msg);if(b)b.disabled=false;}
+  var email=String(fd.get("email")||"").trim().toLowerCase(),pw=String(fd.get("password")||"");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fail(L("Enter a valid email address.","\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u044b\u0439 email.","To\u2018g\u2018ri email kiriting."));return;}
+  if(pw.length<9){fail(L("Password must be at least 9 characters.","\u041f\u0430\u0440\u043e\u043b\u044c \u0434\u043e\u043b\u0436\u0435\u043d \u0431\u044b\u0442\u044c \u043d\u0435 \u043a\u043e\u0440\u043e\u0440\u0435 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.","Parol kamida 9 belgidan iborat bo\u2018lsin."));return;}
+  try{
+    var r=await serverFetch("/api/"+m,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})});
+    var x=await r.json().catch(function(){return {};});
+    if(!r.ok)throw new Error(x.error||"Could not connect");
+    csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);server=true;
+    localStorage.removeItem('fp.session');
+    var local=S;
+    S=Object.assign(fresh(),x.data||{});
+    S.settings=Object.assign({theme:"light"},S.settings||{});
+    var srvAttempts=Array.isArray(S.attempts)?S.attempts:[];
+    var locAttempts=Array.isArray(local.attempts)?local.attempts:[];
+    if(srvAttempts.length>=locAttempts.length&&srvAttempts.length>0){ /* server copy wins */ }
+    else if(locAttempts.length>srvAttempts.length){ S.attempts=locAttempts; }
+    if((!S.profile||!S.profile.name)&&local.profile)S.profile=local.profile;
+    if(!S.drafts||!Object.keys(S.drafts).length)S.drafts=local.drafts;
+    if(!S.vocab||!S.vocab.length)S.vocab=local.vocab;
+    save();modalRoot.innerHTML="";toast(L("Welcome! Account created \u2713","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c! \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0441\u043e\u0437\u0434\u0430\u043d \u2713","Xush kelibsiz! Hisob yaratildi \u2713"));render();
+  }catch(e){toast(e.message||"Could not connect to server.");if(b)b.disabled=false;}
+}
 var audioPlaying=false, audioSeq=0, audioIdx=0, audioFiles=[], audioTimer=null, audioObj=null, audioMidTimer=null, audioPreTimer=null, audioOnEnd=null, audioStatusFn=null;
 function sectionAudioFiles(s2){
   if(!s2)return [];
@@ -837,6 +921,36 @@ function stopAudio(silent){
 }
 function aiHelp(){modal("Enable full AI feedback",'<p class="modal-lead">On this public site the built-in checker works instantly. For full AI feedback you can paste a personal OpenAI key in Settings (stored only in this browser), or run the local server with OPENAI_API_KEY=your-key.</p><div class="setup-steps"><code>OPENAI_API_KEY=your-key</code><p>PowerShell: $env:OPENAI_API_KEY="your-key"; node server.js</p></div>');}
 function bandRaw(n){var t=[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];for(var i=0;i<t.length;i++)if(n>=t[i][0])return t[i][1];return 1;}
-async function init(){try{if(location.protocol!=="file:"&&!staticHost()&&!location.search.includes("preview=local")){var r=await fetch("/api/session",{credentials:"same-origin"});if(r.ok){var x=await r.json();if(x.authenticated){server=true;csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);var d=await fetch("/api/data",{credentials:"same-origin"});if(d.ok){var q=await d.json();S=Object.assign(fresh(),q.data||{});S.settings=Object.assign({theme:"light"},S.settings||{});S.attempts=Array.isArray(S.attempts)?S.attempts:[];S.drafts=S.drafts||{};S.vocab=Array.isArray(S.vocab)?S.vocab:[];S.plan=S.plan||{target:"",date:"",days:[]};S.memo=S.memo||{};}}}}}catch(e){server=false;}var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings"].indexOf(p)>=0)page=p;render();maybeAuthGate();}
+async function init(){
+  try{
+    if(apiBase()!==null&&!location.search.includes("preview=local")){
+      var r=await serverFetch("/api/session");
+      if(r.ok){
+        var x=await r.json();
+        if(x.authenticated){
+          server=true;csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);
+          var d=await serverFetch("/api/data");
+          if(d.ok){
+            var q=await d.json();
+            var srv=Object.assign(fresh(),q.data||{});
+            srv.settings=Object.assign({theme:"light"},srv.settings||{});
+            // Server copy wins when it has attempts; never wipe local attempts with an empty server state.
+            var srvAttempts=Array.isArray(srv.attempts)?srv.attempts:[];
+            var locAttempts=Array.isArray(S.attempts)?S.attempts:[];
+            if(srvAttempts.length>=locAttempts.length){ S=srv; }
+            else { S.attempts=locAttempts; if(srv.profile&&srv.profile.name)S.profile=srv.profile; }
+            S.attempts=Array.isArray(S.attempts)?S.attempts:[];
+            S.drafts=S.drafts||{};S.vocab=Array.isArray(S.vocab)?S.vocab:[];
+            S.plan=S.plan||{target:"",date:"",days:[]};S.memo=S.memo||{};
+            try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+          }
+        }else{server=false;}
+      }
+    }
+  }catch(e){server=false;}
+  var p=location.hash.slice(1);
+  if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings"].indexOf(p)>=0)page=p;
+  render();maybeAuthGate();
+}
 init();
 })();

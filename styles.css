@@ -1040,3 +1040,57 @@ body.theme-dark .accent-swatch{background:#16263f;color:#c7d4ee;border-color:#24
 .speak-btn:hover{transform:scale(1.08)}
 @media(max-width:640px){.cert-skills{grid-template-columns:repeat(2,minmax(0,1fr))}.cert-card{padding:22px 18px}.cert-badge{display:none}}
 @media print{body>*:not(#view){display:none!important}.cert-actions{display:none!important}.sidebar,.topbar,.mobile-nav,.bg-decor,.journey-line{display:none!important}.main-area{margin:0!important}}
+
+/* ===== v5: TRF-style mock certificate (official-looking, clearly marked MOCK) ===== */
+.cert-trf{margin:22px 0;background:#fff;border:2px solid #1e3a5f;border-radius:6px;box-shadow:0 18px 44px rgba(15,42,80,.20);overflow:hidden;color:#0f172a;position:relative}
+.cert-trf:before{content:"";position:absolute;inset:10px;border:1px solid #cbd5e1;pointer-events:none}
+.cert-trf-top{display:flex;align-items:center;gap:16px;padding:20px 26px 14px;border-bottom:3px double #1e3a5f;flex-wrap:wrap;position:relative}
+.cert-trf-brand{display:flex;align-items:center;gap:10px}
+.cert-logo-sm{width:46px;height:46px;border-radius:10px}
+.cert-trf-brand b{display:block;font-size:20px;line-height:1.1;color:#1e3a5f}
+.cert-trf-brand small{display:block;font-size:10px;letter-spacing:1.2px;color:#64748b;font-weight:800}
+.cert-trf-title{text-align:center;flex:1;min-width:220px}
+.cert-trf-title h2{font-size:clamp(24px,3.4vw,38px);letter-spacing:4px;margin:0;color:#1e3a5f;text-transform:uppercase}
+.cert-trf-title span{font-size:11px;font-weight:900;letter-spacing:2px;color:#b91c1c}
+.cert-trf-mark{border:2px solid #b91c1c;color:#b91c1c;border-radius:8px;padding:8px 14px;text-align:center;transform:rotate(3deg)}
+.cert-mark-big{display:block;font-size:24px;font-weight:900;letter-spacing:3px;line-height:1}
+.cert-trf-mark small{font-size:10px;font-weight:800;letter-spacing:1px}
+.cert-trf-body{display:flex;gap:20px;padding:20px 26px 6px;flex-wrap:wrap;position:relative}
+.cert-trf-photo{flex:none}
+.cert-photo{width:132px;height:164px;object-fit:cover;border:1px solid #94a3b8;border-radius:4px;display:block}
+.cert-photo-empty{width:132px;height:164px;border:2px dashed #94a3b8;border-radius:4px;display:grid;place-items:center;font-size:52px;font-weight:900;color:#94a3b8;background:#f8fafc}
+.cert-trf-fields{flex:1;min-width:230px;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;align-content:start}
+.cert-field span{display:block;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#64748b;text-transform:uppercase}
+.cert-field b{display:block;font-size:20px;color:#0f172a;margin-top:3px;border-bottom:1px solid #e2e8f0;padding-bottom:5px}
+.cert-field-wide{grid-column:1/-1}
+.cert-trf-overall{text-align:center;border:2px solid #1e3a5f;border-radius:8px;padding:12px 20px;min-width:150px;align-self:start;background:#eff6ff}
+.cert-trf-overall small{display:block;font-size:10px;font-weight:900;letter-spacing:1.6px;color:#1e3a5f;text-transform:uppercase}
+.cert-trf-overall b{display:block;font-size:56px;line-height:1.05;color:#1e3a5f}
+.cert-prov{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:#6d28d9;margin-top:4px}
+.cert-trf-scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 26px 4px;position:relative}
+.cert-trf .cert-skill{border:1px solid #1e3a5f;border-radius:4px;padding:12px 6px;text-align:center;background:#fff}
+.cert-trf .cert-skill span{font-size:10px;letter-spacing:1.4px;color:#475569}
+.cert-trf .cert-skill b{font-size:34px;color:#0f172a}
+.cert-trf-foot{padding:12px 26px 22px;position:relative}
+.cert-trf-note{font-size:12.5px;line-height:1.65;color:#475569;border-top:1px solid #e2e8f0;padding-top:12px;margin:0}
+.cert-trf-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#334155;margin-top:10px}
+.cert-trf-ready{font-size:14px;font-weight:700;color:#6d28d9;margin-top:10px}
+body.theme-dark .cert-trf{background:#0f1a2e;color:#dbe6f7;border-color:#3b4f78}
+body.theme-dark .cert-trf:before{border-color:#24365a}
+body.theme-dark .cert-trf-title h2,body.theme-dark .cert-trf-brand b{color:#dbe6f7}
+body.theme-dark .cert-field b{color:#e8effc;border-color:#24365a}
+body.theme-dark .cert-trf .cert-skill{background:#111c31;border-color:#3b4f78;color:#e8effc}
+body.theme-dark .cert-trf .cert-skill b{color:#e8effc}
+body.theme-dark .cert-trf-overall{background:#16263f;border-color:#3b4f78}
+body.theme-dark .cert-trf-overall b,body.theme-dark .cert-trf-overall small{color:#dbe6f7}
+body.theme-dark .cert-trf-note,body.theme-dark .cert-trf-meta{color:#b9c8e4}
+@media(max-width:760px){.cert-trf-scores{grid-template-columns:repeat(2,minmax(0,1fr))}.cert-trf-body{justify-content:center}.cert-trf-overall{width:100%}}
+/* Print: certificate sheet only */
+@media print{
+  body{background:#fff!important}
+  .sidebar,.topbar,.mobile-nav,.bg-decor,.journey-line,.toast,.cert-actions,.page-heading,.score-skill-grid,.history-panel,.score-disclaimer,.view>.honesty-line{display:none!important}
+  .app-shell,.main-area{margin:0!important;padding:0!important}
+  .view{padding:0!important;max-width:none!important}
+  .cert-trf{box-shadow:none!important;border:2px solid #1e3a5f!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:12mm}
+}
