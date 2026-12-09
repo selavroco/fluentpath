@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fluentpath-api
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: FP_ALLOWED_ORIGINS
+        value: "https://selavroco.github.io"

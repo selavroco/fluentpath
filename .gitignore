@@ -1,0 +1,6 @@
+node_modules/
+fluentpath.sqlite
+fluentpath.sqlite-journal
+fluentpath.sqlite-wal
+fluentpath.sqlite-shm
+*.log
