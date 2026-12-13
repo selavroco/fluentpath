@@ -11,3 +11,7 @@ services:
         value: "22"
       - key: FP_ALLOWED_ORIGINS
         value: "https://selavroco.github.io"
+      - key: FP_ADMIN_EMAILS
+        sync: false
+      - key: FP_ANALYTICS
+        value: "1"

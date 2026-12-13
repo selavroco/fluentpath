@@ -19,6 +19,9 @@ const OPENAI_TEXT_MODEL = process.env.OPENAI_TEXT_MODEL || "gpt-5-mini";
 const OPENAI_AUDIO_MODEL = process.env.OPENAI_AUDIO_MODEL || "gpt-audio-1.5";
 const PASSWORD_BYTES = 64;
 const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const ADMIN_EMAILS = String(process.env.FP_ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+const ANALYTICS = String(process.env.FP_ANALYTICS || "1") !== "0";
+const ANALYTICS_DAYS = Math.max(7, Math.min(730, Number(process.env.FP_ANALYTICS_RETENTION_DAYS || 180)));
 
 const assets = new Map([
   ["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"],
@@ -48,6 +51,22 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS auth_sessions_user_id ON auth_sessions(user_id);
   CREATE INDEX IF NOT EXISTS auth_sessions_expires ON auth_sessions(expires_at);
+`);
+const userColumns = db.prepare("PRAGMA table_info(users)").all().map(c => c.name);
+if (!userColumns.includes("is_admin")) db.exec("ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0");
+db.exec(`
+  CREATE TABLE IF NOT EXISTS visits (
+    id INTEGER PRIMARY KEY,
+    ts TEXT NOT NULL,
+    day TEXT NOT NULL,
+    ip TEXT,
+    ua TEXT,
+    path TEXT,
+    referrer TEXT,
+    email TEXT
+  );
+  CREATE INDEX IF NOT EXISTS visits_day ON visits(day);
+  CREATE INDEX IF NOT EXISTS visits_ts ON visits(ts);
 `);
 
 const authAttempts = new Map();
@@ -178,7 +197,7 @@ function createSession(userId) {
 function findSession(req) {
   const token = getCookie(req, "fp_session");
   if (!token || token.length > 256) return null;
-  const row = db.prepare(`SELECT s.token_hash,s.csrf_token,s.user_id,s.expires_at,u.email,u.state_json
+  const row = db.prepare(`SELECT s.token_hash,s.csrf_token,s.user_id,s.expires_at,u.email,u.state_json,u.is_admin
     FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).get(tokenHash(token));
   if (!row) return null;
   if (row.expires_at < Date.now()) {
@@ -186,6 +205,87 @@ function findSession(req) {
     return null;
   }
   return row;
+}
+
+function isAdmin(user) {
+  if (!user) return false;
+  return Number(user.is_admin) === 1 || ADMIN_EMAILS.indexOf(String(user.email || "").toLowerCase()) >= 0;
+}
+
+function clientIp(req) {
+  const raw = String((req.headers["x-forwarded-for"] || "").split(",")[0] || req.socket.remoteAddress || "").trim();
+  return (raw.replace(/^::ffff:/, "") || "local").slice(0, 64);
+}
+
+function dayKey(value) {
+  const d = value ? new Date(value) : new Date();
+  if (isNaN(d.getTime())) return "";
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+let visitWrites = 0;
+function trackVisit(req) {
+  if (!ANALYTICS) return;
+  try {
+    const session = findSession(req);
+    const now = new Date();
+    db.prepare("INSERT INTO visits(ts,day,ip,ua,path,referrer,email) VALUES(?,?,?,?,?,?,?)")
+      .run(now.toISOString(), dayKey(now), clientIp(req), String(req.headers["user-agent"] || "").slice(0, 300),
+        "/", String(req.headers.referer || "").slice(0, 300), session && session.email ? session.email : null);
+    if (++visitWrites % 50 === 0) {
+      db.prepare("DELETE FROM visits WHERE ts < ?").run(new Date(Date.now() - ANALYTICS_DAYS * 86400000).toISOString());
+    }
+  } catch (err) {
+    console.error("Fluentpath analytics failed:", err.message);
+  }
+}
+
+function adminOverview() {
+  const today = dayKey();
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
+  const since = days[0];
+  const visitRows = db.prepare("SELECT day, COUNT(*) visits, COUNT(DISTINCT COALESCE(ip,'') || '|' || COALESCE(ua,'')) visitors FROM visits WHERE day >= ? GROUP BY day").all(since);
+  const visitByDay = new Map(visitRows.map(r => [r.day, r]));
+  const signupByDay = new Map();
+  db.prepare("SELECT created_at FROM users WHERE created_at >= ?").all(since + "T00:00:00.000Z").forEach(u => {
+    const k = dayKey(u.created_at);
+    signupByDay.set(k, (signupByDay.get(k) || 0) + 1);
+  });
+  const daily = days.map(day => {
+    const v = visitByDay.get(day) || {};
+    return { day, visits: Number(v.visits || 0), visitors: Number(v.visitors || 0), signups: signupByDay.get(day) || 0 };
+  });
+  const totals = db.prepare("SELECT COUNT(*) visits, COUNT(DISTINCT COALESCE(ip,'') || '|' || COALESCE(ua,'')) visitors FROM visits").get();
+  const todayRow = visitByDay.get(today) || {};
+  const usersCount = db.prepare("SELECT COUNT(*) n FROM users").get().n;
+  const activeSessions = db.prepare("SELECT COUNT(DISTINCT user_id) n FROM auth_sessions WHERE expires_at > ?").get(Date.now()).n;
+  const recentVisits = db.prepare("SELECT ts,ip,ua,email,referrer FROM visits ORDER BY id DESC LIMIT 40").all();
+  const rawUsers = db.prepare("SELECT id,email,state_json,created_at,updated_at,is_admin FROM users ORDER BY id DESC LIMIT 200").all();
+  const lastSession = db.prepare("SELECT MAX(created_at) t FROM auth_sessions WHERE user_id=?");
+  const users = rawUsers.map(u => {
+    let attempts = 0, avgBand = null;
+    try {
+      const st = JSON.parse(u.state_json);
+      const a = Array.isArray(st.attempts) ? st.attempts : [];
+      attempts = a.length;
+      const bands = a.map(x => Number(x.estimatedBand)).filter(n => n > 0);
+      if (bands.length) avgBand = (bands.reduce((x, y) => x + y, 0) / bands.length).toFixed(1);
+    } catch {}
+    const admin = isAdmin(u);
+    return {
+      email: u.email, joined: u.created_at, updated: u.updated_at, lastSession: lastSession.get(u.id).t,
+      attempts, avgBand, admin,
+      role: ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0 ? "owner" : admin ? "admin" : "learner"
+    };
+  });
+  const recentSessions = db.prepare("SELECT s.created_at, u.email FROM auth_sessions s JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 15").all();
+  return {
+    generatedAt: new Date().toISOString(), analytics: ANALYTICS, retentionDays: ANALYTICS_DAYS,
+    totals: { visits: Number(totals.visits || 0), visitors: Number(totals.visitors || 0), users: usersCount, activeSessions },
+    today: { visits: Number(todayRow.visits || 0), visitors: Number(todayRow.visitors || 0), signups: signupByDay.get(today) || 0 },
+    daily, recentVisits, users, recentSessions
+  };
 }
 
 function requireCsrf(req, session) {
@@ -373,7 +473,7 @@ async function route(req, res) {
   if (req.method === "GET" && pathname === "/api/session") {
     const session = findSession(req);
     if (!session) return sendJson(res, 200, { authenticated: false });
-    return sendJson(res, 200, { authenticated: true, user: { email: session.email }, csrf: session.csrf_token, features: { aiEvaluation: Boolean(OPENAI_API_KEY) } });
+    return sendJson(res, 200, { authenticated: true, user: { email: session.email, admin: isAdmin(session) }, csrf: session.csrf_token, features: { aiEvaluation: Boolean(OPENAI_API_KEY) } });
   }
 
   if (req.method === "POST" && (pathname === "/api/register" || pathname === "/api/login")) {
@@ -388,22 +488,38 @@ async function route(req, res) {
     if (pathname === "/api/register") {
       try {
         const id = await createAccount(email, password);
-        user = db.prepare("SELECT id,email,state_json FROM users WHERE id=?").get(id);
+        user = db.prepare("SELECT id,email,state_json,is_admin FROM users WHERE id=?").get(id);
       } catch (err) {
         if (String(err.message).includes("UNIQUE")) return sendJson(res, 409, { error: "An account with this email already exists. Sign in instead." });
         throw err;
       }
     } else {
-      user = db.prepare("SELECT id,email,password_salt,password_hash,state_json FROM users WHERE email=?").get(email);
+      user = db.prepare("SELECT id,email,password_salt,password_hash,state_json,is_admin FROM users WHERE email=?").get(email);
       if (!user || !(await validPassword(user, password))) return sendJson(res, 401, { error: "Email or password is incorrect." });
     }
     const session = createSession(user.id);
-    return sendJson(res, 200, { authenticated: true, user: { email: user.email }, csrf: session.csrf, data: JSON.parse(user.state_json), features: { aiEvaluation: Boolean(OPENAI_API_KEY) } }, { "Set-Cookie": cookieHeader(req, session.token, Math.floor(SESSION_MS / 1000)) });
+    return sendJson(res, 200, { authenticated: true, user: { email: user.email, admin: isAdmin(user) }, csrf: session.csrf, data: JSON.parse(user.state_json), features: { aiEvaluation: Boolean(OPENAI_API_KEY) } }, { "Set-Cookie": cookieHeader(req, session.token, Math.floor(SESSION_MS / 1000)) });
   }
 
   if (pathname.startsWith("/api/")) {
     const session = findSession(req);
     if (!session) return sendJson(res, 401, { error: "Sign in to access your learning records." }, { "Set-Cookie": clearCookie(req) });
+    if (pathname.startsWith("/api/admin/")) {
+      if (!isAdmin(session)) return sendJson(res, 403, { error: "Owner access only." });
+      if (req.method === "GET" && pathname === "/api/admin/overview") return sendJson(res, 200, adminOverview());
+      if (req.method === "POST" && pathname === "/api/admin/role") {
+        if (!requireCsrf(req, session)) return sendJson(res, 403, { error: "Session validation failed. Please sign in again." });
+        const body = await readBody(req);
+        const email = String(body.email || "").trim().toLowerCase();
+        const makeAdmin = body.admin === true;
+        const target = db.prepare("SELECT id,email,is_admin FROM users WHERE email=?").get(email);
+        if (!target) return sendJson(res, 404, { error: "No account with this email." });
+        if (!makeAdmin && target.id === session.user_id) return sendJson(res, 400, { error: "You cannot remove your own admin access." });
+        db.prepare("UPDATE users SET is_admin=? WHERE id=?").run(makeAdmin ? 1 : 0, target.id);
+        return sendJson(res, 200, { updated: true, email, admin: makeAdmin });
+      }
+      return sendJson(res, 404, { error: "Admin route not found." });
+    }
     if (req.method === "POST" && (pathname === "/api/evaluate/writing" || pathname === "/api/evaluate/speaking")) {
       if (!requireCsrf(req, session)) return sendJson(res, 403, { error: "Session validation failed. Please sign in again." });
       if (!OPENAI_API_KEY) return sendJson(res, 503, { error: "AI scoring is not configured. Add OPENAI_API_KEY to the server environment and restart Fluentpath." });
@@ -430,6 +546,8 @@ async function route(req, res) {
     return sendJson(res, 404, { error: "API route not found." });
   }
 
+  if (ANALYTICS && req.method === "GET" && (pathname === "/" || pathname === "/index.html")) trackVisit(req);
+
   if (req.method !== "GET" && req.method !== "HEAD") return sendJson(res, 405, { error: "Method not allowed." });
   let asset = assets.get(pathname);
   const audioMatch = pathname.match(/^\/(?:audio\/)?([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-\d+\.mp3)$/);
@@ -453,6 +571,8 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   console.log("Fluentpath is running at http://" + HOST + ":" + PORT);
   console.log("SQLite data file: " + DB_PATH);
+  console.log("Owner dashboard: " + (ADMIN_EMAILS.length ? ADMIN_EMAILS.length + " admin email(s) configured" : "set FP_ADMIN_EMAILS to grant owner access"));
+  console.log("Visit analytics: " + (ANALYTICS ? "on (" + ANALYTICS_DAYS + "-day retention)" : "off"));
   console.log("This server binds to loopback by default. Use a reviewed TLS reverse proxy and PostgreSQL before public deployment.");
 });
 

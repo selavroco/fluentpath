@@ -104,7 +104,7 @@ function applyLangToNodes(){
 var C=window.FP_CONTENT||{},tests=C.tests||[],app=document.getElementById("view"),root=document.getElementById("modalRoot"),KEY="fluentpath.local.v3";
 function fresh(){return {profile:null,settings:{theme:"light",accent:"sage",dailyGoal:20,reminders:false,reminderTime:"19:00"},attempts:[],drafts:{},vocab:[],plan:{target:"",date:"",days:[]},memo:{}};}
 function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x){var o=JSON.parse(localStorage.getItem("fluentpath.local.v2")||"null");x=fresh();if(o){x.profile=o.profile||null;x.attempts=(o.attempts||[]).filter(function(a){return a.skill&&a.estimatedBand;});}}x=x||fresh();x.settings=Object.assign({theme:"light"},x.settings||{});x.attempts=Array.isArray(x.attempts)?x.attempts:[];x.drafts=x.drafts||{};x.vocab=Array.isArray(x.vocab)?x.vocab:[];x.plan=x.plan||{target:"",date:"",days:[]};x.memo=x.memo||{};return x;}catch(e){return fresh();}}
-var S=load(),page="home",run=null,server=false,csrf="",account="",ai=false,wp=null,wf="task1",wq="",wcat="All",ci=0,mode="cue",fullStep=0,cq="",ccat="All",rec=null,stream=null,parts=[],blob=null,blobUrl="",recSec=0,lastTranscript="",recog=null,examTick,recTick,writeInt=null,writeLeft=0,authKind="login",mockFilter="All",game=null,gameTick=null,pendingPhoto=null,audioSeqN=0,audioMidTimer=null,audioPreTimer=null;
+var S=load(),page="home",run=null,server=false,csrf="",account="",admin=false,ai=false,wp=null,wf="task1",wq="",wcat="All",ci=0,mode="cue",fullStep=0,cq="",ccat="All",rec=null,stream=null,parts=[],blob=null,blobUrl="",recSec=0,lastTranscript="",recog=null,examTick,recTick,writeInt=null,writeLeft=0,authKind="login",mockFilter="All",game=null,gameTick=null,pendingPhoto=null,audioSeqN=0,audioMidTimer=null,audioPreTimer=null;
 function nextInterval(level){ var levels=[1,3,7,14,30]; return levels[Math.min(level,levels.length-1)]||1; }
 function reviewWord(id,grade){ var w=S.vocab.find(function(x){return x.id===id;}); if(!w)return; var now=Date.now(); if(grade===1){ w.level=Math.min(w.level+1,5); }else{ w.level=Math.max(w.level-1,0); } w.nextReview=now+nextInterval(w.level)*86400000; w.lastReview=now; save(); }
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -135,7 +135,7 @@ function nav(p){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);
 function modal(t,h){root.innerHTML='<div class="modal-backdrop" data-action="close"><section class="modal"><button class="modal-x" data-action="close" aria-label="Close">×</button><p class="eyebrow">FLUENTPATH</p><h2>'+esc(t)+'</h2><div class="modal-body">'+h+'</div></section></div>';}
 function heading(k,t,s,x){return '<div class="page-heading"><div><span class="eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
 function latest(s){return S.attempts.filter(function(a){return a.skill===s&&Number.isFinite(Number(a.estimatedBand));}).sort(function(a,b){return new Date(b.date)-new Date(a.date);})[0]||null;}
-function chrome(){var n=S.profile&&S.profile.name?S.profile.name:"Your profile",i=n==="Your profile"?"F":n.charAt(0).toUpperCase();document.getElementById("sidebarName").innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"");document.getElementById("sidebarGoal").textContent=S.profile&&S.profile.target?"Target band "+S.profile.target:"Set your IELTS goal";var avHtml=avatarInner(S.profile||{name:n});document.getElementById("avatarInitial").innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n==="Your profile"?"Profile":n.split(" ")[0];document.getElementById("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date());document.body.classList.toggle("theme-dark",S.settings.theme==="dark");applyAccent();document.getElementById("themeToggle").innerHTML='<img class="theme-logo-img" src="logo.svg" alt="" '+(S.settings.theme==="dark"?'style="filter:invert(1)"':"")+'>';document.getElementById("accountButton").innerHTML=(server||currentLocalUser())?"Synced ✓":"Save &amp; sync ↗";document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
+function chrome(){var n=S.profile&&S.profile.name?S.profile.name:"Your profile",i=n==="Your profile"?"F":n.charAt(0).toUpperCase();document.getElementById("sidebarName").innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"");document.getElementById("sidebarGoal").textContent=S.profile&&S.profile.target?"Target band "+S.profile.target:"Set your IELTS goal";var avHtml=avatarInner(S.profile||{name:n});document.getElementById("avatarInitial").innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n==="Your profile"?"Profile":n.split(" ")[0];document.getElementById("todayDate").textContent=new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date());document.body.classList.toggle("theme-dark",S.settings.theme==="dark");applyAccent();document.getElementById("themeToggle").innerHTML='<img class="theme-logo-img" src="logo.svg" alt="" '+(S.settings.theme==="dark"?'style="filter:invert(1)"':"")+'>';document.getElementById("accountButton").innerHTML=(server||currentLocalUser())?"Synced ✓":"Save &amp; sync ↗";["adminNav","adminSheetLink"].forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=!admin;});document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
 function L(en,ru,uz){return CURRENT_LANG==="uz"?(uz||ru||en):CURRENT_LANG==="ru"?ru:en;}
 function greeting(n){
   var h=new Date().getHours();
@@ -616,7 +616,7 @@ function profile(){
   app.innerHTML=heading(t('profile.kicker'),t('profile.title'),t('profile.subtitle'))+'<form id="profileForm" class="profile-form surface"><span class="eyebrow">YOUR IELTS GOAL</span><div class="profile-avatar-row"><span class="avatar avatar-lg" id="profileAvatar">'+avatarInner(p)+'</span><div><b>'+esc(p.name||"Your profile")+(isVerified()?' <span class="verified-tick" title="Verified account">\u2713</span>':"")+'</b><small>'+(isVerified()?"Verified account":"Guest profile \u2014 create an email account to get the verified tick")+'</small><div class="photo-actions"><label class="btn btn-outline btn-sm photo-upload">Upload photo<input id="photoInput" type="file" accept="image/*"></label><button type="button" class="btn btn-outline btn-sm" data-action="remove-photo">Remove</button></div></div></div><div class="form-grid"><label>Your name<input name="name" value="'+esc(p.name)+'"></label><label>Target band<select name="target">'+["6.0","6.5","7.0","7.5","8.0","8.5","9.0"].map(function(x){return '<option '+(p.target===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></label><label>English level<select name="level">'+["Beginner","Elementary","Intermediate","Upper Intermediate","Advanced"].map(function(x){return '<option '+(p.level===x?"selected":"")+'>'+x+'</option>';}).join("")+'</select></label><label>Exam date<input name="date" type="date" value="'+esc(p.date)+'"></label><label>Daily study time<select name="minutes">'+[20,30,45,60,90,120,150,180].map(function(x){return '<option value="'+x+'" '+(Number(p.minutes)===x?"selected":"")+'>'+x+' min'+(x===60?" (1 hour)":x===120?" (2 hours)":x===180?" (3 hours)":"")+'</option>';}).join("")+'</select></label></div><button class="btn btn-primary">Save profile →</button></form>';
 }
 function settings(){
-  app.innerHTML=heading(t('settings.kicker'),t('settings.title'),t('settings.subtitle'))+'<section class="settings-card surface"><h2>Accounts server</h2><p>Public site accounts are saved on the Fluentpath server when it is reachable. Paste your deployed API URL here (for example https://fluentpath-api.onrender.com) so sign-ups and results sync across devices. Leave empty for the built-in local server.</p><label class="ai-key-label">API server URL<input id="apiBaseInput" type="url" autocomplete="off" placeholder="https://your-api.example.com" value="'+esc(localStorage.getItem('fp.apiBase')||"")+'"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-api-base">Save server URL</button><button class="btn btn-outline btn-sm" data-action="clear-api-base">Use local server</button></div><p class="fine-print" id="apiBaseStatus">'+(localStorage.getItem('fp.apiBase')?("Using API: "+esc(localStorage.getItem('fp.apiBase'))):"Using built-in local server (same origin). Sign in to sync.")+'</p></section><section class="settings-card surface"><h2>Colour theme</h2><button class="btn btn-outline" data-action="theme" data-value="light">Light · forest and ivory</button> <button class="btn btn-outline" data-action="theme" data-value="dark">Dark · juniper and moss</button></section><section class="settings-card surface"><h2>Accent colour</h2><div class="accent-row"><button class="accent-swatch" data-action="accent" data-value="coral" title="Coral"><i style="background:#ff4d4d"></i><span>Coral</span></button><button class="accent-swatch" data-action="accent" data-value="violet" title="Violet"><i style="background:#7c3aed"></i><span>Violet</span></button><button class="accent-swatch" data-action="accent" data-value="ocean" title="Ocean"><i style="background:#2563eb"></i><span>Ocean</span></button><button class="accent-swatch" data-action="accent" data-value="teal" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button class="accent-swatch" data-action="accent" data-value="amber" title="Amber"><i style="background:#d97706"></i><span>Amber</span></button><button class="accent-swatch" data-action="accent" data-value="pink" title="Pink"><i style="background:#db2777"></i><span>Pink</span></button></div></section><section class="settings-card surface"><h2>Language</h2><button class="btn btn-outline" data-action="lang" data-value="en">English</button> <button class="btn btn-outline" data-action="lang" data-value="ru">Русский</button> <button class="btn btn-outline" data-action="lang" data-value="uz">O\u2018zbek</button></section><section class="settings-card surface"><h2>AI scoring</h2><p>'+(ai?"Configured on server ✓":"Public site: the built-in checker works instantly. For full AI, add your personal OpenAI key below (stored only in this browser) or run the server with OPENAI_API_KEY.")+'</p><label class="ai-key-label">Personal OpenAI API key<input id="aiKeyInput" type="password" autocomplete="off" placeholder="sk-... (optional)"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-ai-key">Save key</button><button class="btn btn-outline btn-sm" data-action="clear-ai-key">Remove key</button></div></section><section class="settings-card surface"><h2>Clear local data</h2><button class="btn btn-danger" data-action="clear-data">Clear this browser\'s profile and attempts</button></section>';
+  app.innerHTML=heading(t('settings.kicker'),t('settings.title'),t('settings.subtitle'))+'<section class="settings-card surface"><h2>Accounts server</h2><p>Public site accounts are saved on the Fluentpath server when it is reachable. Paste your deployed API URL here (for example https://fluentpath-api.onrender.com) so sign-ups and results sync across devices. Leave empty for the built-in local server.</p><label class="ai-key-label">API server URL<input id="apiBaseInput" type="url" autocomplete="off" placeholder="https://your-api.example.com" value="'+esc(localStorage.getItem('fp.apiBase')||"")+'"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-api-base">Save server URL</button><button class="btn btn-outline btn-sm" data-action="clear-api-base">Use local server</button></div><p class="fine-print" id="apiBaseStatus">'+(localStorage.getItem('fp.apiBase')?("Using API: "+esc(localStorage.getItem('fp.apiBase'))):"Using built-in local server (same origin). Sign in to sync.")+'</p>'+(server?'<p class="fine-print admin-role-line">'+L("Access level:","Уровень доступа:","Kirish darajasi:")+' <b>'+(admin?"Owner / Admin":"Learner")+'</b>'+(admin?' · <button class="text-link" data-page="admin">'+L("Open owner dashboard →","Открыть панель владельца →","Egasi panelini ochish →")+'</button>':"")+'</p>':"")+'</section><section class="settings-card surface"><h2>Colour theme</h2><button class="btn btn-outline" data-action="theme" data-value="light">Light · forest and ivory</button> <button class="btn btn-outline" data-action="theme" data-value="dark">Dark · juniper and moss</button></section><section class="settings-card surface"><h2>Accent colour</h2><div class="accent-row"><button class="accent-swatch" data-action="accent" data-value="coral" title="Coral"><i style="background:#ff4d4d"></i><span>Coral</span></button><button class="accent-swatch" data-action="accent" data-value="violet" title="Violet"><i style="background:#7c3aed"></i><span>Violet</span></button><button class="accent-swatch" data-action="accent" data-value="ocean" title="Ocean"><i style="background:#2563eb"></i><span>Ocean</span></button><button class="accent-swatch" data-action="accent" data-value="teal" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button class="accent-swatch" data-action="accent" data-value="amber" title="Amber"><i style="background:#d97706"></i><span>Amber</span></button><button class="accent-swatch" data-action="accent" data-value="pink" title="Pink"><i style="background:#db2777"></i><span>Pink</span></button></div></section><section class="settings-card surface"><h2>Language</h2><button class="btn btn-outline" data-action="lang" data-value="en">English</button> <button class="btn btn-outline" data-action="lang" data-value="ru">Русский</button> <button class="btn btn-outline" data-action="lang" data-value="uz">O\u2018zbek</button></section><section class="settings-card surface"><h2>AI scoring</h2><p>'+(ai?"Configured on server ✓":"Public site: the built-in checker works instantly. For full AI, add your personal OpenAI key below (stored only in this browser) or run the server with OPENAI_API_KEY.")+'</p><label class="ai-key-label">Personal OpenAI API key<input id="aiKeyInput" type="password" autocomplete="off" placeholder="sk-... (optional)"></label><div class="ai-key-actions"><button class="btn btn-primary btn-sm" data-action="save-ai-key">Save key</button><button class="btn btn-outline btn-sm" data-action="clear-ai-key">Remove key</button></div></section><section class="settings-card surface"><h2>Clear local data</h2><button class="btn btn-danger" data-action="clear-data">Clear this browser\'s profile and attempts</button></section>';
 }
 var ACCENTS={coral:{a:"#ff4d4d",s:"#ffe6e6",p:"#a855f7"},violet:{a:"#7c3aed",s:"#ede9fe",p:"#ff4d4d"},ocean:{a:"#2563eb",s:"#dbeafe",p:"#06b6d4"},teal:{a:"#0d9488",s:"#ccfbf1",p:"#4f46e5"},amber:{a:"#d97706",s:"#fef3c7",p:"#e11d48"},pink:{a:"#db2777",s:"#fce7f3",p:"#8b5cf6"}};
 function applyAccent(){
@@ -633,7 +633,82 @@ function speakWord(w){
   try{stopAudio(true);}catch(e){}
   if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u);}
 }
-function render(){document.body.classList.toggle("in-exam",!!run);chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
+function adminLocked(title,body){
+  return '<div class="admin-locked surface"><div class="admin-locked-icon">\ud83d\udee1</div><h2>'+esc(title)+'</h2><p>'+body+'</p></div>';
+}
+function timeAgo(ts){
+  var s=Math.max(1,Math.floor((Date.now()-new Date(ts).getTime())/1000));
+  if(s<60)return s+'s';
+  if(s<3600)return Math.floor(s/60)+'m';
+  if(s<86400)return Math.floor(s/3600)+'h';
+  return Math.floor(s/86400)+'d';
+}
+function shortDevice(ua){
+  ua=String(ua||"");
+  if(/iphone|ipad|ipod/i.test(ua))return "iPhone / iPad";
+  if(/android/i.test(ua))return "Android";
+  if(/windows/i.test(ua))return "Windows";
+  if(/macintosh|mac os/i.test(ua))return "Mac";
+  if(/linux/i.test(ua))return "Linux";
+  return "Browser";
+}
+function adminRoleLabel(role){
+  return role==="owner"?L("Owner","Владелец","Egasi"):role==="admin"?L("Admin","Админ","Admin"):L("Learner","Ученик","O\u2018quvchi");
+}
+function adminPage(){
+  var title=heading(L("Owner","Владелец","Egasi"),L("Admin dashboard","Админ-дашборд","Admin paneli"),L("Visitors, registrations and activity. Only the owner or an admin can see this page.","Посетители, регистрации и активность. Страница видна только владельцу или админу.","Tashrif buyuruvchilar, ro\u2018yxatdan o\u2018tishlar va faollik. Faqat egasi yoki admin ko\u2018radi."));
+  if(!server){
+    app.innerHTML=title+adminLocked(L("Owner dashboard needs the accounts server","Панель владельца требует сервер аккаунтов","Egasi paneli hisoblar serverini talab qiladi"),L("GitHub Pages is static and cannot see visitors. Deploy server.js (the Render blueprint is in the repo), then paste its URL in <b>Settings \u2192 Accounts server</b> and sign in.","GitHub Pages — статика и не видит посетителей. Разверните server.js (blueprint для Render уже в репозитории), вставьте его URL в <b>Settings \u2192 Accounts server</b> и войдите.","GitHub Pages statik va tashrif buyuruvchilarni ko\u2018ra olmaydi. server.js ni joylashtiring (Render blueprint mavjud), URL ni <b>Settings \u2192 Accounts server</b> ga kiriting va kiring."));
+    return;
+  }
+  if(!admin){
+    app.innerHTML=title+adminLocked(L("Owner access only","Только для владельца","Faqat egasi uchun"),L("This account is a learner. The dashboard is limited to the owner and admins.","Этот аккаунт — ученик. Дашборд доступен только владельцу и админам.","Bu hisob o\u2018quvchi. Panel faqat egasi va adminlarga ochiq."));
+    return;
+  }
+  app.innerHTML=title+'<div class="admin-loading">'+L("Loading live data…","Загружаю данные…","Ma\u2018lumotlar yuklanmoqda…")+'</div>';
+  serverFetch("/api/admin/overview").then(function(r){
+    return r.json().then(function(x){if(!r.ok)throw new Error(x.error||"Could not load the dashboard.");return x;});
+  }).then(function(d){if(page==="admin")renderAdminDashboard(d);}).catch(function(e){if(page==="admin")app.innerHTML=title+adminLocked(L("Could not load the dashboard","Не удалось загрузить дашборд","Panelni yuklab bo\u2018lmadi"),esc(e.message||""));});
+}
+function renderAdminDashboard(d){
+  var t=d.totals||{},today=d.today||{},users=d.users||[],visits=d.recentVisits||[],daily=d.daily||[];
+  var max=Math.max.apply(null,daily.map(function(x){return x.visits||0;}).concat([1]));
+  var chart=daily.map(function(x){
+    var h=Math.round((x.visits||0)/max*84);
+    return '<div class="admin-bar" title="'+esc(x.day)+': '+x.visits+'"><i style="height:'+Math.max(2,h)+'px"></i><span>'+esc(x.day.slice(5))+'</span></div>';
+  }).join("");
+  function kpi(label,value,sub){
+    return '<div class="admin-kpi"><span>'+esc(label)+'</span><b>'+esc(value)+'</b><small>'+esc(sub||"")+'</small></div>';
+  }
+  var kpis='<div class="admin-kpis">'
+    +kpi(L("Visits today","Визитов сегодня","Bugungi tashriflar"),today.visits||0,L("page loads","загрузок страниц","sahifa yuklanishi"))
+    +kpi(L("Visitors today","Посетителей сегодня","Bugun tashrifchilar"),today.visitors||0,L("unique devices","уникальных устройств","noyob qurilmalar"))
+    +kpi(L("Registered users","Зарегистрировано","Ro\u2018yxatdan o\u2018tganlar"),t.users||0,"+"+(today.signups||0)+" "+L("today","сегодня","bugun"))
+    +kpi(L("Active sessions","Активных сессий","Faol seanslar"),t.activeSessions||0,L("signed in","авторизованы","kirgan"))
+    +kpi(L("Total visits","Всего визитов","Jami tashriflar"),t.visits||0,L("since launch","с запуска","boshlangandan beri"))
+    +kpi(L("Unique visitors","Уникальных посетителей","Noyob tashrifchilar"),t.visitors||0,L("all time","за всё время","butun vaqt"))
+    +'</div>';
+  var visitRows=visits.length?visits.map(function(v){
+    var ref="";try{ref=v.referrer?new URL(v.referrer).hostname:"";}catch(e){ref="";}
+    return '<div class="admin-visit"><span class="admin-dot"></span><div class="admin-visit-main"><b>'+esc(v.email||L("Guest","Гость","Mehmon"))+'</b><small>'+timeAgo(v.ts)+' · '+esc(shortDevice(v.ua))+' · '+esc(v.ip||"local")+'</small></div>'+(ref?'<span class="admin-ref">'+esc(ref)+'</span>':"")+'</div>';
+  }).join(""):'<div class="empty-box">'+L("No visits recorded yet.","Пока нет визитов.","Hozircha tashriflar yo\u2018q.")+'</div>';
+  var userRows=users.length?users.map(function(u){
+    var canEdit=u.role!=="owner";
+    return '<div class="admin-user"><div class="admin-user-top"><b>'+esc(u.email)+'</b><span class="badge '+(u.role==="learner"?"":"accent")+'">'+esc(adminRoleLabel(u.role))+'</span></div>'
+      +'<div class="admin-user-meta"><span>'+L("Joined","Регистрация","Qo\u2018shilgan")+' '+esc(String(u.joined||"").slice(0,10))+'</span><span>'+esc(u.attempts||0)+' '+L("attempts","попыток","urinish")+'</span>'+(u.avgBand?'<span>avg '+esc(u.avgBand)+'</span>':"")+(u.lastSession?'<span>'+L("last sign-in","вход","oxirgi kirish")+' '+timeAgo(u.lastSession)+'</span>':"")+'</div>'
+      +(canEdit?'<button class="btn btn-outline btn-sm" data-action="admin-role" data-email="'+esc(u.email)+'" data-admin="'+(u.admin?"0":"1")+'">'+(u.admin?L("Remove admin","Снять админа","Adminni olib tashlash"):L("Make admin","Сделать админом","Admin qilish"))+'</button>':"")
+      +'</div>';
+  }).join(""):'<div class="empty-box">'+L("No accounts yet.","Пока нет аккаунтов.","Hozircha hisoblar yo\u2018q.")+'</div>';
+  var sessions=(d.recentSessions||[]).length?'<div class="admin-sessions">'+d.recentSessions.map(function(s){return '<div class="admin-session"><b>'+esc(s.email)+'</b><span>'+timeAgo(s.created_at)+'</span></div>';}).join("")+'</div>':"";
+  app.innerHTML=heading(L("Owner","Владелец","Egasi"),L("Admin dashboard","Админ-дашборд","Admin paneli"),L("Live data from the Fluentpath server.","Живые данные с сервера Fluentpath.","Fluentpath serveridan jonli ma\u2018lumotlar."))
+    +kpis
+    +'<section class="admin-panel surface"><div class="section-head"><div><span class="eyebrow">'+L("LAST 14 DAYS","ПОСЛЕДНИЕ 14 ДНЕЙ","OXIRGI 14 KUN")+'</span><h2>'+L("Visits and sign-ups","Визиты и регистрации","Tashriflar va ro\u2018yxatdan o\u2018tish")+'</h2></div><span class="badge">'+esc(d.retentionDays||180)+' '+L("day retention","дней хранения","kun saqlash")+'</span></div><div class="admin-chart">'+chart+'</div><div class="admin-legend"><span><i class="admin-legend-bar"></i>'+L("visits","визиты","tashriflar")+'</span><span>'+L("sign-ups are shown on each person card","регистрации — в карточках людей","ro\u2018yxatdan o\u2018tishlar odamlar kartalarida")+'</span></div></section>'
+    +'<div class="admin-columns"><section class="admin-panel surface"><div class="section-head"><div><span class="eyebrow">'+L("RECENT","НЕДАВНИЕ","SO\u2018NGGI")+'</span><h2>'+L("Recent visitors","Последние посетители","So\u2018nggi tashrifchilar")+'</h2></div></div>'+visitRows+'</section>'
+    +'<section class="admin-panel surface"><div class="section-head"><div><span class="eyebrow">'+L("PEOPLE","ЛЮДИ","ODAMLAR")+'</span><h2>'+L("Accounts and roles","Аккаунты и роли","Hisoblar va rollar")+'</h2></div></div>'+userRows+'</section></div>'
+    +(sessions?'<section class="admin-panel surface"><div class="section-head"><div><span class="eyebrow">'+L("SIGN-INS","ВХОДЫ","KIRISHLAR")+'</span><h2>'+L("Recent sessions","Последние сессии","So\u2018nggi seanslar")+'</h2></div></div>'+sessions+'</section>':"")
+    +'<p class="honesty-line">'+L("Visits store IP address and browser for a limited time; only the owner sees this data.","Визиты хранят IP-адрес и браузер ограниченное время; эти данные видит только владелец.","Tashriflar IP manzil va brauzerni cheklangan vaqt saqlaydi; bu ma\u2018lumotni faqat egasi ko\u2018radi.")+'</p>';
+}
+function render(){document.body.classList.toggle("in-exam",!!run);chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else if(page==="admin")adminPage();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-action]");if(!b)return;var a=b.dataset.action;
   if(a==="close"){if(b.classList.contains("modal-backdrop")&&e.target.closest(".modal"))return;modalRoot.innerHTML="";return;}
@@ -641,6 +716,14 @@ document.addEventListener("click",function(e){
   if(a==="mock-filter"){mockFilter=b.dataset.value;mocks();return;}
   if(a==="leave"){if(run&&!confirm("Leave this mock? Answers will not be submitted."))return;clearInterval(examTick);run=null;mocks();return;}
   if(a==="back-mocks"){nav("mocks");return;}
+  if(a==="admin-role"){
+    var roleEmail=b.dataset.email||"",makeAdmin=b.dataset.admin==="1";b.disabled=true;
+    serverFetch("/api/admin/role",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify({email:roleEmail,admin:makeAdmin})})
+      .then(function(r){return r.json().then(function(x){if(!r.ok)throw new Error(x.error||"Could not update access.");return x;});})
+      .then(function(){toast(makeAdmin?"Admin access granted.":"Admin access removed.");adminPage();})
+      .catch(function(e){toast(e.message||"Could not update access.");b.disabled=false;});
+    return;
+  }
   if(a==="answer"){var qa=Number(b.dataset.q);run.answers[qa]=Number(b.dataset.index);run.i=qa;var cardA=b.closest(".sheet-q");if(cardA){cardA.querySelectorAll(".answer-option").forEach(function(x){x.classList.toggle("chosen",x===b);});}var dq=document.querySelectorAll(".mini-map-dots .question-dot")[qa];if(dq)dq.classList.toggle("answered",true);updateAnsweredCount();return;}
   if(a==="multi-answer"){var qm=Number(b.dataset.q);run.answers[qm]=Array.isArray(run.answers[qm])?run.answers[qm]:[];var curM2=run.answers[qm].slice();var ixM2=Number(b.dataset.index);var posM2=curM2.indexOf(ixM2);if(posM2>=0)curM2.splice(posM2,1);else curM2.push(ixM2);run.answers[qm]=curM2;run.i=qm;var cardM=b.closest(".sheet-q");if(cardM){var optsM=cardM.querySelectorAll(".answer-option");optsM.forEach(function(x){x.classList.toggle("chosen",curM2.indexOf(Number(x.dataset.index))>=0);});}var dq2=document.querySelectorAll(".mini-map-dots .question-dot")[qm];if(dq2)dq2.classList.toggle("answered",curM2.length>0);updateAnsweredCount();return;}
   if(a==="jump"){var tJ=cur(),nJ=Number(b.dataset.index);run.i=nJ;var sJ=sec(tJ,nJ);if(sJ!==run.sec){run.sec=sJ;exam();}var rJ=sheetRange(tJ,sJ);var yJ=document.getElementById("q-"+nJ);if(yJ)window.scrollTo(0,Math.max(0,yJ.getBoundingClientRect().top+window.scrollY-180));return;}
@@ -686,11 +769,11 @@ document.addEventListener("click",function(e){
   if(a==="clear-data"){if(confirm("Clear this browser's profile, drafts and attempts?")){S=fresh();localStorage.removeItem(KEY);save();render();toast("Local data cleared.");}return;}
   if(a==="auth-gate-mode"){renderGateMode(b.dataset.value);return;}
   if(a==="guest-continue"){modalRoot.innerHTML="";toast(L("You are browsing as a guest.","\u0412\u044b \u0432\u043e\u0448\u043b\u0438 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c.","Siz mehmon sifatida kirdingiz."));return;}
-  if(a==="signout-local"){flushSave().then(function(){localStorage.removeItem('fp.session');server=false;csrf="";account="";modalRoot.innerHTML="";render();toast("Signed out.");showAuthGate("register");});return;}
+  if(a==="signout-local"){flushSave().then(function(){localStorage.removeItem('fp.session');server=false;csrf="";account="";admin=false;modalRoot.innerHTML="";render();toast("Signed out.");showAuthGate("register");});return;}
   if(a==="remove-photo"){pendingPhoto="";if(S.profile)S.profile.photo="";updateLocalUser({photo:""});save();profile();return;}
   if(a==="account"){accountModal();return;}
   if(a==="auth-mode"){renderAuthMode(b.dataset.value);return;}
-  if(a==="signout"){flushSave().then(function(){return serverFetch("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrf}}).catch(function(){});}).finally(function(){server=false;ai=false;csrf="";account="";localStorage.removeItem('fp.session');modalRoot.innerHTML="";render();showAuthGate("register");});return;}
+  if(a==="signout"){flushSave().then(function(){return serverFetch("/api/logout",{method:"POST",headers:{"X-CSRF-Token":csrf}}).catch(function(){});}).finally(function(){server=false;ai=false;csrf="";account="";admin=false;localStorage.removeItem('fp.session');modalRoot.innerHTML="";render();showAuthGate("register");});return;}
   if(a==="calc-band"){var l=Number(document.getElementById("calcL").value||0),r=Number(document.getElementById("calcR").value||0),w=Number(document.getElementById("calcW").value||0),s=Number(document.getElementById("calcS").value||0);var avg=((l/40*9)+(r/40*9)+w+s)/4;document.getElementById("calcResult").textContent="Estimated overall band: "+Math.round(avg*2)/2;return;}
   if(a==="calc-listening"){var n=Number(document.getElementById("calcListening").value||0);var b=bandRaw(n);document.getElementById("calcListeningResult").textContent="Estimated Listening band: "+b;return;}
   if(a==="calc-reading"){var n=Number(document.getElementById("calcReading").value||0);var b=bandRaw(n);document.getElementById("calcReadingResult").textContent="Estimated Reading band: "+b;return;}
@@ -730,7 +813,7 @@ document.addEventListener("submit",function(e){
 document.getElementById("themeToggle").onclick=function(){S.settings.theme=S.settings.theme==="dark"?"light":"dark";save();render();};
 document.getElementById("accountButton").onclick=accountModal;
 document.getElementById("sidebarToggle").onclick=function(){var x=document.body.classList.toggle("sidebar-collapsed");this.setAttribute("aria-expanded",String(!x));this.textContent=x?"›":"‹";};
-window.addEventListener("hashchange",function(){var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings"].indexOf(p)>=0){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);render();}});
+window.addEventListener("hashchange",function(){var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings","admin"].indexOf(p)>=0){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);render();}});
 function localUsers(){try{return JSON.parse(localStorage.getItem('fp.users')||'{}');}catch(e){return {};}}
 function saveLocalUsers(u){try{localStorage.setItem('fp.users',JSON.stringify(u));}catch(e){}}
 function currentLocalUser(){var em=localStorage.getItem('fp.session');if(!em)return null;var u=localUsers()[em];return u?Object.assign({email:em},u):null;}
@@ -783,7 +866,7 @@ async function serverAuthSubmit(form,isGate){
     var r=await serverFetch("/api/"+m,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})});
     var x=await r.json().catch(function(){return {};});
     if(!r.ok)throw new Error(x.error||"Could not connect");
-    csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);server=true;
+    csrf=x.csrf;account=x.user.email;admin=!!(x.user&&x.user.admin);ai=!!(x.features&&x.features.aiEvaluation);server=true;
     localStorage.removeItem('fp.session');
     var local=S;
     S=Object.assign(fresh(),x.data||{});
@@ -928,7 +1011,7 @@ async function init(){
       if(r.ok){
         var x=await r.json();
         if(x.authenticated){
-          server=true;csrf=x.csrf;account=x.user.email;ai=!!(x.features&&x.features.aiEvaluation);
+          server=true;csrf=x.csrf;account=x.user.email;admin=!!(x.user&&x.user.admin);ai=!!(x.features&&x.features.aiEvaluation);
           var d=await serverFetch("/api/data");
           if(d.ok){
             var q=await d.json();
@@ -949,7 +1032,7 @@ async function init(){
     }
   }catch(e){server=false;}
   var p=location.hash.slice(1);
-  if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings"].indexOf(p)>=0)page=p;
+  if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","settings","admin"].indexOf(p)>=0)page=p;
   render();maybeAuthGate();
 }
 init();
@@ -999,7 +1082,7 @@ init();
   var btn=document.getElementById("mobileMoreBtn"),sheet=document.getElementById("mobileSheet"),
       back=document.getElementById("mobileSheetBackdrop"),close=document.getElementById("mobileSheetClose");
   if(!btn||!sheet||!back)return;
-  var sheetPages=["plan","vocab","games","tools","results","profile","settings"];
+  var sheetPages=["plan","vocab","games","tools","results","profile","settings","admin"];
   function setOpen(open){
     sheet.hidden=!open;back.hidden=!open;
     btn.setAttribute("aria-expanded",open?"true":"false");
