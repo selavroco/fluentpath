@@ -954,3 +954,42 @@ async function init(){
 }
 init();
 })();
+
+/* v6: band-score count-up (respects prefers-reduced-motion) */
+(function(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var seen=new WeakSet(),queued=false;
+  var SELECTOR=".latest-band,.skill-tile-band,.cert-band,.assessment-band,.result-band,.skill-score-grid b,.cert-trf-overall b,.cert-trf .cert-skill b";
+  function countUp(el){
+    var raw=(el.textContent||"").trim(),m=raw.match(/^(\d+(?:\.\d+)?)$/);
+    if(!m)return;
+    var target=parseFloat(m[1]),dec=(m[1].split(".")[1]||"").length;
+    var tn=document.createTextNode((0).toFixed(dec));
+    el.textContent="";el.appendChild(tn);
+    var start=null,done=false;
+    function finish(){if(done)return;done=true;tn.nodeValue=m[1];}
+    function step(ts){
+      if(done)return;
+      if(start===null)start=ts;
+      var p=Math.min(1,(ts-start)/750),eased=1-Math.pow(1-p,3);
+      tn.nodeValue=(target*eased).toFixed(dec);
+      if(p<1)requestAnimationFrame(step);else finish();
+    }
+    requestAnimationFrame(step);
+    setTimeout(finish,1000);
+  }
+  function scan(){
+    var nodes=document.querySelectorAll(SELECTOR);
+    for(var i=0;i<nodes.length;i++){
+      if(seen.has(nodes[i]))continue;
+      seen.add(nodes[i]);countUp(nodes[i]);
+    }
+  }
+  function schedule(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){queued=false;scan();});
+  }
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule);
+  else schedule();
+})();

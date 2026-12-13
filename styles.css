@@ -1094,3 +1094,257 @@ body.theme-dark .cert-trf-note,body.theme-dark .cert-trf-meta{color:#b9c8e4}
   .cert-trf{box-shadow:none!important;border:2px solid #1e3a5f!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{margin:12mm}
 }
+
+/* ===== v6: motion layer — entrances, micro-interactions, ambient life ===== */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+
+@keyframes fpRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fpRiseL{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes fpRiseR{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes fpFade{from{opacity:0}to{opacity:1}}
+@keyframes fpPop{0%{opacity:0;transform:scale(.82)}60%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+@keyframes fpGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes fpShimmer{to{background-position:-200% 0}}
+@keyframes fpDash{to{stroke-dashoffset:-480}}
+@keyframes fpAurora{from{transform:translate3d(0,0,0) scale(1) rotate(0)}to{transform:translate3d(80px,-60px,0) scale(1.2) rotate(25deg)}}
+@keyframes fpBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fpGlow{
+  0%,100%{box-shadow:0 16px 45px rgba(255,77,77,.16),0 0 0 0 rgba(255,77,77,0)}
+  50%{box-shadow:0 20px 52px rgba(255,77,77,.26),0 0 0 16px rgba(255,77,77,.06)}
+}
+@keyframes fpWiggle{0%,100%{transform:rotate(0) scale(1)}30%{transform:rotate(-8deg) scale(1.1)}70%{transform:rotate(7deg) scale(1.1)}}
+@keyframes fpShake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+@keyframes fpCorrect{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes fpStamp{
+  0%{opacity:0;transform:scale(2.4) rotate(-24deg)}
+  55%{opacity:1;transform:scale(.92) rotate(5deg)}
+  78%{transform:scale(1.06) rotate(2deg)}
+  100%{opacity:1;transform:scale(1) rotate(3deg)}
+}
+@keyframes fpStampGlow{0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}50%{box-shadow:0 0 0 8px rgba(185,28,28,.07)}}
+@keyframes fpCertIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fpShine{from{transform:translateX(-180%) skewX(-14deg)}to{transform:translateX(360%) skewX(-14deg)}}
+@keyframes fpDotPop{0%{transform:scale(.55)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes fpDotPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,77,.35)}50%{box-shadow:0 0 0 6px rgba(255,77,77,0)}}
+@keyframes fpModalIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fpUnderline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Page entrance: every new view content rises in, staggered */
+.view>*{animation:fpRise .55s var(--ease-out) backwards}
+.view>:nth-child(2){animation-delay:.05s}
+.view>:nth-child(3){animation-delay:.1s}
+.view>:nth-child(4){animation-delay:.15s}
+.view>:nth-child(5){animation-delay:.2s}
+.view>:nth-child(n+6){animation-delay:.24s}
+
+/* Page title gets a drawn accent underline */
+.page-title{position:relative;display:inline-block;padding-bottom:7px}
+.page-title:after{
+  content:"";position:absolute;left:1px;bottom:0;width:46px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-purple));
+  transform-origin:left;animation:fpUnderline .7s .18s var(--ease-out) backwards
+}
+
+/* Home hero: living gradient, gradient word, breathing score orb */
+.home-hero{
+  background-size:200% 200%;
+  animation:fpRise .6s var(--ease-out) backwards,fpGradient 18s 1.2s ease-in-out infinite
+}
+.focus-copy h1 em{
+  background:linear-gradient(90deg,var(--accent),var(--accent-purple),var(--accent-orange),var(--accent));
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;animation:fpGradient 8s linear infinite
+}
+.focus-kicker{animation:fpPop .5s .1s var(--ease-spring) backwards}
+.focus-score-orb{animation:fpBob 7s ease-in-out infinite,fpGlow 5.5s ease-in-out infinite}
+.focus-score-orb strong{animation:fpPop .7s .25s var(--ease-spring) backwards}
+
+/* Ambient background: marching dashed paths + slow aurora blobs */
+.journey-line path{animation:fpDash 40s linear infinite}
+.journey-line path:nth-child(2){animation-duration:52s;animation-direction:reverse}
+.journey-line path:nth-child(3){animation-duration:46s;animation-delay:-12s}
+.journey-line path:nth-child(4){animation-duration:58s;animation-direction:reverse}
+.bg-decor:before,.bg-decor:after{
+  content:"";position:absolute;width:46vmax;height:46vmax;border-radius:50%;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 35% 35%,rgba(255,77,77,.22),transparent 62%);
+  animation:fpAurora 26s ease-in-out infinite alternate
+}
+.bg-decor:before{left:-16vmax;top:-12vmax}
+.bg-decor:after{
+  right:-18vmax;bottom:-14vmax;animation-duration:34s;animation-delay:-10s;
+  background:radial-gradient(circle at 35% 35%,rgba(168,85,247,.20),transparent 62%)
+}
+body.theme-dark .bg-decor:before,body.theme-dark .bg-decor:after{opacity:.7}
+
+/* Cards: soft lift on hover, gradient scan line on mock cards */
+.mock-card,.skill-tile,.feature-tile,.game-card,.tool-card,.vocab-card,.prompt-card,.cue-card,
+.settings-card,.plan-card,.scoreboard-card,.latest-card,.daily-panel,.latest-panel,.question-card,
+.reading-passage,.listening-audio-panel{
+  transition:transform .28s var(--ease-out),box-shadow .28s var(--ease-out),border-color .28s,background-color .28s
+}
+.mock-card:hover,.game-card:hover,.tool-card:hover,.vocab-card:hover,.prompt-card:hover,.cue-card:hover,.settings-card:hover{
+  transform:translateY(-4px);box-shadow:var(--shadow-lg)
+}
+.skill-tile:hover,.feature-tile:hover{transform:translateY(-5px)}
+.mock-card{position:relative}
+.mock-card:after{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:12px 12px 0 0;
+  background:linear-gradient(90deg,var(--accent),var(--accent-purple));
+  transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out)
+}
+.mock-card:hover:after{transform:scaleX(1)}
+.feature-tile:hover .feature-symbol,.skill-tile:hover .skill-tile-icon{animation:fpWiggle .5s var(--ease-spring)}
+
+/* Staggered grids */
+:is(.mock-card-grid,.skill-deck-grid,.games-grid,.tools-grid,.vocab-grid,.prompt-grid,.home-feature-grid,.cue-library-list,.review-list,.history-panel)>*{animation:fpRise .5s var(--ease-out) backwards}
+:is(.mock-card-grid,.skill-deck-grid,.games-grid,.tools-grid,.vocab-grid,.prompt-grid,.home-feature-grid,.cue-library-list,.review-list,.history-panel)>:nth-child(2){animation-delay:.06s}
+:is(.mock-card-grid,.skill-deck-grid,.games-grid,.tools-grid,.vocab-grid,.prompt-grid,.home-feature-grid,.cue-library-list,.review-list,.history-panel)>:nth-child(3){animation-delay:.12s}
+:is(.mock-card-grid,.skill-deck-grid,.games-grid,.tools-grid,.vocab-grid,.prompt-grid,.home-feature-grid,.cue-library-list,.review-list,.history-panel)>:nth-child(4){animation-delay:.18s}
+:is(.mock-card-grid,.skill-deck-grid,.games-grid,.tools-grid,.vocab-grid,.prompt-grid,.home-feature-grid,.cue-library-list,.review-list,.history-panel)>:nth-child(5){animation-delay:.24s}
+:is(.mock-card-grid,.skill-deck-grid,.games-grid,.tools-grid,.vocab-grid,.prompt-grid,.home-feature-grid,.cue-library-list,.review-list,.history-panel)>:nth-child(n+6){animation-delay:.3s}
+
+/* Band numbers pop in */
+.skill-tile-band,.latest-band,.cert-band,.assessment-band,.result-band{
+  display:inline-block;animation:fpPop .65s .18s var(--ease-spring) backwards
+}
+
+/* Sidebar + brand */
+.nav-item{transition:background .2s,color .2s,transform .2s var(--ease-out)}
+.nav-item:hover{transform:translateX(2px)}
+.nav-item .nav-icon{transition:transform .25s var(--ease-spring),color .2s}
+.nav-item:hover .nav-icon{transform:scale(1.15) rotate(-5deg);color:var(--accent)}
+.nav-item.active .nav-icon{animation:fpWiggle .55s var(--ease-spring)}
+.nav-count{transition:transform .25s var(--ease-spring)}
+.nav-item:hover .nav-count{transform:scale(1.12)}
+.sidebar-toggle{transition:transform .3s var(--ease-out),background .2s,color .2s}
+.sidebar-toggle:hover{background:var(--accent-soft);color:var(--accent)}
+.sidebar-collapsed .sidebar-toggle{transform:rotate(180deg)}
+.brand-mark{overflow:hidden}
+.brand-mark img{transition:transform .45s var(--ease-spring)}
+.brand:hover .brand-mark img{transform:rotate(-10deg) scale(1.12)}
+.brand-copy b{transition:color .25s}
+.brand:hover .brand-copy b{color:var(--accent)}
+
+/* Buttons: light sweep + press feedback */
+.btn-primary,.btn-contrast{
+  background-image:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.38) 42%,transparent 58%);
+  background-size:240% 100%;background-position:190% 0;
+  transition:background-position .6s ease,transform .18s var(--ease-out),box-shadow .2s,background-color .2s,border-color .2s,color .2s
+}
+.btn-primary:hover,.btn-contrast:hover{
+  background-image:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.38) 42%,transparent 58%);
+  background-position:-45% 0;transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,77,77,.28)
+}
+.btn:active{transform:translateY(0) scale(.96)}
+.icon-button{transition:transform .25s var(--ease-spring),border-color .18s,color .18s,background .18s}
+.icon-button:hover{transform:rotate(12deg)}
+.sync-button span{display:inline-block;transition:transform .25s var(--ease-spring)}
+.sync-button:hover span{transform:translate(2px,-2px)}
+
+/* Language pills, accent swatches, verified tick */
+.lang-btn{transition:background .2s,color .2s,transform .2s var(--ease-spring)}
+.lang-btn:hover{transform:translateY(-1px)}
+.lang-btn.active{animation:fpPop .3s var(--ease-spring)}
+.accent-swatch{transition:transform .2s var(--ease-spring),border-color .2s,box-shadow .2s}
+.accent-swatch:hover{transform:translateY(-2px) scale(1.03)}
+.accent-swatch i{transition:transform .25s var(--ease-spring)}
+.accent-swatch:hover i{transform:scale(1.16) rotate(10deg)}
+.verified-tick{animation:fpPop .45s var(--ease-spring) backwards}
+.avatar{transition:transform .25s var(--ease-spring)}
+.avatar:hover{transform:scale(1.08) rotate(-4deg)}
+
+/* Dashboard helpers */
+.quick-icon{transition:transform .25s var(--ease-spring)}
+.quick-links button:hover .quick-icon{transform:scale(1.12) rotate(-6deg)}
+.step-index{transition:transform .25s var(--ease-spring),background .2s,color .2s}
+.path-step:hover .step-index{transform:scale(1.08);background:var(--accent-soft);color:var(--accent)}
+.plan-day{transition:transform .2s var(--ease-out),border-color .2s}
+.plan-day:hover{transform:translateX(3px);border-color:var(--accent-purple)}
+
+/* Exam sheet: progress shimmer, dots, passage/questions slide in */
+.exam-progress span{
+  background-image:linear-gradient(90deg,var(--accent),#ff9a9a,var(--accent));
+  background-size:200% 100%;animation:fpShimmer 2.4s linear infinite;transition:width .5s var(--ease-out)
+}
+.section-tab{transition:transform .18s var(--ease-out),background .18s,border-color .18s,color .18s}
+.section-tab:hover{transform:translateX(2px);border-color:var(--accent)}
+.section-tab.selected{animation:fpPop .28s var(--ease-spring) backwards}
+.question-dot{transition:transform .18s var(--ease-spring),background .18s,color .18s,border-color .18s}
+.question-dot:hover{transform:translateY(-2px) scale(1.08)}
+.question-dot.answered{animation:fpDotPop .35s var(--ease-spring) backwards}
+.question-dot.current{animation:fpDotPulse 2s ease-in-out infinite}
+.sheet-passage{animation:fpRiseL .5s var(--ease-out) backwards}
+.sheet-qs{animation:fpRiseR .5s var(--ease-out) backwards}
+.answer-option{transition:transform .18s var(--ease-out),border-color .18s,background .18s,box-shadow .18s}
+.answer-option:hover{transform:translateX(3px)}
+.answer-option.selected,.answer-option.chosen{animation:fpPop .3s var(--ease-spring) backwards}
+.part-nav-btn{transition:transform .18s,background .18s,border-color .18s}
+.part-nav-btn:hover{transform:translateY(-1px)}
+
+/* Audio + recording */
+.audio-play{transition:transform .18s,border-color .18s,color .18s,box-shadow .18s}
+.audio-play:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(255,77,77,.12)}
+.audio-play:active{transform:scale(.98)}
+.record-button{transition:transform .2s var(--ease-spring),background .2s,border-color .2s,color .2s}
+.record-button:not(.is-recording):hover{transform:scale(1.05)}
+.cue-timing{animation:fpDotPulse 2.6s ease-in-out infinite}
+
+/* Answer feedback */
+.correct{animation:fpCorrect .5s var(--ease-spring) backwards}
+.wrong,.incorrect{animation:fpShake .45s var(--ease-out) backwards}
+.review-item{transition:transform .2s,border-color .2s}
+.review-item:hover{transform:translateX(2px)}
+
+/* Games */
+.game-option{transition:transform .18s var(--ease-out),border-color .18s,background .18s,box-shadow .18s}
+.game-option:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.game-option.correct{animation:fpCorrect .5s var(--ease-spring) backwards}
+.game-option.wrong{animation:fpShake .45s var(--ease-out) backwards}
+
+/* Modal, toast, auth gate */
+.modal-backdrop{animation:fpFade .2s ease backwards}
+.modal{animation:fpModalIn .3s var(--ease-spring) backwards}
+.toast{transition:opacity .25s,transform .45s var(--ease-spring)}
+.auth-gate-card{animation:fpModalIn .5s var(--ease-spring) backwards}
+.auth-logo-img{animation:fpBob 5.5s ease-in-out infinite}
+
+/* Inputs + theme swap */
+label input,label select,label textarea{transition:border-color .2s,box-shadow .2s,background .2s}
+label input:focus,label select:focus,label textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+body{transition:background-color .35s ease,color .35s ease}
+.sidebar{transition:width .24s ease,background-color .35s ease,color .35s ease,border-color .35s ease}
+.main-area{transition:margin-left .24s ease,background-color .35s ease}
+.topbar{transition:background-color .35s ease,border-color .35s ease}
+
+/* Certificate reveal: sheet rises, stamp lands, scores follow, one shine pass */
+.cert-trf{animation:fpCertIn .65s var(--ease-out) backwards}
+.cert-trf:after{
+  content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:38%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(-180%) skewX(-14deg);
+  animation:fpShine 1.3s .55s ease-out backwards
+}
+.cert-trf-mark{animation:fpStamp .85s .2s var(--ease-spring) backwards,fpStampGlow 3.6s 1.2s ease-in-out infinite}
+.cert-trf-overall b{animation:fpPop .75s .38s var(--ease-spring) backwards}
+.cert-trf-photo,.cert-photo-empty{animation:fpPop .6s .25s var(--ease-spring) backwards}
+.cert-trf .cert-skill{animation:fpRise .5s var(--ease-out) backwards}
+.cert-trf .cert-skill:nth-child(1){animation-delay:.38s}
+.cert-trf .cert-skill:nth-child(2){animation-delay:.46s}
+.cert-trf .cert-skill:nth-child(3){animation-delay:.54s}
+.cert-trf .cert-skill:nth-child(4){animation-delay:.62s}
+.cert-card{animation:fpCertIn .6s var(--ease-out) backwards}
+.cert-band{animation:fpPop .8s .2s var(--ease-spring) backwards}
+
+/* Print: no motion on paper */
+@media print{
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important
+  }
+  .bg-decor:before,.bg-decor:after{display:none}
+}
