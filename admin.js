@@ -33,6 +33,7 @@
   function resolveBase() {
     var b = storedBase();
     if (b) return b;
+    if (/\.github\.io$/i.test(location.hostname)) return "https://fluentpath-api.onrender.com";
     if (/^https?:$/.test(location.protocol)) return location.origin;
     return "";
   }
