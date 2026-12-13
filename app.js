@@ -429,7 +429,7 @@ function plan(){
 function vocab(){
   var now=Date.now(), due=S.vocab.filter(function(w){return w.nextReview<=now;});
   var cards=S.vocab.map(function(w){var overdue=w.nextReview<=now;return '<div class="vocab-card"><div class="vocab-word">'+esc(w.word)+' <button class="speak-btn" data-action="vocab-speak" data-id="'+w.id+'" title="Listen" aria-label="Listen to word">\u25b6</button></div><div class="vocab-translate">'+esc(w.translation||"")+'</div>'+(w.example?'<div class="vocab-example">'+esc(w.example)+'</div>':"")+'<div class="vocab-actions"><button data-action="vocab-review" data-id="'+w.id+'" class="btn btn-primary btn-sm">'+(overdue?'Review':'Known')+'</button><button data-action="vocab-delete" data-id="'+w.id+'" class="btn btn-outline btn-sm">Delete</button></div></div>';}).join("");
-  app.innerHTML=heading(t('vocab.kicker'),t('vocab.title'),t('vocab.subtitle'))+'<div style="display:flex;gap:10px;margin-bottom:16px"><label style="flex:1"><input id="vocabWord" placeholder="Word"></label><label style="flex:1"><input id="vocabTrans" placeholder="Translation"></label><label style="flex:1"><input id="vocabEx" placeholder="Example"></label><button class="btn btn-primary" data-action="vocab-add">'+t('vocab.saveWord')+'</button></div><div class="vocab-grid">'+(S.vocab.length?cards:'<div class="empty-box">'+t('vocab.noWords')+'</div>')+'</div><div style="margin-top:14px"><span class="badge">'+S.vocab.length+' words</span><span class="badge accent">'+due.length+' due</span></div>';
+  app.innerHTML=heading(t('vocab.kicker'),t('vocab.title'),t('vocab.subtitle'))+'<div class="vocab-add-form"><label class="vocab-add-field"><input id="vocabWord" placeholder="Word"></label><label class="vocab-add-field"><input id="vocabTrans" placeholder="Translation"></label><label class="vocab-add-field"><input id="vocabEx" placeholder="Example"></label><button class="btn btn-primary" data-action="vocab-add">'+t('vocab.saveWord')+'</button></div><div class="vocab-grid">'+(S.vocab.length?cards:'<div class="empty-box">'+t('vocab.noWords')+'</div>')+'</div><div style="margin-top:14px"><span class="badge">'+S.vocab.length+' words</span><span class="badge accent">'+due.length+' due</span></div>';
 }
 var GAME_WORDS=[
   {w:"meticulous",d:"showing great attention to detail",x:["reluctant","spacious","temporary"]},
@@ -633,7 +633,7 @@ function speakWord(w){
   try{stopAudio(true);}catch(e){}
   if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u);}
 }
-function render(){chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
+function render(){document.body.classList.toggle("in-exam",!!run);chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-action]");if(!b)return;var a=b.dataset.action;
   if(a==="close"){if(b.classList.contains("modal-backdrop")&&e.target.closest(".modal"))return;modalRoot.innerHTML="";return;}
@@ -992,4 +992,25 @@ init();
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule);
   else schedule();
+})();
+
+/* mobile: compact bottom nav + "all sections" sheet */
+(function(){
+  var btn=document.getElementById("mobileMoreBtn"),sheet=document.getElementById("mobileSheet"),
+      back=document.getElementById("mobileSheetBackdrop"),close=document.getElementById("mobileSheetClose");
+  if(!btn||!sheet||!back)return;
+  var sheetPages=["plan","vocab","games","tools","results","profile","settings"];
+  function setOpen(open){
+    sheet.hidden=!open;back.hidden=!open;
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    btn.classList.toggle("active",open||sheetPages.indexOf((location.hash||"").slice(1))>=0);
+  }
+  function sync(){if(!sheet.hidden)return;btn.classList.toggle("active",sheetPages.indexOf((location.hash||"").slice(1))>=0);}
+  btn.addEventListener("click",function(){setOpen(sheet.hidden);});
+  back.addEventListener("click",function(){setOpen(false);});
+  if(close)close.addEventListener("click",function(){setOpen(false);});
+  sheet.addEventListener("click",function(e){if(e.target.closest("[data-page]"))setOpen(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(false);});
+  window.addEventListener("hashchange",sync);
+  sync();
 })();

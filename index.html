@@ -70,17 +70,25 @@
   </div>
 
   <nav class="mobile-nav" aria-label="Main navigation">
-    <button data-page="home" class="active"><span>⌂</span><small>Home</small></button>
-    <button data-page="mocks"><span>▤</span><small>Mocks</small></button>
-    <button data-page="writing"><span>✎</span><small>Writing</small></button>
-    <button data-page="speaking"><span>◖</span><small>Speaking</small></button>
-    <button data-page="plan"><span>📅</span><small>Plan</small></button>
-    <button data-page="vocab"><span>🗂️</span><small>Vocab</small></button>
-    <button data-page="games"><span>🎮</span><small>Games</small></button>
-    <button data-page="tools"><span>🧮</span><small>Tools</small></button>
-    <button data-page="results"><span>↗</span><small>Results</small></button>
-    <button data-page="profile"><span>👤</span><small>Profile</small></button>
+    <button data-page="home" class="active"><span>⌂</span><small data-i18n="nav.home">Home</small></button>
+    <button data-page="mocks"><span>▤</span><small data-i18n="nav.mocks">Mocks</small></button>
+    <button data-page="writing"><span>✎</span><small data-i18n="nav.writing">Writing</small></button>
+    <button data-page="speaking"><span>◖</span><small data-i18n="nav.speaking">Speaking</small></button>
+    <button type="button" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileSheet"><span>⋯</span><small>More</small></button>
   </nav>
+  <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" hidden></div>
+  <div class="mobile-sheet" id="mobileSheet" hidden aria-label="All sections">
+    <div class="mobile-sheet-head"><b>All sections</b><button type="button" id="mobileSheetClose" aria-label="Close">×</button></div>
+    <div class="mobile-sheet-grid">
+      <button data-page="plan"><span>📅</span><small data-i18n="nav.plan">Study plan</small></button>
+      <button data-page="vocab"><span>🗂️</span><small data-i18n="nav.vocab">Vocabulary</small></button>
+      <button data-page="games"><span>🎮</span><small data-i18n="nav.games">Games</small></button>
+      <button data-page="tools"><span>🧮</span><small data-i18n="nav.tools">Tools</small></button>
+      <button data-page="results"><span>↗</span><small data-i18n="nav.results">Results</small></button>
+      <button data-page="profile"><span>👤</span><small>Profile</small></button>
+      <button data-page="settings"><span>⚙</span><small data-i18n="nav.settings">Settings</small></button>
+    </div>
+  </div>
 
   <div id="modalRoot"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
