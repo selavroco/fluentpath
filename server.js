@@ -275,8 +275,16 @@ function summarizeState(stateJson) {
   let attempts = 0, latest = null;
   const bands = [];
   const skills = { Listening: 0, Reading: 0, Writing: 0, Speaking: 0 };
+  const list = [];
+  let target = null, name = "", vocab = 0, drafts = 0, planDays = 0;
   try {
     const st = JSON.parse(stateJson || "{}");
+    const p = st.profile || {};
+    name = String(p.name || "");
+    target = p.target ? Number(p.target) : null;
+    vocab = Array.isArray(st.vocab) ? st.vocab.length : 0;
+    drafts = st.drafts ? Object.keys(st.drafts).length : 0;
+    planDays = st.plan && Array.isArray(st.plan.days) ? st.plan.days.length : 0;
     (Array.isArray(st.attempts) ? st.attempts : []).forEach(x => {
       attempts++;
       const band = Number(x.estimatedBand);
@@ -284,10 +292,18 @@ function summarizeState(stateJson) {
       if (x.skill && skills[x.skill] != null) skills[x.skill]++;
       const when = new Date(x.date || 0).getTime() || 0;
       if (band > 0 && (!latest || when > latest.when)) latest = { band, when, title: x.title || x.skill || "", skill: x.skill || "" };
+      list.push({
+        title: x.title || x.skill || "Mock test", skill: x.skill || "", band: band > 0 ? band : null,
+        rawScore: x.rawScore != null ? Number(x.rawScore) : null, total: x.total != null ? Number(x.total) : null, date: x.date || null
+      });
     });
   } catch {}
   const avg = bands.length ? bands.reduce((a, b) => a + b, 0) / bands.length : null;
-  return { attempts, skills, bands, latest, avgBand: avg == null ? null : avg.toFixed(1) };
+  return { attempts, skills, bands, latest, avgBand: avg == null ? null : avg.toFixed(1), list, target, name, vocab, drafts, planDays };
+}
+function pctChange(cur, prev) {
+  if (!prev) return cur ? 100 : 0;
+  return Math.round((cur - prev) / prev * 100);
 }
 
 function adminOverview(rangeDays) {
@@ -297,9 +313,12 @@ function adminOverview(rangeDays) {
   const days = [];
   for (let i = rangeDays - 1; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
   const since = days[0];
+  const prevDays = [];
+  for (let i = rangeDays * 2 - 1; i >= rangeDays; i--) { const d = new Date(now); d.setDate(d.getDate() - i); prevDays.push(dayKey(d)); }
+  const prevSince = prevDays[0];
   const rows = db.prepare("SELECT ts,day,ip,ua,email,referrer FROM visits WHERE day>=? AND COALESCE(is_bot,0)=0 ORDER BY ts ASC LIMIT 50000").all(since);
 
-  const daily = new Map(days.map(day => [day, { day, visits: 0, visitors: new Set(), signups: 0 }]));
+  const daily = new Map(days.map(day => [day, { day, visits: 0, visitors: new Set(), signups: 0, practice: 0 }]));
   const visitorMap = new Map();
   const signedVisitors = new Set();
   const hours = new Array(24).fill(0);
@@ -312,7 +331,7 @@ function adminOverview(rangeDays) {
 
   rows.forEach(r => {
     visits++;
-    if (!daily.has(r.day)) daily.set(r.day, { day: r.day, visits: 0, visitors: new Set(), signups: 0 });
+    if (!daily.has(r.day)) daily.set(r.day, { day: r.day, visits: 0, visitors: new Set(), signups: 0, practice: 0 });
     const d = daily.get(r.day);
     d.visits++;
     const key = visitorKey(r);
@@ -346,16 +365,26 @@ function adminOverview(rangeDays) {
     return {
       email: u.email, joined: u.created_at, updated: u.updated_at, lastSession: lastSession.get(u.id).t || null,
       attempts: sum.attempts, avgBand: sum.avgBand, skills: sum.skills, latest: sum.latest,
-      admin, role: ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0 ? "owner" : admin ? "admin" : "learner"
+      target: sum.target, vocab: sum.vocab, drafts: sum.drafts, planDays: sum.planDays,
+      admin, role: ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0 ? "owner" : admin ? "admin" : "learner",
+      _list: sum.list
     };
   });
   users.forEach(u => { if (daily.has(dayKey(u.joined))) daily.get(dayKey(u.joined)).signups++; });
 
+  const attemptList = [];
+  users.forEach(u => (u._list || []).forEach(a => attemptList.push(Object.assign({ email: u.email }, a))));
+  users.forEach(u => { delete u._list; });
+  attemptList.forEach(a => {
+    const k = a.date ? dayKey(a.date) : "";
+    if (k && daily.has(k)) daily.get(k).practice++;
+  });
+
   const dailyArr = days.map(day => {
     const x = daily.get(day);
-    return { day, visits: x.visits, visitors: x.visitors.size, signups: x.signups };
+    return { day, visits: x.visits, visitors: x.visitors.size, signups: x.signups, practice: x.practice };
   });
-  const todayRow = daily.get(today) || { visits: 0, visitors: new Set(), signups: 0 };
+  const todayRow = daily.get(today) || { visits: 0, visitors: new Set(), signups: 0, practice: 0 };
   const yesterday = days.length > 1 ? dailyArr[days.length - 2] : { visits: 0, visitors: 0, signups: 0 };
   const allTime = db.prepare("SELECT COUNT(*) visits FROM visits WHERE COALESCE(is_bot,0)=0").get();
   const allTimeVisitors = db.prepare("SELECT COUNT(DISTINCT COALESCE(ip,'') || '|' || COALESCE(ua,'')) n FROM visits WHERE COALESCE(is_bot,0)=0").get().n;
@@ -379,14 +408,88 @@ function adminOverview(rangeDays) {
   const allSkills = users.filter(u => Object.keys(u.skills).every(k => u.skills[k] > 0)).length;
   const peakHour = hours.indexOf(Math.max(...hours));
 
+  const prevRows = db.prepare("SELECT ts,ip,ua,email FROM visits WHERE day>=? AND day<? AND COALESCE(is_bot,0)=0").all(prevSince, since);
+  const prevVisitors = new Set(prevRows.map(visitorKey));
+  const prevSignups = users.filter(u => { const k = dayKey(u.joined); return k >= prevSince && k < since; }).length;
+  const prevAttempts = attemptList.filter(a => a.date && dayKey(a.date) >= prevSince && dayKey(a.date) < since).length;
+  const prevDailyMap = new Map(prevDays.map(day => [day, 0]));
+  prevRows.forEach(r => prevDailyMap.set(r.day, (prevDailyMap.get(r.day) || 0) + 1));
+  const compare = {
+    visits: prevRows.length, visitors: prevVisitors.size, signups: prevSignups, attempts: prevAttempts,
+    daily: prevDays.map(day => ({ day, visits: prevDailyMap.get(day) || 0 })),
+    delta: {
+      visits: pctChange(visits, prevRows.length), visitors: pctChange(visitorMap.size, prevVisitors.size),
+      signups: pctChange(rangeSignups, prevSignups), attempts: pctChange(attemptList.filter(a => a.date && dayKey(a.date) >= since).length, prevAttempts)
+    }
+  };
+
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString();
+  function activeCount(from) {
+    return db.prepare("SELECT COUNT(DISTINCT email) n FROM (SELECT email FROM visits WHERE email IS NOT NULL AND ts>=? AND COALESCE(is_bot,0)=0 UNION SELECT u.email AS email FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.created_at>=?)").get(from, from).n;
+  }
+  const activeUsers = { week: activeCount(weekAgo), month: activeCount(monthAgo) };
+
+  const bandKeys = ["<=4.5", "5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"];
+  const bandMap = new Map(bandKeys.map(k => [k, 0]));
+  attemptList.forEach(a => {
+    if (!a.band) return;
+    const k = a.band <= 4.5 ? "<=4.5" : a.band.toFixed(1);
+    if (bandMap.has(k)) bandMap.set(k, bandMap.get(k) + 1);
+  });
+  const skillStats = ["Listening", "Reading", "Writing", "Speaking"].map(name => {
+    const rows = attemptList.filter(a => a.skill === name);
+    const withBand = rows.filter(a => a.band);
+    return {
+      name, count: rows.length,
+      avgBand: withBand.length ? (withBand.reduce((s, a) => s + a.band, 0) / withBand.length).toFixed(1) : null
+    };
+  });
+  const mockMap = new Map();
+  attemptList.forEach(a => {
+    const cur = mockMap.get(a.title) || { title: a.title, count: 0, bandSum: 0, bandCount: 0 };
+    cur.count++;
+    if (a.band) { cur.bandSum += a.band; cur.bandCount++; }
+    mockMap.set(a.title, cur);
+  });
+  const topMocks = Array.from(mockMap.values()).sort((a, b) => b.count - a.count).slice(0, 5)
+    .map(m => ({ title: m.title, count: m.count, avgBand: m.bandCount ? (m.bandSum / m.bandCount).toFixed(1) : null }));
+  const recentAttempts = attemptList.filter(a => a.date).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 12);
+
+  const withTarget = users.filter(u => u.target > 0);
+  const onTrack = withTarget.filter(u => u.avgBand && Number(u.avgBand) >= u.target);
+  const avgTarget = withTarget.length ? (withTarget.reduce((s, u) => s + u.target, 0) / withTarget.length).toFixed(1) : null;
+  const goals = { withTarget: withTarget.length, onTrack: onTrack.length, avgTarget };
+  const unpracticed = users.filter(u => u.attempts === 0).length;
+
+  const insights = [];
+  if (!visits) insights.push({ tone: "info", title: "No traffic in this range", text: "Share the app link or open it on another device to start collecting visits." });
+  if (compare.delta.visits >= 15) insights.push({ tone: "good", title: "Traffic is up " + compare.delta.visits + "%", text: "More page loads than in the previous " + rangeDays + " days." });
+  if (compare.delta.visits <= -15) insights.push({ tone: "warn", title: "Traffic is down " + Math.abs(compare.delta.visits) + "%", text: "Fewer page loads than in the previous " + rangeDays + " days." });
+  if (unpracticed > 0) insights.push({ tone: "warn", title: unpracticed + " account" + (unpracticed === 1 ? "" : "s") + " without practice", text: "They registered but have not started a mock test yet." });
+  if (avgBand && goals.avgTarget) insights.push({ tone: Number(avgBand) >= Number(goals.avgTarget) ? "good" : "info", title: "Average band " + avgBand + " vs target " + goals.avgTarget, text: goals.onTrack + " of " + goals.withTarget + " learners with a target are already on track." });
+  if (online.size > 0) insights.push({ tone: "good", title: online.size + " visitor" + (online.size === 1 ? "" : "s") + " online now", text: "Active in the last 5 minutes." });
+  if (botsInRange > 0) insights.push({ tone: "info", title: botsInRange + " bot visits filtered out", text: "Crawlers and scripts are not counted as visitors." });
+  if (!insights.length) insights.push({ tone: "good", title: "Everything looks healthy", text: "No warnings from the server or the learning data." });
+
+  let dbMB = null;
+  try { dbMB = +(fs.statSync(DB_PATH).size / 1048576).toFixed(2); } catch {}
+  const serverInfo = {
+    uptimeSec: Math.round(process.uptime()), node: process.version, memoryMB: Math.round(process.memoryUsage().rss / 1048576),
+    dbMB, adminEmails: ADMIN_EMAILS.length, localOwner: LOCAL_OWNER, analytics: ANALYTICS, retentionDays: ANALYTICS_DAYS
+  };
+
   return {
     generatedAt: new Date().toISOString(), rangeDays, days, analytics: ANALYTICS, retentionDays: ANALYTICS_DAYS,
     totals: {
       visits: Number(allTime.visits || 0), visitors: Number(allTimeVisitors || 0), botVisits: Number(botVisits || 0), botsInRange: Number(botsInRange || 0),
       users: signups, activeSessions, attempts: totalAttempts, avgBand,
       rangeVisits: visits, rangeVisitors: visitorMap.size, rangeSignups, returningVisitors: returning,
-      avgVisitsPerVisitor: visitorMap.size ? (visits / visitorMap.size).toFixed(1) : "0"
+      avgVisitsPerVisitor: visitorMap.size ? (visits / visitorMap.size).toFixed(1) : "0",
+      avgAttemptsPerUser: signups ? (totalAttempts / signups).toFixed(1) : "0", unpracticedUsers: unpracticed,
+      vocab: users.reduce((a, u) => a + u.vocab, 0), drafts: users.reduce((a, u) => a + u.drafts, 0), planDays: users.reduce((a, u) => a + u.planDays, 0)
     },
+    compare, activeUsers, goals,
     today: { visits: todayRow.visits, visitors: todayRow.visitors.size, signups: todayRow.signups, yesterdayVisits: yesterday.visits, yesterdayVisitors: yesterday.visitors, yesterdaySignups: yesterday.signups },
     online: { visitors: online.size, minutes: 5 },
     daily: dailyArr,
@@ -395,6 +498,12 @@ function adminOverview(rangeDays) {
     deviceTypes: Array.from(deviceTypes, ([type, n]) => ({ type, visits: n })).sort((a, b) => b.visits - a.visits),
     sources: Array.from(sources, ([host, n]) => ({ host, visits: n })).sort((a, b) => b.visits - a.visits).slice(0, 10),
     funnel: { accounts: signups, practiced, regular, allSkills },
+    learning: {
+      bands: bandKeys.map(k => ({ band: k, count: bandMap.get(k) || 0 })),
+      skills: skillStats, topMocks, recentAttempts,
+      practice: attemptList.filter(a => a.date && dayKey(a.date) >= since).length
+    },
+    insights, server: serverInfo,
     recentVisits, uniqueVisitors, users, recentSessions, sessionUsers,
     signedVisitors: signedVisitors.size
   };
@@ -644,14 +753,45 @@ async function route(req, res) {
     if (pathname.startsWith("/api/admin/")) {
       if (!isAdmin(session)) return sendJson(res, 403, { error: "Owner access only." });
       if (req.method === "GET" && pathname === "/api/admin/overview") return sendJson(res, 200, adminOverview(url.searchParams.get("days")));
+      if (req.method === "GET" && pathname === "/api/admin/user") {
+        const email = String(url.searchParams.get("email") || "").trim().toLowerCase();
+        const u = db.prepare("SELECT id,email,state_json,created_at,updated_at,is_admin FROM users WHERE email=?").get(email);
+        if (!u) return sendJson(res, 404, { error: "No account with this email." });
+        let st = {};
+        try { st = JSON.parse(u.state_json) || {}; } catch {}
+        const sum = summarizeState(u.state_json);
+        const sessions = db.prepare("SELECT COUNT(*) n, MAX(created_at) last FROM auth_sessions WHERE user_id=?").get(u.id);
+        const p = st.profile || {};
+        const admin = isAdmin(u);
+        return sendJson(res, 200, {
+          user: {
+            email: u.email, joined: u.created_at, updated: u.updated_at, admin,
+            role: ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0 ? "owner" : admin ? "admin" : "learner",
+            profile: { name: p.name || "", target: p.target || null, level: p.level || null, examDate: p.date || null, minutes: p.minutes || null },
+            attempts: sum.list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))),
+            skills: sum.skills, avgBand: sum.avgBand, latest: sum.latest,
+            vocab: sum.vocab, drafts: sum.drafts, planDays: sum.planDays,
+            memo: st.memo ? Object.keys(st.memo).length : 0,
+            sessions: { count: sessions.n, last: sessions.last }
+          }
+        });
+      }
       if (req.method === "GET" && pathname === "/api/admin/export") {
-        const type = url.searchParams.get("type") === "users" ? "users" : "visits";
+        const type = ["users", "attempts"].indexOf(url.searchParams.get("type")) >= 0 ? url.searchParams.get("type") : "visits";
         const days = Math.max(1, Math.min(365, Number(url.searchParams.get("days")) || 30));
         let csv, filename;
         if (type === "users") {
           const rows = db.prepare("SELECT email,created_at,updated_at,is_admin FROM users ORDER BY id").all();
           csv = "email,joined,updated,admin\n" + rows.map(r => [r.email, r.created_at, r.updated_at, Number(r.is_admin) === 1 ? "yes" : "no"].map(csvCell).join(",")).join("\n");
           filename = "fluentpath-users.csv";
+        } else if (type === "attempts") {
+          const rows = db.prepare("SELECT email,state_json FROM users ORDER BY id").all();
+          const lines = [];
+          rows.forEach(u => summarizeState(u.state_json).list.forEach(a => {
+            lines.push([u.email, a.date || "", a.skill, a.title, a.band == null ? "" : a.band, a.rawScore == null ? "" : a.rawScore, a.total == null ? "" : a.total].map(csvCell).join(","));
+          }));
+          csv = "email,date,skill,title,band,raw_score,total\n" + lines.join("\n");
+          filename = "fluentpath-attempts.csv";
         } else {
           const since = dayKey(new Date(Date.now() - (days - 1) * 86400000));
           const rows = db.prepare("SELECT ts,day,email,ip,ua,referrer,is_bot FROM visits WHERE day>=? ORDER BY id").all(since);

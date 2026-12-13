@@ -608,10 +608,24 @@ function certHTML(){
     +'<div class="cert-actions"><button class="btn btn-primary" data-action="share-cert">Share certificate</button><button class="btn btn-outline" data-action="print-cert">Print / Save PDF</button></div></div>'
     +'</section>';
 }
+function nextStepHTML(){
+  var target=Number((S.profile&&S.profile.target)||7);
+  var bySkill={};
+  (S.attempts||[]).forEach(function(a){var b=Number(a.estimatedBand);if(!isFinite(b))return;(bySkill[a.skill]=bySkill[a.skill]||[]).push(b);});
+  var avgs=Object.keys(bySkill).map(function(k){var arr=bySkill[k];return {skill:k,avg:arr.reduce(function(x,y){return x+y;},0)/arr.length,count:arr.length};}).sort(function(a,b){return a.avg-b.avg;});
+  var weakest=avgs[0];
+  var now=provisionalBand();
+  var progress=now===null?0:Math.min(100,Math.round(now/target*100));
+  var title,text,action,page;
+  if(!S.attempts.length){title="Start with a full mock";text="One Listening or Reading mock gives you a baseline band and unlocks this report.";action="Open mock tests";page="mocks";}
+  else if(weakest&&weakest.avg<target){title="Focus on "+weakest.skill;text="Your average "+weakest.skill+" band is "+weakest.avg.toFixed(1)+" across "+weakest.count+" attempt"+(weakest.count===1?"":"s")+". Target is "+target.toFixed(1)+" - practice this skill next.";action="Practice "+weakest.skill.toLowerCase();page=weakest.skill==="Writing"?"writing":weakest.skill==="Speaking"?"speaking":"mocks";}
+  else{title="You are at your target level";text="Your provisional band is "+certBandText(now)+", at or above your target of "+target.toFixed(1)+". Keep the momentum with another full mock.";action="Take another mock";page="mocks";}
+  return '<section class="next-step surface"><div class="next-step-top"><span class="eyebrow">RECOMMENDED NEXT STEP</span><span class="badge accent">target '+target.toFixed(1)+'</span></div><h2>'+title+'</h2><p>'+text+'</p><div class="next-progress" role="progressbar" aria-valuenow="'+progress+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+progress+'%"></i></div><div class="next-progress-label"><span>'+(now===null?"0.0":certBandText(now))+' now</span><span>'+target.toFixed(1)+' target</span></div><button class="btn btn-primary btn-sm" data-page="'+page+'">'+action+' →</button></section>';
+}
 function results(){
   var names=["Listening","Reading","Writing","Speaking"],cards=names.map(function(s){var x=latest(s);return '<div class="score-skill"><small>'+s.toUpperCase()+'</small><b>'+(x?Number(x.estimatedBand).toFixed(1):"—")+'</b><span>'+(x?"Latest · "+date(x.date):"No assessed practice")+'</span></div>';}).join("");
   var rows=S.attempts.map(function(x){return '<div class="history-row"><div class="history-date">'+date(x.date)+'</div><div class="history-main"><b>'+esc(x.title)+'</b><small>'+x.skill+(x.rawScore!=null?" · "+x.rawScore+" / 40":" · AI estimate")+'</small></div><strong>'+Number(x.estimatedBand).toFixed(1)+'</strong></div>';}).join("");
-  app.innerHTML=heading(t('results.kicker'),t('results.title'),t('results.subtitle'))+'<div class="score-skill-grid">'+cards+'</div>'+certHTML()+'<section class="history-panel surface"><span class="eyebrow">YOUR ATTEMPTS</span><h2>Practice history</h2>'+(rows||'<div class="empty-box">Complete a mock or request AI feedback to see a result.</div>')+'</section><p class="score-disclaimer">All scores are estimates, not official IELTS results.</p>';
+  app.innerHTML=heading(t('results.kicker'),t('results.title'),t('results.subtitle'))+'<div class="score-skill-grid">'+cards+'</div>'+certHTML()+nextStepHTML()+'<section class="history-panel surface"><span class="eyebrow">YOUR ATTEMPTS</span><h2>Practice history</h2>'+(rows||'<div class="empty-box">Complete a mock or request AI feedback to see a result.</div>')+'</section><p class="score-disclaimer">All scores are estimates, not official IELTS results.</p>';
 }
 function profile(){
   var p=S.profile||{name:"",target:"7.0",level:"",date:"",minutes:20};

@@ -1710,3 +1710,13 @@ body.theme-dark .admin-session{background:#16263f}
   .admin-locked{padding:24px 16px;margin:10px auto}
   .admin-locked h2{font-size:18px}
 }
+
+/* ===== v9: recommended next step on Results ===== */
+.next-step{margin:18px 0;padding:18px 20px;border-radius:16px;border:1px solid var(--border);position:relative;overflow:hidden}
+.next-step:before{content:"";position:absolute;right:-60px;top:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.14),transparent 65%);pointer-events:none}
+.next-step-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.next-step h2{font-size:20px;letter-spacing:-.4px;margin:2px 0 5px}
+.next-step p{font-size:12.5px;line-height:1.6;color:var(--muted);margin:0 0 12px;max-width:620px}
+.next-progress{height:9px;border-radius:6px;background:var(--surface-soft);overflow:hidden}
+.next-progress i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-purple))}
+.next-progress-label{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--muted);margin:5px 0 12px;text-transform:uppercase;letter-spacing:.5px}
