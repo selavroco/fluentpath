@@ -25,7 +25,8 @@ const ANALYTICS_DAYS = Math.max(7, Math.min(730, Number(process.env.FP_ANALYTICS
 
 const assets = new Map([
   ["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"],
-  ["/app.js", "app.js"], ["/data.js", "data.js"], ["/logo.svg", "logo.svg"]
+  ["/app.js", "app.js"], ["/data.js", "data.js"], ["/logo.svg", "logo.svg"],
+  ["/admin", "admin.html"], ["/admin.html", "admin.html"], ["/admin.css", "admin.css"], ["/admin.js", "admin.js"]
 ]);
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });

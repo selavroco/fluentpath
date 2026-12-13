@@ -1661,6 +1661,7 @@ body.theme-dark .mobile-sheet-grid button{background:#16263f;color:#e8effc}
 [hidden]{display:none!important}
 .admin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .admin-kpi{padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);min-width:0}
+.admin-open-console{display:flex;justify-content:flex-end;margin:-4px 0 10px}
 .admin-kpi span{display:block;font-size:8px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-kpi b{display:block;font-size:25px;line-height:1.15;margin:3px 0 1px;color:var(--ink)}
 .admin-kpi small{font-size:9px;color:#94a3b8}

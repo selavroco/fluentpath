@@ -687,7 +687,7 @@ function renderAdminDashboard(d){
     +kpi(L("Active sessions","Активных сессий","Faol seanslar"),t.activeSessions||0,L("signed in","авторизованы","kirgan"))
     +kpi(L("Total visits","Всего визитов","Jami tashriflar"),t.visits||0,L("since launch","с запуска","boshlangandan beri"))
     +kpi(L("Unique visitors","Уникальных посетителей","Noyob tashrifchilar"),t.visitors||0,L("all time","за всё время","butun vaqt"))
-    +'</div>';
+    +'</div><div class="admin-open-console"><a class="btn btn-outline btn-sm" href="admin.html" target="_blank" rel="noopener">'+L("Open the full owner console ↗","Открыть полную консоль владельца ↗","To\u2018liq egasi konsolini ochish ↗")+'</a></div>';
   var visitRows=visits.length?visits.map(function(v){
     var ref="";try{ref=v.referrer?new URL(v.referrer).hostname:"";}catch(e){ref="";}
     return '<div class="admin-visit"><span class="admin-dot"></span><div class="admin-visit-main"><b>'+esc(v.email||L("Guest","Гость","Mehmon"))+'</b><small>'+timeAgo(v.ts)+' · '+esc(shortDevice(v.ua))+' · '+esc(v.ip||"local")+'</small></div>'+(ref?'<span class="admin-ref">'+esc(ref)+'</span>':"")+'</div>';

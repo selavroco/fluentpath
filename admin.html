@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a33">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Fluentpath Control · Owner console</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <a class="gate-brand" href="index.html">
+        <img src="logo.svg" alt="Fluentpath">
+        <span><b>Fluentpath</b><small>BY SELVARO</small></span>
+      </a>
+      <span class="eyebrow">OWNER CONSOLE</span>
+      <h1>Control room</h1>
+      <p class="gate-lead">Private dashboard for visits, accounts and sessions. Only the owner and admins can sign in.</p>
+      <div class="gate-error" id="gateError" hidden></div>
+      <form id="gateForm" autocomplete="on">
+        <label>Email<input name="email" type="email" required placeholder="you@example.com" autocomplete="username"></label>
+        <label>Password<input name="password" type="password" required minlength="9" placeholder="••••••••" autocomplete="current-password"></label>
+        <button class="btn primary big" id="gateSubmit">Sign in →</button>
+      </form>
+      <details class="gate-server">
+        <summary>Server settings</summary>
+        <label>API server URL<input id="apiBaseInput" type="url" placeholder="https://fluentpath-api.onrender.com"></label>
+        <div class="gate-server-actions">
+          <button type="button" class="btn ghost sm" id="saveApiBase">Save URL</button>
+          <button type="button" class="btn ghost sm" id="clearApiBase">Use this site</button>
+        </div>
+        <small>Leave empty when the console is served by the same server as the API.</small>
+      </details>
+      <a class="gate-back" href="index.html">← Back to Fluentpath</a>
+    </div>
+    <p class="gate-foot">Owner-only area · visits store IP and browser for a limited time</p>
+  </div>
+
+  <div class="shell" id="app" hidden>
+    <aside class="side">
+      <a class="brand" href="index.html">
+        <img src="logo.svg" alt="">
+        <span><b>Fluentpath</b><small>Control room</small></span>
+      </a>
+      <nav class="side-nav" id="sideNav" aria-label="Dashboard sections">
+        <button data-tab="overview" class="active"><span class="ico">▦</span>Overview</button>
+        <button data-tab="visitors"><span class="ico">◉</span>Visitors</button>
+        <button data-tab="people"><span class="ico">◎</span>People</button>
+        <button data-tab="sessions"><span class="ico">↻</span>Sessions</button>
+        <button data-tab="settings"><span class="ico">⚙</span>Settings</button>
+      </nav>
+      <div class="side-foot">
+        <div class="owner-chip"><span class="avatar" id="ownerAvatar">F</span><div><b id="ownerEmail">owner</b><small id="ownerRole">Owner</small></div></div>
+        <button class="signout" id="signOut">Sign out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="top-title"><span class="eyebrow" id="pageKicker">OWNER CONSOLE</span><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-actions">
+          <span class="live"><i></i>Live data</span>
+          <button class="btn ghost sm" id="refreshBtn">↻ Refresh</button>
+          <a class="btn outline sm" href="index.html">Open app ↗</a>
+        </div>
+      </header>
+      <div id="content"></div>
+      <footer class="foot" id="footNote"></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
