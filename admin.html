@@ -21,7 +21,7 @@
       </a>
       <span class="eyebrow">OWNER CONSOLE</span>
       <h1>Control room</h1>
-      <p class="gate-lead">Private dashboard for visits, accounts and sessions. Only the owner and admins can sign in.</p>
+      <p class="gate-lead">Private dashboard for visits, accounts, learning results and sessions. Only the owner and admins can sign in.</p>
       <div class="gate-error" id="gateError" hidden></div>
       <div class="gate-local" id="gateLocal" hidden>
         <button class="btn primary big" id="localOwnerBtn">Enter as owner on this PC →</button>
@@ -53,11 +53,23 @@
         <img src="logo.svg" alt="">
         <span><b>Fluentpath</b><small>Control room</small></span>
       </a>
+      <div class="workspace">
+        <span class="ws-avatar">F</span>
+        <div class="ws-copy"><b>Owner workspace</b><small>by selvaro · production</small></div>
+        <span class="ws-status" title="Server connected"></span>
+      </div>
+      <label class="side-search"><span>⌕</span><input id="navSearch" placeholder="Search sections…" aria-label="Search sections"></label>
       <nav class="side-nav" id="sideNav" aria-label="Dashboard sections">
+        <p class="nav-group">Workspace</p>
         <button data-tab="overview" class="active"><span class="ico">▦</span>Overview</button>
+        <p class="nav-group">Audience</p>
         <button data-tab="visitors"><span class="ico">◉</span>Visitors</button>
         <button data-tab="people"><span class="ico">◎</span>People</button>
         <button data-tab="sessions"><span class="ico">↻</span>Sessions</button>
+        <p class="nav-group">Learning</p>
+        <button data-tab="learning"><span class="ico">✎</span>Results</button>
+        <p class="nav-group">System</p>
+        <button data-tab="system"><span class="ico">⌘</span>Server &amp; API</button>
         <button data-tab="settings"><span class="ico">⚙</span>Settings</button>
       </nav>
       <div class="side-foot">
@@ -65,9 +77,13 @@
         <button class="signout" id="signOut">Sign out</button>
       </div>
     </aside>
+
     <main class="main">
       <header class="topbar">
-        <div class="top-title"><span class="eyebrow" id="pageKicker">OWNER CONSOLE</span><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-title">
+          <div class="crumb"><span>Dashboard</span><span class="crumb-sep">/</span><span id="pageKicker">Overview</span></div>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
         <div class="top-actions">
           <span class="live" id="liveBadge"><i></i><span id="liveText">Live</span></span>
           <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
@@ -76,7 +92,7 @@
           <button class="btn ghost sm" id="exportVisits" title="Export visits as CSV">⤓ Visits</button>
           <button class="btn ghost sm" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
           <button class="btn ghost sm" id="refreshBtn" title="Refresh now">↻</button>
-          <a class="btn outline sm" href="index.html">Open app ↗</a>
+          <a class="btn outline sm" href="index.html" target="_blank" rel="noopener">Open app ↗</a>
         </div>
       </header>
       <div id="content"></div>
@@ -84,6 +100,8 @@
     </main>
   </div>
 
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="drawer" hidden aria-label="Account details"></aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="admin.js"></script>
 </body>
