@@ -65,11 +65,21 @@ db.exec(`
     ua TEXT,
     path TEXT,
     referrer TEXT,
-    email TEXT
+    email TEXT,
+    is_bot INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX IF NOT EXISTS visits_day ON visits(day);
   CREATE INDEX IF NOT EXISTS visits_ts ON visits(ts);
 `);
+const visitColumns = db.prepare("PRAGMA table_info(visits)").all().map(c => c.name);
+if (!visitColumns.includes("is_bot")) db.exec("ALTER TABLE visits ADD COLUMN is_bot INTEGER");
+const unclassified = db.prepare("SELECT id,ua FROM visits WHERE is_bot IS NULL LIMIT 5000").all();
+if (unclassified.length) {
+  const setBot = db.prepare("UPDATE visits SET is_bot=? WHERE id=?");
+  db.exec("BEGIN");
+  try { for (const row of unclassified) setBot.run(isBotUA(row.ua) ? 1 : 0, row.id); db.exec("COMMIT"); }
+  catch { db.exec("ROLLBACK"); }
+}
 
 const authAttempts = new Map();
 const aiAttempts = new Map();
@@ -233,14 +243,19 @@ function dayKey(value) {
 }
 
 let visitWrites = 0;
+function isBotUA(ua) {
+  return /bot|crawler|spider|headless|curl|wget|python-requests|httpclient|monitor|uptime|pingdom|lighthouse|facebookexternalhit|slurp|bingpreview|semrush|ahrefs|mj12|bytespider|petalbot|gptbot|claude|ccbot|perplexity/i
+    .test(String(ua || ""));
+}
 function trackVisit(req) {
   if (!ANALYTICS) return;
   try {
     const session = findSession(req);
     const now = new Date();
-    db.prepare("INSERT INTO visits(ts,day,ip,ua,path,referrer,email) VALUES(?,?,?,?,?,?,?)")
-      .run(now.toISOString(), dayKey(now), clientIp(req), String(req.headers["user-agent"] || "").slice(0, 300),
-        "/", String(req.headers.referer || "").slice(0, 300), session && session.email ? session.email : null);
+    const ua = String(req.headers["user-agent"] || "").slice(0, 300);
+    db.prepare("INSERT INTO visits(ts,day,ip,ua,path,referrer,email,is_bot) VALUES(?,?,?,?,?,?,?,?)")
+      .run(now.toISOString(), dayKey(now), clientIp(req), ua,
+        "/", String(req.headers.referer || "").slice(0, 300), session && session.email ? session.email : null, isBotUA(ua) ? 1 : 0);
     if (++visitWrites % 50 === 0) {
       db.prepare("DELETE FROM visits WHERE ts < ?").run(new Date(Date.now() - ANALYTICS_DAYS * 86400000).toISOString());
     }
@@ -249,52 +264,145 @@ function trackVisit(req) {
   }
 }
 
-function adminOverview() {
-  const today = dayKey();
+function deviceInfo(ua) {
+  ua = String(ua || "");
+  const os = /iphone|ipad|ipod/i.test(ua) ? "iOS" : /android/i.test(ua) ? "Android" : /windows/i.test(ua) ? "Windows" : /macintosh|mac os/i.test(ua) ? "macOS" : /linux/i.test(ua) ? "Linux" : "Other";
+  const type = /ipad|tablet/i.test(ua) ? "Tablet" : /android/i.test(ua) && !/mobile/i.test(ua) ? "Tablet" : /mobile|iphone|android/i.test(ua) ? "Mobile" : "Desktop";
+  return { os, type };
+}
+function visitorKey(row) { return String(row.ip || "") + "|" + String(row.ua || ""); }
+function summarizeState(stateJson) {
+  let attempts = 0, latest = null;
+  const bands = [];
+  const skills = { Listening: 0, Reading: 0, Writing: 0, Speaking: 0 };
+  try {
+    const st = JSON.parse(stateJson || "{}");
+    (Array.isArray(st.attempts) ? st.attempts : []).forEach(x => {
+      attempts++;
+      const band = Number(x.estimatedBand);
+      if (band > 0) bands.push(band);
+      if (x.skill && skills[x.skill] != null) skills[x.skill]++;
+      const when = new Date(x.date || 0).getTime() || 0;
+      if (band > 0 && (!latest || when > latest.when)) latest = { band, when, title: x.title || x.skill || "", skill: x.skill || "" };
+    });
+  } catch {}
+  const avg = bands.length ? bands.reduce((a, b) => a + b, 0) / bands.length : null;
+  return { attempts, skills, bands, latest, avgBand: avg == null ? null : avg.toFixed(1) };
+}
+
+function adminOverview(rangeDays) {
+  rangeDays = Math.max(1, Math.min(365, Number(rangeDays) || 14));
+  const now = new Date();
+  const today = dayKey(now);
   const days = [];
-  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
+  for (let i = rangeDays - 1; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
   const since = days[0];
-  const visitRows = db.prepare("SELECT day, COUNT(*) visits, COUNT(DISTINCT COALESCE(ip,'') || '|' || COALESCE(ua,'')) visitors FROM visits WHERE day >= ? GROUP BY day").all(since);
-  const visitByDay = new Map(visitRows.map(r => [r.day, r]));
-  const signupByDay = new Map();
-  db.prepare("SELECT created_at FROM users WHERE created_at >= ?").all(since + "T00:00:00.000Z").forEach(u => {
-    const k = dayKey(u.created_at);
-    signupByDay.set(k, (signupByDay.get(k) || 0) + 1);
+  const rows = db.prepare("SELECT ts,day,ip,ua,email,referrer FROM visits WHERE day>=? AND COALESCE(is_bot,0)=0 ORDER BY ts ASC LIMIT 50000").all(since);
+
+  const daily = new Map(days.map(day => [day, { day, visits: 0, visitors: new Set(), signups: 0 }]));
+  const visitorMap = new Map();
+  const signedVisitors = new Set();
+  const hours = new Array(24).fill(0);
+  const devices = new Map();
+  const deviceTypes = new Map();
+  const sources = new Map();
+  const onlineCut = Date.now() - 5 * 60 * 1000;
+  let online = new Set();
+  let visits = 0;
+
+  rows.forEach(r => {
+    visits++;
+    if (!daily.has(r.day)) daily.set(r.day, { day: r.day, visits: 0, visitors: new Set(), signups: 0 });
+    const d = daily.get(r.day);
+    d.visits++;
+    const key = visitorKey(r);
+    d.visitors.add(key);
+    if (r.email) signedVisitors.add(r.email);
+    const ts = new Date(r.ts);
+    if (!isNaN(ts.getTime())) hours[ts.getHours()]++;
+    if (new Date(r.ts).getTime() >= onlineCut) online.add(key);
+    const dev = deviceInfo(r.ua);
+    devices.set(dev.os, (devices.get(dev.os) || 0) + 1);
+    deviceTypes.set(dev.type, (deviceTypes.get(dev.type) || 0) + 1);
+    let host = "Direct";
+    try { host = r.referrer ? new URL(r.referrer).hostname : "Direct"; } catch { host = "Direct"; }
+    sources.set(host, (sources.get(host) || 0) + 1);
+    let v = visitorMap.get(key);
+    if (!v) { v = { key, ip: r.ip || "local", ua: r.ua || "", email: null, visits: 0, days: new Set(), first: r.ts, last: r.ts }; visitorMap.set(key, v); }
+    v.visits++;
+    v.days.add(r.day);
+    if (r.email) v.email = r.email;
+    if (r.ts < v.first) v.first = r.ts;
+    if (r.ts > v.last) v.last = r.ts;
   });
-  const daily = days.map(day => {
-    const v = visitByDay.get(day) || {};
-    return { day, visits: Number(v.visits || 0), visitors: Number(v.visitors || 0), signups: signupByDay.get(day) || 0 };
-  });
-  const totals = db.prepare("SELECT COUNT(*) visits, COUNT(DISTINCT COALESCE(ip,'') || '|' || COALESCE(ua,'')) visitors FROM visits").get();
-  const todayRow = visitByDay.get(today) || {};
-  const usersCount = db.prepare("SELECT COUNT(*) n FROM users").get().n;
-  const activeSessions = db.prepare("SELECT COUNT(DISTINCT user_id) n FROM auth_sessions WHERE expires_at > ?").get(Date.now()).n;
-  const recentVisits = db.prepare("SELECT ts,ip,ua,email,referrer FROM visits ORDER BY id DESC LIMIT 40").all();
-  const rawUsers = db.prepare("SELECT id,email,state_json,created_at,updated_at,is_admin FROM users ORDER BY id DESC LIMIT 200").all();
+
+  const rawUsers = db.prepare("SELECT id,email,state_json,created_at,updated_at,is_admin FROM users ORDER BY id DESC LIMIT 1000").all();
   const lastSession = db.prepare("SELECT MAX(created_at) t FROM auth_sessions WHERE user_id=?");
+  const allBands = [];
   const users = rawUsers.map(u => {
-    let attempts = 0, avgBand = null;
-    try {
-      const st = JSON.parse(u.state_json);
-      const a = Array.isArray(st.attempts) ? st.attempts : [];
-      attempts = a.length;
-      const bands = a.map(x => Number(x.estimatedBand)).filter(n => n > 0);
-      if (bands.length) avgBand = (bands.reduce((x, y) => x + y, 0) / bands.length).toFixed(1);
-    } catch {}
+    const sum = summarizeState(u.state_json);
+    allBands.push(...sum.bands);
     const admin = isAdmin(u);
     return {
-      email: u.email, joined: u.created_at, updated: u.updated_at, lastSession: lastSession.get(u.id).t,
-      attempts, avgBand, admin,
-      role: ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0 ? "owner" : admin ? "admin" : "learner"
+      email: u.email, joined: u.created_at, updated: u.updated_at, lastSession: lastSession.get(u.id).t || null,
+      attempts: sum.attempts, avgBand: sum.avgBand, skills: sum.skills, latest: sum.latest,
+      admin, role: ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0 ? "owner" : admin ? "admin" : "learner"
     };
   });
-  const recentSessions = db.prepare("SELECT s.created_at, u.email FROM auth_sessions s JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 15").all();
+  users.forEach(u => { if (daily.has(dayKey(u.joined))) daily.get(dayKey(u.joined)).signups++; });
+
+  const dailyArr = days.map(day => {
+    const x = daily.get(day);
+    return { day, visits: x.visits, visitors: x.visitors.size, signups: x.signups };
+  });
+  const todayRow = daily.get(today) || { visits: 0, visitors: new Set(), signups: 0 };
+  const yesterday = days.length > 1 ? dailyArr[days.length - 2] : { visits: 0, visitors: 0, signups: 0 };
+  const allTime = db.prepare("SELECT COUNT(*) visits FROM visits WHERE COALESCE(is_bot,0)=0").get();
+  const allTimeVisitors = db.prepare("SELECT COUNT(DISTINCT COALESCE(ip,'') || '|' || COALESCE(ua,'')) n FROM visits WHERE COALESCE(is_bot,0)=0").get().n;
+  const botVisits = db.prepare("SELECT COUNT(*) n FROM visits WHERE is_bot=1").get().n;
+  const botsInRange = db.prepare("SELECT COUNT(*) n FROM visits WHERE is_bot=1 AND day>=?").get(since).n;
+  const activeSessions = db.prepare("SELECT COUNT(DISTINCT user_id) n FROM auth_sessions WHERE expires_at > ?").get(Date.now()).n;
+  const sessionUsers = db.prepare("SELECT u.email, COUNT(*) n, MAX(s.created_at) last, MAX(s.expires_at) expires FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.expires_at>? GROUP BY u.email ORDER BY last DESC LIMIT 100").all(Date.now());
+  const recentSessions = db.prepare("SELECT s.created_at, u.email FROM auth_sessions s JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 30").all();
+  const recentVisits = db.prepare("SELECT ts,ip,ua,email,referrer FROM visits WHERE COALESCE(is_bot,0)=0 ORDER BY id DESC LIMIT 60").all();
+  const uniqueVisitors = Array.from(visitorMap.values())
+    .sort((a, b) => String(b.last).localeCompare(String(a.last))).slice(0, 80)
+    .map(v => ({ ip: v.ip, ua: v.ua, email: v.email, visits: v.visits, days: v.days.size, first: v.first, last: v.last }));
+
+  const totalAttempts = users.reduce((a, u) => a + u.attempts, 0);
+  const avgBand = allBands.length ? (allBands.reduce((a, b) => a + b, 0) / allBands.length).toFixed(1) : null;
+  const returning = Array.from(visitorMap.values()).filter(v => v.days.size > 1).length;
+  const rangeSignups = users.filter(u => dayKey(u.joined) >= since).length;
+  const signups = users.length;
+  const practiced = users.filter(u => u.attempts > 0).length;
+  const regular = users.filter(u => u.attempts >= 3).length;
+  const allSkills = users.filter(u => Object.keys(u.skills).every(k => u.skills[k] > 0)).length;
+  const peakHour = hours.indexOf(Math.max(...hours));
+
   return {
-    generatedAt: new Date().toISOString(), analytics: ANALYTICS, retentionDays: ANALYTICS_DAYS,
-    totals: { visits: Number(totals.visits || 0), visitors: Number(totals.visitors || 0), users: usersCount, activeSessions },
-    today: { visits: Number(todayRow.visits || 0), visitors: Number(todayRow.visitors || 0), signups: signupByDay.get(today) || 0 },
-    daily, recentVisits, users, recentSessions
+    generatedAt: new Date().toISOString(), rangeDays, days, analytics: ANALYTICS, retentionDays: ANALYTICS_DAYS,
+    totals: {
+      visits: Number(allTime.visits || 0), visitors: Number(allTimeVisitors || 0), botVisits: Number(botVisits || 0), botsInRange: Number(botsInRange || 0),
+      users: signups, activeSessions, attempts: totalAttempts, avgBand,
+      rangeVisits: visits, rangeVisitors: visitorMap.size, rangeSignups, returningVisitors: returning,
+      avgVisitsPerVisitor: visitorMap.size ? (visits / visitorMap.size).toFixed(1) : "0"
+    },
+    today: { visits: todayRow.visits, visitors: todayRow.visitors.size, signups: todayRow.signups, yesterdayVisits: yesterday.visits, yesterdayVisitors: yesterday.visitors, yesterdaySignups: yesterday.signups },
+    online: { visitors: online.size, minutes: 5 },
+    daily: dailyArr,
+    hours, peakHour,
+    devices: Array.from(devices, ([os, n]) => ({ os, visits: n })).sort((a, b) => b.visits - a.visits),
+    deviceTypes: Array.from(deviceTypes, ([type, n]) => ({ type, visits: n })).sort((a, b) => b.visits - a.visits),
+    sources: Array.from(sources, ([host, n]) => ({ host, visits: n })).sort((a, b) => b.visits - a.visits).slice(0, 10),
+    funnel: { accounts: signups, practiced, regular, allSkills },
+    recentVisits, uniqueVisitors, users, recentSessions, sessionUsers,
+    signedVisitors: signedVisitors.size
   };
+}
+
+function csvCell(v) {
+  const s = String(v == null ? "" : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
 function requireCsrf(req, session) {
@@ -535,7 +643,28 @@ async function route(req, res) {
     if (!session) return sendJson(res, 401, { error: "Sign in to access your learning records." }, { "Set-Cookie": clearCookie(req) });
     if (pathname.startsWith("/api/admin/")) {
       if (!isAdmin(session)) return sendJson(res, 403, { error: "Owner access only." });
-      if (req.method === "GET" && pathname === "/api/admin/overview") return sendJson(res, 200, adminOverview());
+      if (req.method === "GET" && pathname === "/api/admin/overview") return sendJson(res, 200, adminOverview(url.searchParams.get("days")));
+      if (req.method === "GET" && pathname === "/api/admin/export") {
+        const type = url.searchParams.get("type") === "users" ? "users" : "visits";
+        const days = Math.max(1, Math.min(365, Number(url.searchParams.get("days")) || 30));
+        let csv, filename;
+        if (type === "users") {
+          const rows = db.prepare("SELECT email,created_at,updated_at,is_admin FROM users ORDER BY id").all();
+          csv = "email,joined,updated,admin\n" + rows.map(r => [r.email, r.created_at, r.updated_at, Number(r.is_admin) === 1 ? "yes" : "no"].map(csvCell).join(",")).join("\n");
+          filename = "fluentpath-users.csv";
+        } else {
+          const since = dayKey(new Date(Date.now() - (days - 1) * 86400000));
+          const rows = db.prepare("SELECT ts,day,email,ip,ua,referrer,is_bot FROM visits WHERE day>=? ORDER BY id").all(since);
+          csv = "time,day,email,ip,device,bot,referrer\n" + rows.map(r => {
+            const dev = deviceInfo(r.ua);
+            return [r.ts, r.day, r.email || "guest", r.ip || "", dev.os + " / " + dev.type, Number(r.is_bot) === 1 ? "yes" : "no", r.referrer || ""].map(csvCell).join(",");
+          }).join("\n");
+          filename = "fluentpath-visits-" + days + "d.csv";
+        }
+        securityHeaders(res);
+        res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="' + filename + '"', "Cache-Control": "no-store" });
+        return res.end("\ufeff" + csv);
+      }
       if (req.method === "POST" && pathname === "/api/admin/role") {
         if (!requireCsrf(req, session)) return sendJson(res, 403, { error: "Session validation failed. Please sign in again." });
         const body = await readBody(req);

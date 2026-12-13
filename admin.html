@@ -69,8 +69,13 @@
       <header class="topbar">
         <div class="top-title"><span class="eyebrow" id="pageKicker">OWNER CONSOLE</span><h1 id="pageTitle">Overview</h1></div>
         <div class="top-actions">
-          <span class="live"><i></i>Live data</span>
-          <button class="btn ghost sm" id="refreshBtn">↻ Refresh</button>
+          <span class="live" id="liveBadge"><i></i><span id="liveText">Live</span></span>
+          <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+            <button data-range="7">7d</button><button data-range="14" class="active">14d</button><button data-range="30">30d</button><button data-range="90">90d</button>
+          </div>
+          <button class="btn ghost sm" id="exportVisits" title="Export visits as CSV">⤓ Visits</button>
+          <button class="btn ghost sm" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+          <button class="btn ghost sm" id="refreshBtn" title="Refresh now">↻</button>
           <a class="btn outline sm" href="index.html">Open app ↗</a>
         </div>
       </header>
