@@ -22,6 +22,7 @@ const SCRYPT_OPTIONS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const ADMIN_EMAILS = String(process.env.FP_ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
 const ANALYTICS = String(process.env.FP_ANALYTICS || "1") !== "0";
 const ANALYTICS_DAYS = Math.max(7, Math.min(730, Number(process.env.FP_ANALYTICS_RETENTION_DAYS || 180)));
+const LOCAL_OWNER = String(process.env.FP_LOCAL_OWNER || "1") !== "0";
 
 const assets = new Map([
   ["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"],
@@ -216,6 +217,13 @@ function isAdmin(user) {
 function clientIp(req) {
   const raw = String((req.headers["x-forwarded-for"] || "").split(",")[0] || req.socket.remoteAddress || "").trim();
   return (raw.replace(/^::ffff:/, "") || "local").slice(0, 64);
+}
+
+function isLocalOwnerRequest(req) {
+  if (!LOCAL_OWNER) return false;
+  if (req.headers["x-forwarded-for"] || req.headers["x-real-ip"]) return false;
+  const addr = String(req.socket.remoteAddress || "");
+  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
 }
 
 function dayKey(value) {
@@ -502,6 +510,26 @@ async function route(req, res) {
     return sendJson(res, 200, { authenticated: true, user: { email: user.email, admin: isAdmin(user) }, csrf: session.csrf, data: JSON.parse(user.state_json), features: { aiEvaluation: Boolean(OPENAI_API_KEY) } }, { "Set-Cookie": cookieHeader(req, session.token, Math.floor(SESSION_MS / 1000)) });
   }
 
+  if (req.method === "POST" && pathname === "/api/admin/local-owner") {
+    if (!originIsAllowed(req)) return sendJson(res, 403, { error: "Cross-origin request rejected." });
+    if (!isLocalOwnerRequest(req)) return sendJson(res, 403, { error: "Local owner access is only available on this computer." });
+    const email = "local-owner@localhost";
+    let user = db.prepare("SELECT id,email,is_admin FROM users WHERE email=?").get(email);
+    if (!user) {
+      const salt = crypto.randomBytes(16);
+      const hash = await scrypt(crypto.randomBytes(32).toString("base64"), salt, PASSWORD_BYTES, SCRYPT_OPTIONS);
+      const now = new Date().toISOString();
+      const id = db.prepare("INSERT INTO users(email,password_salt,password_hash,state_json,created_at,updated_at,is_admin) VALUES(?,?,?,?,?,?,1)")
+        .run(email, salt.toString("hex"), Buffer.from(hash).toString("hex"), JSON.stringify(emptyState()), now, now).lastInsertRowid;
+      user = db.prepare("SELECT id,email,is_admin FROM users WHERE id=?").get(id);
+    } else if (Number(user.is_admin) !== 1) {
+      db.prepare("UPDATE users SET is_admin=1 WHERE id=?").run(user.id);
+      user.is_admin = 1;
+    }
+    const session = createSession(user.id);
+    return sendJson(res, 200, { authenticated: true, user: { email: user.email, admin: true }, csrf: session.csrf }, { "Set-Cookie": cookieHeader(req, session.token, Math.floor(SESSION_MS / 1000)) });
+  }
+
   if (pathname.startsWith("/api/")) {
     const session = findSession(req);
     if (!session) return sendJson(res, 401, { error: "Sign in to access your learning records." }, { "Set-Cookie": clearCookie(req) });
@@ -573,6 +601,7 @@ server.listen(PORT, HOST, () => {
   console.log("Fluentpath is running at http://" + HOST + ":" + PORT);
   console.log("SQLite data file: " + DB_PATH);
   console.log("Owner dashboard: " + (ADMIN_EMAILS.length ? ADMIN_EMAILS.length + " admin email(s) configured" : "set FP_ADMIN_EMAILS to grant owner access"));
+  console.log("Local owner shortcut: " + (LOCAL_OWNER ? "on (one-click entry from this computer)" : "off"));
   console.log("Visit analytics: " + (ANALYTICS ? "on (" + ANALYTICS_DAYS + "-day retention)" : "off"));
   console.log("This server binds to loopback by default. Use a reviewed TLS reverse proxy and PostgreSQL before public deployment.");
 });

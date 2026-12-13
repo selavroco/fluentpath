@@ -108,6 +108,15 @@
     $("app").hidden = true;
     $("gateError").hidden = !err;
     if (err) $("gateError").textContent = err;
+    var canLocal = localShortcutAvailable();
+    $("gateLocal").hidden = !canLocal;
+    $("gateOr").hidden = !canLocal;
+  }
+  function isLocalHost() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+  function localShortcutAvailable() {
+    if (!isLocalHost()) return false;
+    var b = storedBase();
+    return !b || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(b);
   }
   function enter() {
     $("gate").hidden = true;
@@ -299,6 +308,14 @@
       state.csrf = x.csrf; state.email = x.user.email; enter();
     }).catch(function (err) { showGate(err.message || "Could not sign in."); })
       .finally(function () { btn.disabled = false; });
+  });
+  $("localOwnerBtn").addEventListener("click", function () {
+    var b = $("localOwnerBtn");
+    b.disabled = true;
+    api("/api/admin/local-owner", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(readJson).then(function (x) { state.csrf = x.csrf; state.email = x.user.email; enter(); })
+      .catch(function (e) { showGate(e.message || "Local owner access is unavailable."); })
+      .finally(function () { b.disabled = false; });
   });
   $("saveApiBase").addEventListener("click", function () {
     var v = $("apiBaseInput").value.trim().replace(/\/+$/, "");
