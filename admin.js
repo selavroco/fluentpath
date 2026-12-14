@@ -1,4 +1,4 @@
-/* Fluentpath Control — standalone owner console */
+/* Alioth Control — standalone owner console */
 (function () {
   "use strict";
 
@@ -229,6 +229,16 @@
   /* ---------- render ---------- */
   function render() {
     var t = TITLES[state.tab] || TITLES.overview;
+    var sp = $("sourcePill");
+    if (sp) {
+      var source = "This server";
+      try {
+        var host = new URL(state.apiBase).hostname;
+        source = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(host) ? "Local data" : host;
+      } catch (e) {}
+      sp.textContent = source;
+      sp.title = "Data source: " + (state.apiBase || "this site");
+    }
     $("pageKicker").textContent = t[0];
     $("pageTitle").textContent = t[1];
     var showRange = ["overview", "visitors", "learning"].indexOf(state.tab) >= 0;
@@ -293,13 +303,18 @@
       + '<div class="grid-2">' + topMocksCard(d) + activityCard(d) + "</div>";
   }
 
+  function nyDays() {
+    var now = new Date(), y = now.getFullYear(), t = new Date(y, 11, 31, 23, 59, 59);
+    if (now.getTime() > t.getTime()) t = new Date(y + 1, 11, 31, 23, 59, 59);
+    return Math.max(0, Math.ceil((t.getTime() - now.getTime()) / 86400000));
+  }
   function heroCard(d) {
     var t = d.totals || {}, hour = new Date().getHours();
     var greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     var owner = String(state.email || "owner").split("@")[0];
     var accounts = t.users || 0;
     var coverage = accounts ? Math.round((d.funnel ? d.funnel.practiced : 0) / accounts * 100) : 0;
-    return '<section class="hero"><div class="hero-copy"><span class="eyebrow">OWNER CONSOLE</span>'
+    return '<section class="hero"><div class="hero-copy"><span class="eyebrow">OWNER CONSOLE · NEW YEAR EDITION</span>'
       + "<h2>" + greet + ", " + esc(owner) + "</h2>"
       + "<p>" + num(t.rangeVisits) + " page views from " + num(t.rangeVisitors) + " people in the last " + (d.rangeDays || 14) +
       " days. " + num(accounts) + " accounts, " + num(t.attempts) + " practice attempts, average band " + esc(t.avgBand || "—") + ".</p>"
@@ -309,6 +324,7 @@
       + '<div class="hero-stat"><span>Practice coverage</span><b>' + coverage + '%</b></div>'
       + '<div class="hero-stat"><span>Online now</span><b>' + num((d.online || {}).visitors) + "</b></div>"
       + '<div class="hero-stat"><span>Active users · 7d</span><b>' + num((d.activeUsers || {}).week) + "</b></div>"
+      + '<div class="hero-stat"><span>New Year</span><b>' + nyDays() + "d ✦</b></div>"
       + "</div></section>";
   }
 
@@ -520,7 +536,7 @@
         return '<button data-action="people-filter" data-value="' + k + '" class="' + (state.peopleFilter === k ? "active" : "") + '">' + label + "</button>";
       }).join("") + "</div></div>"
       + '<section class="card"><div class="card-head"><div><h2>Accounts</h2><p>Roles, practice results and admin access · click a person for details</p></div><span class="pill">' + list.length + " shown</span></div>"
-      + (list.map(personRow).join("") || empty("No accounts match this filter.")) + "</section>";
+      + (list.map(personRow).join("") || empty("No accounts match this filter.")) + '<p class="honesty-line" style="text-align:left;padding-top:8px">Passwords are stored as one-way hashes and can never be displayed. Use the account email to help someone sign in.</p></section>';
   }
 
   /* ---------- sessions ---------- */
@@ -592,7 +608,7 @@
       ["GET", "/api/data"], ["PUT", "/api/data"], ["GET", "/api/admin/overview?days=14"], ["GET", "/api/admin/user?email="],
       ["POST", "/api/admin/role"], ["GET", "/api/admin/export?type=visits"], ["POST", "/api/admin/local-owner"]
     ];
-    return '<div class="card"><div class="card-head"><div><h2>Server health</h2><p>Live status of the Fluentpath API</p></div><span class="pill ' + (state.online ? "green" : "") + '"><span class="status-dot ' + (state.online ? "" : "off") + '"></span>' + (state.online ? "Connected" : "Offline") + "</span></div>"
+    return '<div class="card"><div class="card-head"><div><h2>Server health</h2><p>Live status of the Alioth API</p></div><span class="pill ' + (state.online ? "green" : "") + '"><span class="status-dot ' + (state.online ? "" : "off") + '"></span>' + (state.online ? "Connected" : "Offline") + "</span></div>"
       + '<div class="system-grid">'
       + systemItem("API status", state.online ? "Live" : "Offline", state.apiBase || "this site")
       + systemItem("Uptime", uptime(s.uptimeSec), "since last restart")
@@ -625,7 +641,7 @@
   /* ---------- settings ---------- */
   function settingsView(d) {
     var s = d.server || {};
-    return '<div class="product-card card"><img class="product-logo" src="logo.svg" alt=""><div><b>Fluentpath</b><small>IELTS prep app · by selvaro</small></div><a class="btn outline sm" href="index.html" target="_blank" rel="noopener">Open app ↗</a></div>'
+    return '<div class="product-card card"><img class="product-logo" src="logo.svg" alt=""><div><b>Alioth</b><small>IELTS prep app · by selvaro</small></div><a class="btn outline sm" href="index.html" target="_blank" rel="noopener">Open app ↗</a></div>'
       + '<div class="settings-grid">'
       + '<section class="setting-card"><h3>API server</h3><p>The console reads live data from this server. Use the same URL as the main app.</p>'
       + '<label>Server URL<input id="setApiBase" type="url" value="' + esc(storedBase()) + '" placeholder="' + API_BASE + '"></label>'
@@ -642,8 +658,8 @@
       + '<div class="kv"><span>Bots</span><b>excluded from visitors</b></div>'
       + '<div class="kv"><span>Local shortcut</span><b>' + (s.localOwner ? "enabled" : "disabled") + '</b></div>'
       + '<p style="margin-top:8px">Disable with <b>FP_ANALYTICS=0</b>; change retention with <b>FP_ANALYTICS_RETENTION_DAYS</b>; local shortcut with <b>FP_LOCAL_OWNER=0</b>.</p></section>'
-      + '<section class="setting-card"><h3>About this console</h3><p>A standalone owner app connected to the Fluentpath API and database.</p>'
-      + '<div class="kv"><span>Product</span><b>Fluentpath Control</b></div>'
+      + '<section class="setting-card"><h3>About this console</h3><p>A standalone owner app connected to the Alioth API and database.</p>'
+      + '<div class="kv"><span>Product</span><b>Alioth Control</b></div>'
       + '<div class="kv"><span>API</span><b>' + esc(state.apiBase || "this site") + '</b></div>'
       + '<div class="kv"><span>Range</span><b>' + (d.rangeDays || state.range) + ' days</b></div></section>'
       + "</div>";
@@ -704,7 +720,8 @@
       + '<div class="kv"><span>Level</span><b>' + esc(profile.level || "—") + "</b></div>"
       + '<div class="kv"><span>Daily study</span><b>' + (profile.minutes ? profile.minutes + " min" : "—") + "</b></div>"
       + '<div class="kv"><span>Exam date</span><b>' + esc(profile.examDate || "—") + "</b></div>"
-      + '<div class="kv"><span>Last sign-in</span><b>' + esc(timeAgo((u.sessions || {}).last)) + "</b></div></div>"
+      + '<div class="kv"><span>Last sign-in</span><b>' + esc(timeAgo((u.sessions || {}).last)) + "</b></div>"
+      + '<div class="kv"><span>Password</span><b>one-way hash · not viewable</b></div></div>'
       + '<div class="drawer-section"><h3>Skills</h3><div class="person-skills">' + SKILLS.map(function (s) {
         var n = (u.skills || {})[s] || 0;
         return '<span class="skill-chip ' + (n ? "on" : "") + '">' + s + " " + n + "</span>";

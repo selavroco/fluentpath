@@ -1,4 +1,4 @@
-/* Fluentpath Control — standalone owner console */
+/* Alioth Control — standalone owner console */
 :root{
   --bg:#f5f7fb;--surface:#fff;--ink:#0f172a;--muted:#64748b;--line:#e6eaf3;
   --accent:#ff4d4d;--accent-soft:#ffe9e9;--purple:#a855f7;--purple-soft:#f3e8ff;
@@ -537,3 +537,35 @@ body.drawer-open{overflow:hidden}
   .top-title h1{margin-top:0}
   .chart-col .bar-wrap .prev{left:24%;right:24%}
 }
+
+/* ===== v10: New Year atmosphere ===== */
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.snow span{
+  position:absolute;top:-10%;color:#a5b4fc;opacity:0;font-size:12px;line-height:1;
+  animation:snowFall linear infinite;text-shadow:0 0 8px rgba(167,139,250,.35);will-change:transform
+}
+.snow span:nth-child(3n){color:#fbbf24;text-shadow:0 0 10px rgba(251,191,36,.45)}
+.snow span:nth-child(1){left:3%;animation-duration:16s;animation-delay:-2s;font-size:10px}
+.snow span:nth-child(2){left:11%;animation-duration:21s;animation-delay:-9s;font-size:14px}
+.snow span:nth-child(3){left:19%;animation-duration:18s;animation-delay:-5s;font-size:9px}
+.snow span:nth-child(4){left:28%;animation-duration:24s;animation-delay:-13s;font-size:12px}
+.snow span:nth-child(5){left:37%;animation-duration:17s;animation-delay:-7s;font-size:11px}
+.snow span:nth-child(6){left:45%;animation-duration:22s;animation-delay:-16s;font-size:15px}
+.snow span:nth-child(7){left:54%;animation-duration:19s;animation-delay:-3s;font-size:10px}
+.snow span:nth-child(8){left:62%;animation-duration:25s;animation-delay:-11s;font-size:13px}
+.snow span:nth-child(9){left:70%;animation-duration:16s;animation-delay:-6s;font-size:9px}
+.snow span:nth-child(10){left:79%;animation-duration:23s;animation-delay:-14s;font-size:12px}
+.snow span:nth-child(11){left:87%;animation-duration:18s;animation-delay:-8s;font-size:14px}
+.snow span:nth-child(12){left:95%;animation-duration:20s;animation-delay:-18s;font-size:10px}
+@keyframes snowFall{
+  0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0}
+  8%{opacity:.55}
+  85%{opacity:.4}
+  100%{transform:translate3d(36px,110vh,0) rotate(200deg);opacity:0}
+}
+.app-shell,.shell{position:relative;z-index:1}
+.gate{position:relative;z-index:3}
+.focus-kicker:after,.hero .eyebrow:after{content:" ✦";color:#f59e0b}
+.hero-foot .ny-countdown{background:#fff7e6!important;border-color:#fde68a!important;color:#b45309!important;font-weight:800}
+@media(max-width:640px){.snow span:nth-child(n+7){display:none}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101a33">
   <meta name="robots" content="noindex,nofollow">
-  <title>Fluentpath Control · Owner console</title>
+  <title>Alioth Control · Owner console</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +13,12 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
+  <div class="snow" aria-hidden="true"><span>❄</span><span>❄</span><span>✦</span><span>❄</span><span>❄</span><span>✦</span><span>❄</span><span>❄</span><span>✦</span><span>❄</span><span>❄</span><span>❄</span></div>
   <div class="gate" id="gate">
     <div class="gate-card">
       <a class="gate-brand" href="index.html">
-        <img src="logo.svg" alt="Fluentpath">
-        <span><b>Fluentpath</b><small>BY SELVARO</small></span>
+        <img src="logo.svg" alt="Alioth">
+        <span><b>Alioth</b><small>BY SELVARO</small></span>
       </a>
       <span class="eyebrow">OWNER CONSOLE</span>
       <h1>Control room</h1>
@@ -42,7 +43,7 @@
         </div>
         <small>Leave empty when the console is served by the same server as the API.</small>
       </details>
-      <a class="gate-back" href="index.html">← Back to Fluentpath</a>
+      <a class="gate-back" href="index.html">← Back to Alioth</a>
     </div>
     <p class="gate-foot">Owner-only area · visits store IP and browser for a limited time</p>
   </div>
@@ -51,7 +52,7 @@
     <aside class="side">
       <a class="brand" href="index.html">
         <img src="logo.svg" alt="">
-        <span><b>Fluentpath</b><small>Control room</small></span>
+        <span><b>Alioth</b><small>Control room</small></span>
       </a>
       <div class="workspace">
         <span class="ws-avatar">F</span>
@@ -85,6 +86,7 @@
           <h1 id="pageTitle">Overview</h1>
         </div>
         <div class="top-actions">
+          <span class="pill" id="sourcePill" title="Data source">Local data</span>
           <span class="live" id="liveBadge"><i></i><span id="liveText">Live</span></span>
           <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
             <button data-range="7">7d</button><button data-range="14" class="active">14d</button><button data-range="30">30d</button><button data-range="90">90d</button>
