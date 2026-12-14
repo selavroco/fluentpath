@@ -311,7 +311,7 @@
       kpi({ label: "Visitors", value: num(t.rangeVisitors), sub: "unique people", icon: "◎", tone: "purple", delta: delta.visitors, spark: sparkline(visSeries, "#a855f7") }),
       kpi({ label: "New accounts", value: num(t.rangeSignups), sub: num(t.users) + " total", icon: "👤", tone: "green", delta: delta.signups }),
       kpi({ label: "Practice attempts", value: num(t.attempts), sub: t.avgBand ? "avg band " + t.avgBand : "no bands yet", icon: "✎", tone: "amber", delta: delta.attempts, spark: sparkline(attSeries, "#d97706") }),
-      kpi({ label: "Active users · 7d", value: num(au.week), sub: num(au.month) + " in 30 days", icon: "↻", tone: "blue" }),
+      kpi({ label: "Signed-in accounts", value: num(t.activeSessions), sub: num(au.week) + " active in 7 days", icon: "↻", tone: "blue" }),
       kpi({ label: "Online now", value: num(online.visitors), sub: "last 30 min" + (online.accounts.length ? " · " + online.accounts[0] : ""), icon: "◉", tone: "slate" })
     ].join("");
     return heroCard(d)
@@ -342,7 +342,7 @@
       + '<div class="hero-stats">'
       + '<div class="hero-stat"><span>Practice coverage</span><b>' + coverage + '%</b></div>'
       + '<div class="hero-stat"><span>Online now</span><b>' + num(liveOnline(d).visitors) + "</b></div>"
-      + '<div class="hero-stat"><span>Active users · 7d</span><b>' + num((d.activeUsers || {}).week) + "</b></div>"
+      + '<div class="hero-stat"><span>Signed-in accounts</span><b>' + num((d.totals || {}).activeSessions) + "</b></div>"
       + '<div class="hero-stat"><span>New Year</span><b>' + nyDays() + "d ✦</b></div>"
       + "</div></section>";
   }
