@@ -80,6 +80,20 @@ if (unclassified.length) {
   try { for (const row of unclassified) setBot.run(isBotUA(row.ua) ? 1 : 0, row.id); db.exec("COMMIT"); }
   catch { db.exec("ROLLBACK"); }
 }
+try {
+  const backupDir = path.join(path.dirname(DB_PATH), "backups");
+  fs.mkdirSync(backupDir, { recursive: true });
+  const stamp = new Date().toISOString().slice(0, 10);
+  const backupFile = path.join(backupDir, "fluentpath-" + stamp + ".sqlite");
+  if (fs.existsSync(DB_PATH) && !fs.existsSync(backupFile)) {
+    db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+    fs.copyFileSync(DB_PATH, backupFile);
+    fs.readdirSync(backupDir).filter(f => /^fluentpath-\d{4}-\d{2}-\d{2}\.sqlite$/.test(f)).sort().slice(0, -14).forEach(f => fs.unlinkSync(path.join(backupDir, f)));
+    console.log("Daily database backup: " + backupFile);
+  }
+} catch (err) {
+  console.error("Database backup failed:", err.message);
+}
 
 const authAttempts = new Map();
 const aiAttempts = new Map();
