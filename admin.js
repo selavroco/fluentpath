@@ -645,7 +645,7 @@
       + '<div class="settings-grid">'
       + '<section class="setting-card"><h3>API server</h3><p>The console reads live data from this server. Use the same URL as the main app.</p>'
       + '<label>Server URL<input id="setApiBase" type="url" value="' + esc(storedBase()) + '" placeholder="' + API_BASE + '"></label>'
-      + '<div class="filter-pills"><button class="btn primary sm" data-action="save-api">Save URL</button><button class="btn ghost sm" data-action="clear-api">Use this site</button></div></section>'
+      + '<div class="filter-pills"><button class="btn primary sm" data-action="save-api">Save URL</button><button class="btn ghost sm" data-action="clear-api">Use this site</button><button class="btn outline sm" data-action="use-prod">Use production API</button></div></section>'
       + '<section class="setting-card"><h3>Owner access</h3><p>Owner emails come from <b>FP_ADMIN_EMAILS</b> on the server. Admins can be added from <b>People</b>.</p>'
       + '<div class="kv"><span>Signed in as</span><b>' + esc(state.email) + '</b></div><div class="kv"><span>Your role</span><b>Owner / Admin</b></div>'
       + '<button class="btn danger sm" data-action="signout" style="margin-top:9px">Sign out</button></section>'
@@ -840,6 +840,10 @@
     if (a === "clear-api") {
       localStorage.removeItem(API_KEY); state.apiBase = resolveBase();
       toast("Using this site's server."); init(); return;
+    }
+    if (a === "use-prod") {
+      localStorage.setItem(API_KEY, API_BASE); state.apiBase = API_BASE;
+      toast("Production API selected. Sign in with your server account."); init(); return;
     }
   }
   $("content").addEventListener("click", handleAction);
