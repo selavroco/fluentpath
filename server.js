@@ -260,7 +260,7 @@ function trackVisit(req) {
       db.prepare("DELETE FROM visits WHERE ts < ?").run(new Date(Date.now() - ANALYTICS_DAYS * 86400000).toISOString());
     }
   } catch (err) {
-    console.error("Fluentpath analytics failed:", err.message);
+    console.error("Alioth analytics failed:", err.message);
   }
 }
 
@@ -693,7 +693,7 @@ async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
   const pathname = url.pathname;
 
-  if (req.method === "GET" && (pathname === "/health" || pathname === "/api/health")) return sendJson(res, 200, { status: "ok", product: "Fluentpath" });
+  if (req.method === "GET" && (pathname === "/health" || pathname === "/api/health")) return sendJson(res, 200, { status: "ok", product: "Alioth" });
   if (pathname.startsWith("/api/") && !originIsAllowed(req)) return sendJson(res, 403, { error: "Cross-origin request rejected." });
 
   if (req.method === "GET" && pathname === "/api/session") {
@@ -820,7 +820,7 @@ async function route(req, res) {
     }
     if (req.method === "POST" && (pathname === "/api/evaluate/writing" || pathname === "/api/evaluate/speaking")) {
       if (!requireCsrf(req, session)) return sendJson(res, 403, { error: "Session validation failed. Please sign in again." });
-      if (!OPENAI_API_KEY) return sendJson(res, 503, { error: "AI scoring is not configured. Add OPENAI_API_KEY to the server environment and restart Fluentpath." });
+      if (!OPENAI_API_KEY) return sendJson(res, 503, { error: "AI scoring is not configured. Add OPENAI_API_KEY to the server environment and restart Alioth." });
       if (!aiRateLimit(req)) return sendJson(res, 429, { error: "AI scoring limit reached for this hour. Please try again later." });
       const body = await readBody(req, pathname.endsWith("/speaking") ? MAX_AI_BODY : MAX_BODY);
       const assessment = pathname.endsWith("/writing") ? await requestWritingAssessment(body) : await requestSpeakingAssessment(body);
@@ -862,12 +862,12 @@ const server = http.createServer((req, res) => {
   route(req, res).catch(err => {
     if (res.headersSent || res.destroyed) return;
     sendJson(res, err.status || 500, { error: err.status ? err.message : "The server could not complete the request." });
-    if (!err.status) console.error(new Date().toISOString(), "Fluentpath request failed:", err.message);
+    if (!err.status) console.error(new Date().toISOString(), "Alioth request failed:", err.message);
   });
 });
 
 server.listen(PORT, HOST, () => {
-  console.log("Fluentpath is running at http://" + HOST + ":" + PORT);
+  console.log("Alioth is running at http://" + HOST + ":" + PORT);
   console.log("SQLite data file: " + DB_PATH);
   console.log("Owner dashboard: " + (ADMIN_EMAILS.length ? ADMIN_EMAILS.length + " admin email(s) configured" : "set FP_ADMIN_EMAILS to grant owner access"));
   console.log("Local owner shortcut: " + (LOCAL_OWNER ? "on (one-click entry from this computer)" : "off"));
