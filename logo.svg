@@ -1,13 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Fluentpath logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Alioth logo">
   <defs>
-    <linearGradient id="fp-grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff4d4d"/>
-      <stop offset=".55" stop-color="#a855f7"/>
-      <stop offset="1" stop-color="#f59e0b"/>
+    <linearGradient id="al-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d5cff"/>
+      <stop offset=".55" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#ff6b8a"/>
+    </linearGradient>
+    <linearGradient id="al-book" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e9e4ff"/>
     </linearGradient>
   </defs>
-  <rect x="6" y="6" width="108" height="108" rx="30" fill="url(#fp-grad)"/>
-  <path d="M34 88V34h44M34 61h30" stroke="#ffffff" stroke-width="11" stroke-linecap="round" fill="none"/>
-  <path d="M56 88l15-15 10 10 16-20" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="97" cy="33" r="7" fill="#ffffff"/>
+  <rect x="5" y="5" width="110" height="110" rx="30" fill="url(#al-grad)"/>
+  <path d="M60 20 L33 91 M60 20 L87 91 M44 68 H76" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".95"/>
+  <path d="M22 68 L58 79 L58 91 L22 80 Z" fill="url(#al-book)"/>
+  <path d="M98 68 L62 79 L62 91 L98 80 Z" fill="url(#al-book)"/>
+  <path d="M22 68 L58 79 M98 68 L62 79" stroke="#c4b5fd" stroke-width="2" fill="none"/>
+  <path d="M27 84 C43 79, 53 87, 60 94 C67 87, 77 79, 93 84" stroke="#ff5a5f" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M92 26 L94.4 33.6 L102 36 L94.4 38.4 L92 46 L89.6 38.4 L82 36 L89.6 33.6 Z" fill="#ffe066"/>
 </svg>
