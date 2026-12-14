@@ -160,6 +160,8 @@
     var canLocal = localShortcutAvailable();
     $("gateLocal").hidden = !canLocal;
     $("gateOr").hidden = !canLocal;
+    var emailField = document.querySelector('#gateForm input[name="email"]');
+    if (emailField && !emailField.value && state.apiBase === API_BASE) emailField.value = "selvaro.co@gmail.com";
   }
   function enter() {
     $("gate").hidden = true;
