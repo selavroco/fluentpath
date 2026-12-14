@@ -70,6 +70,22 @@
     return Math.floor(s / 86400) + "d ago";
   }
   function shortAgo(ts) { return timeAgo(ts).replace(" ago", ""); }
+  function liveOnline(d) {
+    var cut = Date.now() - 30 * 60 * 1000;
+    var keys = {}, emails = {};
+    ((d && d.recentVisits) || []).forEach(function (v) {
+      var t = new Date(v.ts).getTime();
+      if (isNaN(t) || t < cut) return;
+      keys[String(v.ip || "") + "|" + String(v.ua || "")] = 1;
+      if (v.email) emails[v.email] = 1;
+    });
+    var list = Object.keys(emails);
+    return {
+      visitors: Math.max(Number(((d && d.online) || {}).visitors) || 0, Object.keys(keys).length),
+      accounts: list,
+      minutes: 30
+    };
+  }
   function device(ua) {
     ua = String(ua || "");
     if (/iphone|ipad|ipod/i.test(ua)) return "iPhone / iPad";
@@ -149,7 +165,9 @@
     $("gate").hidden = true;
     $("app").hidden = false;
     $("ownerEmail").textContent = state.email;
-    $("ownerAvatar").textContent = String(state.email || "F").charAt(0).toUpperCase();
+    $("ownerAvatar").innerHTML = '<img src="logo.svg" alt="">';
+    var wsAvatar = document.querySelector(".workspace .ws-avatar");
+    if (wsAvatar) wsAvatar.innerHTML = '<img src="logo.svg" alt="">';
     $("ownerRole").textContent = state.email.indexOf("local-owner") === 0 ? "Local owner" : "Owner / Admin";
     load();
   }
@@ -234,7 +252,8 @@
       var source = "This server";
       try {
         var host = new URL(state.apiBase).hostname;
-        source = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(host) ? "Local data" : host;
+        source = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(host) ? "Local data"
+          : state.apiBase === API_BASE ? "Alioth Cloud · live" : host;
       } catch (e) {}
       sp.textContent = source;
       sp.title = "Data source: " + (state.apiBase || "this site");
@@ -282,7 +301,7 @@
   /* ---------- overview ---------- */
   function overviewView(d) {
     var t = d.totals || {}, cmp = d.compare || {}, delta = cmp.delta || {};
-    var au = d.activeUsers || {}, online = d.online || {};
+    var au = d.activeUsers || {}, online = liveOnline(d);
     var daily = d.daily || [];
     var visitsSeries = daily.map(function (x) { return x.visits; });
     var visSeries = daily.map(function (x) { return x.visitors; });
@@ -293,7 +312,7 @@
       kpi({ label: "New accounts", value: num(t.rangeSignups), sub: num(t.users) + " total", icon: "👤", tone: "green", delta: delta.signups }),
       kpi({ label: "Practice attempts", value: num(t.attempts), sub: t.avgBand ? "avg band " + t.avgBand : "no bands yet", icon: "✎", tone: "amber", delta: delta.attempts, spark: sparkline(attSeries, "#d97706") }),
       kpi({ label: "Active users · 7d", value: num(au.week), sub: num(au.month) + " in 30 days", icon: "↻", tone: "blue" }),
-      kpi({ label: "Online now", value: num(online.visitors), sub: "last " + (online.minutes || 5) + " minutes", icon: "◉", tone: "slate" })
+      kpi({ label: "Online now", value: num(online.visitors), sub: "last 30 min" + (online.accounts.length ? " · " + online.accounts[0] : ""), icon: "◉", tone: "slate" })
     ].join("");
     return heroCard(d)
       + '<div class="kpi-grid">' + kpis + "</div>"
@@ -322,7 +341,7 @@
       + '<button class="btn outline sm" data-action="go" data-tab="visitors">Audience</button></div></div>'
       + '<div class="hero-stats">'
       + '<div class="hero-stat"><span>Practice coverage</span><b>' + coverage + '%</b></div>'
-      + '<div class="hero-stat"><span>Online now</span><b>' + num((d.online || {}).visitors) + "</b></div>"
+      + '<div class="hero-stat"><span>Online now</span><b>' + num(liveOnline(d).visitors) + "</b></div>"
       + '<div class="hero-stat"><span>Active users · 7d</span><b>' + num((d.activeUsers || {}).week) + "</b></div>"
       + '<div class="hero-stat"><span>New Year</span><b>' + nyDays() + "d ✦</b></div>"
       + "</div></section>";
@@ -544,11 +563,16 @@
     var t = d.totals || {};
     var grouped = d.sessionUsers || [];
     var list = d.recentSessions || [];
-    return '<div class="kpi-grid">'
+    var live = liveOnline(d).accounts;
+    return '<section class="card" style="margin-bottom:14px"><div class="card-head"><div><h2>Online right now</h2><p>Accounts with activity in the last 30 minutes</p></div><span class="pill">' + live.length + "</span></div>"
+      + (live.map(function (em) { return '<div class="row"><span class="dot"></span><div class="row-main"><b>' + esc(em) + '</b><small>active just now</small></div><span class="pill green">online</span></div>'; }).join("")
+        || empty("No recent activity yet. Open the site on your phone once and it will appear here."))
+      + "</section>"
+      + '<div class="kpi-grid">'
       + kpi({ label: "Active sessions", value: num(t.activeSessions), sub: "people signed in", icon: "↻", tone: "blue" })
       + kpi({ label: "Accounts", value: num(t.users), sub: "on this server", icon: "👤", tone: "green" })
       + kpi({ label: "Recent sign-ins", value: num(list.length), sub: "latest activity", icon: "◉", tone: "purple" })
-      + kpi({ label: "Online now", value: num((d.online || {}).visitors), sub: "last 5 minutes", icon: "●", tone: "coral" })
+      + kpi({ label: "Online now", value: num(liveOnline(d).visitors), sub: "last 30 minutes", icon: "●", tone: "coral" })
       + "</div>"
       + '<div class="grid-2">'
       + '<section class="card"><div class="card-head"><div><h2>Signed-in people</h2><p>Sessions grouped by account</p></div><span class="pill">' + grouped.length + "</span></div>"
