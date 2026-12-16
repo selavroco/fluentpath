@@ -177,12 +177,15 @@ function home(){
   var a=S.attempts[0];
   var last=a?'<div class="latest-result"><div class="result-stamp">'+esc(a.skill.charAt(0))+'</div><div class="latest-copy"><span>LAST PRACTICE · '+date(a.date)+'</span><b>'+esc(a.title)+'</b><small>'+esc(a.skill)+(a.rawScore!=null?" · "+a.rawScore+" / 40 correct":"")+'</small></div><strong class="latest-band">'+Number(a.estimatedBand).toFixed(1)+'</strong></div>'
     :'<div class="empty-latest"><span>✦</span><div><b>'+t('home.progressStarts')+'</b><small>'+t('home.completePractice')+'</small></div></div>';
-  app.innerHTML='<section class="home-hero"><div class="focus-copy"><span class="focus-kicker">'+t('home.kicker')+'</span><h1>'+t('home.title')+'</h1><p>'+t('home.desc')+'</p><div class="focus-actions"><button class="btn btn-contrast" data-page="mocks">'+t('home.explore')+'</button><button class="btn btn-glass" data-page="writing">'+t('home.writing')+'</button></div><div class="hero-foot"><span>'+(n==="there"?t('home.littleProgress'):t('home.welcomeBack').replace("{name}",n))+'</span><span>'+t('home.freePractice')+'</span><span class="ny-countdown">✦ '+nyCountdownText()+'</span></div></div><div class="focus-score-orb" data-page="profile" role="button" tabindex="0" title="Set your target"><div class="orb-ring"></div><span class="orb-caption">'+t('home.yourTarget')+'</span><strong>'+esc(target)+'</strong><span class="orb-sub">'+t('home.ieltsBand')+'</span><div class="orb-target">'+(target==="—"?L("Set your target →","Укажите цель →"):t('home.everyStep'))+'</div></div></section>'
+  var nyEyebrow=new Date().getMonth()===11?'<span class="focus-kicker ny-eyebrow">✦ NEW YEAR EDITION ✦</span><span class="focus-kicker">'+t('home.kicker')+'</span>':'<span class="focus-kicker">'+t('home.kicker')+'</span>';
+  var nySale='<div class="ny-sale-banner"><span>🎄 НОВОГОДНЯЯ РАСПРОДАЖА</span><b>Полный доступ к Alioth · 0 сум</b><span>Скидка 100% · SALE · Успей до Нового года ✦</span></div>';
+  app.innerHTML='<section class="home-hero">'+nySale+'<div class="focus-copy">'+nyEyebrow+'<h1>'+t('home.title')+'</h1><p>'+t('home.desc')+'</p><div class="focus-actions"><button class="btn btn-contrast" data-page="mocks">'+t('home.explore')+'</button><button class="btn btn-glass" data-page="writing">'+t('home.writing')+'</button></div><div class="hero-foot"><span>'+(n==="there"?t('home.littleProgress'):t('home.welcomeBack').replace("{name}",n))+'</span><span>'+t('home.freePractice')+'</span><span class="ny-countdown">✦ '+nyCountdownText()+'</span></div></div>' +'<div class="focus-score-orb" data-page="profile" role="button" tabindex="0" title="Set your target"><div class="orb-ring"></div><span class="orb-caption">'+t('home.yourTarget')+'</span><strong>'+esc(target)+'</strong><span class="orb-sub">'+t('home.ieltsBand')+'</span><div class="orb-target">'+(target==="—"?L("Set your target →","Укажите цель →"):t('home.everyStep'))+'</div></div></section>'
   +'<div class="dashboard-meta"><div><span class="eyebrow">'+greeting(n)+'</span><h2>'+t('home.oneStep')+'</h2></div><button class="btn btn-outline" data-page="profile">'+t('profile.saveProfile')+'</button></div>'
   +'<section class="skill-deck"><div class="section-head"><div><span class="eyebrow">'+t('home.fourSkills')+'</span><h2>'+t('home.practiceSkills')+'</h2></div><button class="link-button" data-page="results">'+t('home.seeProgress')+'</button></div><div class="skill-deck-grid">'+deck+'</div></section>'
   +'<section class="dashboard-grid"><div class="daily-panel surface"><div class="section-head"><div><span class="eyebrow">'+t('home.todayPath')+'</span><h2>'+t('home.sessionTitle')+'</h2></div><span class="day-chip">20 MIN</span></div><div class="path-step"><span class="step-index">01</span><div><b>'+t('home.chooseSkill')+'</b><small>'+t('home.stepOneSub')+'</small></div><i>→</i></div><div class="path-step"><span class="step-index">02</span><div><b>'+t('home.reviewAnswers')+'</b><small>'+t('home.stepTwoSub')+'</small></div><i>→</i></div><div class="path-step"><span class="step-index">03</span><div><b>'+t('home.stepThree')+'</b><small>'+t('home.stepThreeSub')+'</small></div><i>→</i></div><button class="btn btn-primary full-width" data-page="mocks">'+t('home.startPractice')+'</button></div>'
   +'<div class="latest-panel surface"><div class="section-head"><div><span class="eyebrow">'+t('home.keepMomentum')+'</span><h2>'+t('home.latestResult')+'</h2></div><span class="quiet-count">'+S.attempts.length+' '+t('home.attempts')+'</span></div>'+last+'<div class="quick-links"><button data-page="writing"><span class="quick-icon">✎</span><span><b>'+t('home.writingStudio')+'</b><small>'+L(prompts+' prompts · editor &amp; timer',prompts+' заданий · редактор и таймер')+'</small></span><i>↗</i></button><button data-page="speaking"><span class="quick-icon">◉</span><span><b>'+t('home.speakingRoom')+'</b><small>'+L(cues+' cue cards · recorded practice',cues+' карточек · запись ответа')+'</small></span><i>↗</i></button></div></div></section>'
-  +'<div class="honesty-line">'+t('home.honesty')+'</div>';
+  +'<div class="honesty-line">'+t('home.honesty')+'</div>'
+  +'<div class="ny-decor" aria-hidden="true"><div class="ny-santa">🎅</div><div class="ny-stocking ny-stocking-1">🧦</div><div class="ny-stocking ny-stocking-2">🧦</div></div>';
 }
 function mocks(){
   if(run){exam();return;}
@@ -560,8 +563,130 @@ function challenge(){
     +'<div class="game-actions"><button class="btn btn-outline" data-action="challenge-prep">'+ (game.phase==="prep"?"Restart 1 min prep":"Start 1 min prep")+'</button><button class="btn btn-primary" data-action="challenge-speak">Start 2 min speak</button><button class="btn btn-outline" data-action="challenge-new">New card</button></div>'
     +'</div></div>';
 }
+var NY_TREE=['⭐','🎄','🎁','🔔','🕯','🍬','🍭','❄','✦','🎉'];
+var NY_WORDS=[
+  {w:"festive",d:"relating to a celebration or festival",x:["dull","sad","ordinary"]},
+  {w:"celebration",d:"the act of celebrating an important event",x:["mourning","silence","boredom"]},
+  {w:"resolution",d:"a firm decision to do or not do something",x:["confusion","doubt","hesitation"]},
+  {w:"midnight",d:"twelve o'clock at night",x:["noon","sunset","dawn"]},
+  {w:"fireworks",d:"explosive devices used for display at celebrations",x:["candles","flowers","cards"]},
+  {w:"gathering",d:"a meeting or social event",x:["isolation","solitude","separation"]},
+  {w:"tradition",d:"a custom passed down through generations",x:["invention","novelty","change"]},
+  {w:"countdown",d:"counting backwards to an event",x:["countup","delay","pause"]},
+  {w:"ornament",d:"an object used to make something look attractive",x:["tool","weapon","waste"]},
+  {w:"sparkle",d:"to shine with bright flashes of light",x:["dim","dull","fade"]}
+];
+var COLLOCATIONS=[
+  {p:"___ progress",a:"make",o:["do","take","have","make"]},
+  {p:"___ a break",a:"take",o:["make","do","have","take"]},
+  {p:"___ homework",a:"do",o:["make","take","do","have"]},
+  {p:"___ a presentation",a:"give",o:["make","do","take","give"]},
+  {p:"___ dinner",a:"have",o:["make","do","take","have"]}
+];
+function startNYTree(){
+  clearInterval(gameTick);
+  game={mode:"nytree",left:90,score:0,i:0,locked:false,order:shuffle(NY_WORDS.slice()),tree:[]};
+  gameTick=setInterval(function(){
+    if(!game||game.mode!=="nytree")return;
+    game.left=Math.max(0,game.left-1);
+    var el=document.getElementById("gameClock");if(el)el.textContent=clock(game.left);
+    if(game.left===0)endNYTree();
+  },1000);
+  nytreeRound();
+}
+function nytreeRound(){
+  if(!game||game.mode!=="nytree")return;
+  var q=game.order[game.i];
+  game.opts=shuffle([q.w].concat(q.x));
+  game.correct=game.opts.indexOf(q.w);
+  var ornaments=game.tree.map(function(o){return '<span class="ny-orn">'+o+'</span>';}).join("");
+  app.innerHTML=heading("NEW YEAR WORD TREE","Learn IELTS vocabulary and decorate the New Year tree.","Each correct answer adds an ornament to your tree.")
+    +'<div class="game-stage"><div class="surface game-panel nytree-panel">'
+    +gameHud("WORD TREE")
+    +'<div class="nytree"><div class="nytree-top">'+ornaments+'</div><div class="nytree-trunk">🪵</div></div>'
+    +'<div class="game-meta"><span>Word '+(game.i+1)+' / '+game.order.length+'</span><span>Score '+game.score+'</span></div>'
+    +'<div class="game-def">'+esc(q.d)+'</div>'
+    +'<div class="game-options">'+game.opts.map(function(o,i){return '<button class="game-option" data-action="nytree-answer" data-index="'+i+'">'+esc(o)+'</button>';}).join("")+'</div>'
+    +'<div class="game-hint">Choose the word that matches the definition.</div>'
+    +'</div></div>';
+}
+function nytreeAnswer(i){
+  if(!game||game.mode!=="nytree"||game.locked)return;
+  game.locked=true;
+  var els=document.querySelectorAll(".game-option"),ok=i===game.correct;
+  if(ok){game.score++;game.tree.push(NY_TREE[game.tree.length%NY_TREE.length]);els[i].classList.add("correct");}
+  else {els[i].classList.add("wrong");if(els[game.correct])els[game.correct].classList.add("correct");}
+  setTimeout(function(){
+    if(!game||game.mode!=="nytree")return;
+    game.locked=false;
+    if(game.i>=game.order.length-1){endNYTree();return;}
+    game.i++;nytreeRound();
+  },ok?350:650);
+}
+function endNYTree(){
+  clearInterval(gameTick);
+  if(!game)return;
+  var score=game.score,total=game.order.length;game=null;
+  var ornaments=(game.tree||[]).map(function(o){return '<span class="ny-orn">'+o+'</span>';}).join("");
+  app.innerHTML=heading("NEW YEAR WORD TREE","Tree decorated!","Your New Year vocabulary tree is complete.")
+    +'<div class="game-stage"><div class="surface game-panel game-finish nytree-finish">'
+    +'<div class="nytree"><div class="nytree-top">'+ornaments+'</div><div class="nytree-trunk">🪵</div></div>'
+    +'<span class="eyebrow">WORD TREE</span><b>'+score+' / '+total+'</b>'
+    +'<p>'+(score>=8?"Wonderful! Your tree sparkles — excellent vocabulary.":score>=5?"Nice work. A few more words and the tree will shine.":"Good start — play again to grow a fuller tree.")+'</p>'
+    +'<div class="game-actions"><button class="btn btn-primary" data-action="game-nytree">Decorate again</button><button class="btn btn-outline" data-action="back-games">All games</button></div>'
+    +'</div></div>';
+}
+function startColloc(){
+  clearInterval(gameTick);
+  game={mode:"colloc",left:90,score:0,i:0,locked:false,order:shuffle(COLLOCATIONS.slice())};
+  gameTick=setInterval(function(){
+    if(!game||game.mode!=="colloc")return;
+    game.left=Math.max(0,game.left-1);
+    var el=document.getElementById("gameClock");if(el)el.textContent=clock(game.left);
+    if(game.left===0)endColloc();
+  },1000);
+  collocRound();
+}
+function collocRound(){
+  if(!game||game.mode!=="colloc")return;
+  var q=game.order[game.i];
+  game.opts=shuffle(q.o.slice());
+  game.correct=game.opts.indexOf(q.a);
+  app.innerHTML=heading("COLLOCATIONS","Pick the word that completes the phrase.","Natural word partnerships sound more fluent and score higher.")
+    +'<div class="game-stage"><div class="surface game-panel">'
+    +gameHud("COLLOCATIONS")
+    +'<div class="game-meta"><span>Phrase '+(game.i+1)+' / '+game.order.length+'</span><span>Score '+game.score+'</span></div>'
+    +'<div class="game-def" style="font-size:26px">'+esc(q.p).replace("___",'<b style="color:var(--accent)">___</b>')+'</div>'
+    +'<div class="game-options">'+game.opts.map(function(o,i){return '<button class="game-option" data-action="colloc-answer" data-index="'+i+'">'+esc(o)+'</button>';}).join("")+'</div>'
+    +'<div class="game-hint">Choose the word that naturally completes the phrase.</div>'
+    +'</div></div>';
+}
+function collocAnswer(i){
+  if(!game||game.mode!=="colloc"||game.locked)return;
+  game.locked=true;
+  var els=document.querySelectorAll(".game-option"),ok=i===game.correct;
+  if(ok){game.score++;els[i].classList.add("correct");}
+  else {els[i].classList.add("wrong");if(els[game.correct])els[game.correct].classList.add("correct");}
+  setTimeout(function(){
+    if(!game||game.mode!=="colloc")return;
+    game.locked=false;
+    if(game.i>=game.order.length-1){endColloc();return;}
+    game.i++;collocRound();
+  },ok?350:650);
+}
+function endColloc(){
+  clearInterval(gameTick);
+  if(!game)return;
+  var score=game.score,total=game.order.length;game=null;
+  app.innerHTML=heading("COLLOCATIONS","Round complete.","Natural collocations make your English sound fluent.")
+    +'<div class="game-stage"><div class="surface game-panel game-finish">'
+    +'<span class="eyebrow">COLLOCATIONS</span><b>'+score+' / '+total+'</b>'
+    +'<p>'+(score>=5?"Great feel for natural English.":score>=3?"Good start — review the phrases above.":"Keep practising; collocations come with repetition.")+'</p>'
+    +'<div class="game-actions"><button class="btn btn-primary" data-action="game-colloc">Play again</button><button class="btn btn-outline" data-action="back-games">All games</button></div>'
+    +'</div></div>';
+}
 function games(){
-  app.innerHTML=heading(t('games.kicker'),t('games.title'),t('games.subtitle'))+'<div class="games-grid"><div class="game-card"><h3>IELTS Runner</h3><p>Reading speed game — spot the correct word before time runs out.</p><button class="btn btn-primary" data-action="game-runner">Play</button></div><div class="game-card"><h3>Speak or Die</h3><p>Quick speaking drills on a timer.</p><button class="btn btn-primary" data-action="game-speak">Play</button></div><div class="game-card"><h3>Speaking Challenge</h3><p>Answer cue-card questions under pressure.</p><button class="btn btn-primary" data-action="game-challenge">Play</button></div></div>';
+  app.innerHTML=heading(t('games.kicker'),t('games.title'),t('games.subtitle'))+'<div class="games-grid"><div class="game-card"><h3>IELTS Runner</h3><p>Reading speed game — spot the correct word before time runs out.</p><button class="btn btn-primary" data-action="game-runner">Play</button></div><div class="game-card"><h3>Speak or Die</h3><p>Quick speaking drills on a timer.</p><button class="btn btn-primary" data-action="game-speak">Play</button></div><div class="game-card"><h3>Speaking Challenge</h3><p>Answer cue-card questions under pressure.</p><button class="btn btn-primary" data-action="game-challenge">Play</button></div><div class="game-card ny-card"><h3 style="color:#b45309">✦ New Year Word Tree</h3><p>Educational New Year game — learn vocabulary and decorate the tree.</p><button class="btn btn-primary" data-action="game-nytree">Play</button></div><div class="game-card"><h3>Collocations</h3><p>Complete phrases with the word that fits best.</p><button class="btn btn-primary" data-action="game-colloc">Play</button></div></div>';
 }
 function tools(){
   app.innerHTML=heading(t('tools.kicker'),t('tools.title'),t('tools.subtitle'))+'<div class="tools-grid"><div class="tool-card"><h3>IELTS band score calculator</h3><p>Average your four skill bands.</p><div class="calc-row"><input id="calcL" placeholder="Listening 0-40"><input id="calcR" placeholder="Reading 0-40"></div><div class="calc-row"><input id="calcW" placeholder="Writing 0-9"><input id="calcS" placeholder="Speaking 0-9"></div><button class="btn btn-primary" data-action="calc-band">Calculate</button><div class="calc-result" id="calcResult"></div></div><div class="tool-card"><h3>Listening score calculator</h3><p>Get your Listening band from correct answers out of 40.</p><div class="calc-row"><input id="calcListening" placeholder="Correct answers 0-40"></div><button class="btn btn-primary" data-action="calc-listening">Calculate</button><div class="calc-result" id="calcListeningResult"></div></div><div class="tool-card"><h3>Reading score calculator</h3><p>Get your Academic Reading band from correct answers out of 40.</p><div class="calc-row"><input id="calcReading" placeholder="Correct answers 0-40"></div><button class="btn btn-primary" data-action="calc-reading">Calculate</button><div class="calc-result" id="calcReadingResult"></div></div></div>';
@@ -600,7 +725,7 @@ function certHTML(){
   if(ph)photoHtml='<img class="cert-photo" src="'+ph+'" alt="Candidate photo">';
   else photoHtml='<div class="cert-photo-empty">'+esc((certName()||"F").charAt(0).toUpperCase())+'</div>';
   return '<section class="cert-trf" id="certCard" aria-label="Alioth IELTS mock certificate">'
-    +'<div class="cert-trf-top"><div class="cert-trf-brand"><img class="cert-logo-sm" src="logo.svg" alt=""><div><b>Alioth</b><small>IELTS MOCK TEST \u00b7 by selvaro</small></div></div>'
+    +'<div class="cert-trf-top"><div class="cert-trf-brand"><img class="cert-logo-sm" src="assets/alioth-logo.png" alt=""><div><b>Alioth</b><small>IELTS MOCK TEST \u00b7 by selvaro</small></div></div>'
     +'<div class="cert-trf-title"><h2>Test Report Form</h2><span>MOCK \u00b7 PRACTICE CERTIFICATE \u00b7 NOT AN OFFICIAL IELTS RESULT</span></div>'
     +'<div class="cert-trf-mark"><span class="cert-mark-big">MOCK</span><small>Practice only</small></div></div>'
     +'<div class="cert-trf-body"><div class="cert-trf-photo">'+photoHtml+'</div>'
@@ -778,6 +903,10 @@ document.addEventListener("click",function(e){
   if(a==="challenge-speak"){challengePhase("speak");return;}
   if(a==="challenge-new"){startChallenge();return;}
   if(a==="back-games"){clearInterval(gameTick);game=null;games();return;}
+  if(a==="game-nytree"){startNYTree();return;}
+  if(a==="nytree-answer"){nytreeAnswer(Number(b.dataset.index));return;}
+  if(a==="game-colloc"){startColloc();return;}
+  if(a==="colloc-answer"){collocAnswer(Number(b.dataset.index));return;}
   if(a==="save-ai-key"){var ki=document.getElementById("aiKeyInput");var kv=ki?ki.value.trim():"";if(!kv){toast("Paste a key first.");return;}localStorage.setItem('fp.openaiKey',kv);toast("AI key saved in this browser.");return;}
   if(a==="clear-ai-key"){localStorage.removeItem('fp.openaiKey');var ki2=document.getElementById("aiKeyInput");if(ki2)ki2.value="";toast("AI key removed.");return;}
   if(a==="save-api-base"){var av=(document.getElementById("apiBaseInput")||{}).value||"";av=String(av).trim().replace(/\/+$/,"");if(av&&!/^https?:\/\//i.test(av)){toast("Enter a URL starting with https://");return;}if(av)localStorage.setItem('fp.apiBase',av);else localStorage.removeItem('fp.apiBase');toast(av?"Server URL saved. Sign in to sync.":"Using the built-in local server.");render();return;}
@@ -847,7 +976,7 @@ function avatarInner(p){var lu=currentLocalUser();var ph=(lu&&lu.photo)||(p&&p.p
 function readPhotoFile(file){var rd=new FileReader();rd.onload=function(){var img=new Image();img.onload=function(){var max=256,sc=Math.min(1,max/Math.max(img.width||1,img.height||1)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round((img.width||1)*sc));cv.height=Math.max(1,Math.round((img.height||1)*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);var data=cv.toDataURL("image/jpeg",0.85);pendingPhoto=data;if(S.profile){S.profile.photo=data;save();}updateLocalUser({photo:data});var av=document.getElementById("profileAvatar");if(av)av.innerHTML='<img src="'+data+'" alt="">';chrome();var av2=document.getElementById("profileAvatar");if(av2)av2.innerHTML='<img src="'+data+'" alt="">';};img.src=String(rd.result||"");};rd.readAsDataURL(file);}
 function authGateHTML(mode){
   var create=mode!=="login";
-  return '<div class="modal-backdrop auth-gate"><section class="modal auth-gate-card"><img class="auth-logo-img" src="logo.svg" alt="Alioth logo"><p class="eyebrow">FLUENTPATH \u00b7 BY SELVARO</p><h2>'+L("Welcome to Alioth","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Alioth","Aliothga xush kelibsiz")+'</h2><p class="modal-lead">'+L("Create an account with your email and a password, or continue as a guest. Guests can practise everything \u2014 accounts get a verified profile tick.","\u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u043f\u043e email \u0438 \u043f\u0430\u0440\u043e\u043b\u044e \u0438\u043b\u0438 \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c. \u0413\u043e\u0441\u0442\u044f\u043c \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432\u0441\u044f \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0430, \u0430 \u0443 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u0432 \u0435\u0441\u0442\u044c \u0433\u0430\u043b\u043e\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0435\u043d\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0438\u043b\u044f.","Email va parol bilan hisob yarating yoki mehmon sifatida davom eting. Mehmonlar hammasini ishlata oladi \u2014 hisoblarga tasdiq belgisi beriladi.")+'</p><div class="account-tabs"><button class="'+(create?"active":"")+'" data-action="auth-gate-mode" data-value="register">'+L("Create account","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442","Hisob yaratish")+'</button><button class="'+(!create?"active":"")+'" data-action="auth-gate-mode" data-value="login">'+L("Sign in","\u0412\u043e\u0439\u0442\u0438","Kirish")+'</button></div><form id="gateForm" data-mode="'+(create?"register":"login")+'"><label>Email<input name="email" type="email" required placeholder="you@gmail.com"></label><label>'+L("Password (min. 9 characters)","\u041f\u0430\u0440\u043e\u043b\u044c (\u043c\u0438\u043d. 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0438)","Parol (kamida 9 belgi)")+'<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="gateSubmit">'+(create?L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192"):L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"))+'</button></form><button class="btn btn-outline full-width guest-btn" data-action="guest-continue">'+L("Continue as guest","\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c","Mehmon sifatida davom etish")+'</button><p class="fine-print">'+L("By selvaro \u00b7 Accounts and results are saved on the server.","By selvaro \u00b7 \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f \u043d\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435.","By selvaro \u00b7 Hisob va natijalar serverda saqlanadi.")+'</p></section></div>';
+  return '<div class="modal-backdrop auth-gate"><section class="modal auth-gate-card"><img class="auth-logo-img" src="assets/alioth-logo.png" alt="Alioth logo"><p class="eyebrow">FLUENTPATH \u00b7 BY SELVARO</p><h2>'+L("Welcome to Alioth","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Alioth","Aliothga xush kelibsiz")+'</h2><p class="modal-lead">'+L("Create an account with your email and a password, or continue as a guest. Guests can practise everything \u2014 accounts get a verified profile tick.","\u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u043f\u043e email \u0438 \u043f\u0430\u0440\u043e\u043b\u044e \u0438\u043b\u0438 \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c. \u0413\u043e\u0441\u0442\u044f\u043c \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0432\u0441\u044f \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0430, \u0430 \u0443 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u0432 \u0435\u0441\u0442\u044c \u0433\u0430\u043b\u043e\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0435\u043d\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0444\u0438\u043b\u044f.","Email va parol bilan hisob yarating yoki mehmon sifatida davom eting. Mehmonlar hammasini ishlata oladi \u2014 hisoblarga tasdiq belgisi beriladi.")+'</p><div class="account-tabs"><button class="'+(create?"active":"")+'" data-action="auth-gate-mode" data-value="register">'+L("Create account","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442","Hisob yaratish")+'</button><button class="'+(!create?"active":"")+'" data-action="auth-gate-mode" data-value="login">'+L("Sign in","\u0412\u043e\u0439\u0442\u0438","Kirish")+'</button></div><form id="gateForm" data-mode="'+(create?"register":"login")+'"><label>Email<input name="email" type="email" required placeholder="you@gmail.com"></label><label>'+L("Password (min. 9 characters)","\u041f\u0430\u0440\u043e\u043b\u044c (\u043c\u0438\u043d. 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0438)","Parol (kamida 9 belgi)")+'<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="gateSubmit">'+(create?L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192"):L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"))+'</button></form><button class="btn btn-outline full-width guest-btn" data-action="guest-continue">'+L("Continue as guest","\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043a\u0430\u043a \u0433\u043e\u0441\u0442\u044c","Mehmon sifatida davom etish")+'</button><p class="fine-print">'+L("By selvaro \u00b7 Accounts and results are saved on the server.","By selvaro \u00b7 \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f \u043d\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435.","By selvaro \u00b7 Hisob va natijalar serverda saqlanadi.")+'</p></section></div>';
 }
 function showAuthGate(mode){root.innerHTML=authGateHTML(mode||"register");}
 function renderGateMode(m){var f=document.getElementById("gateForm");if(f)f.dataset.mode=m;var b=document.getElementById("gateSubmit");if(b)b.textContent=m==="login"?L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"):L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192");document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}

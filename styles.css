@@ -731,6 +731,17 @@ label input,label select,label textarea{padding:9px 11px;border-radius:9px;borde
 .game-points div{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#475569}
 .game-points span{font-size:10px;font-weight:800;color:var(--accent);flex:none;padding-top:2px}
 #challengeClock.danger{color:var(--accent)}
+/* New Year Word Tree game */
+.ny-card{background:linear-gradient(180deg,#fff7e6,#fde68a);border-color:#fde68a}
+.ny-card h3{color:#b45309}
+.nytree-panel{position:relative;overflow:hidden}
+.nytree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 6px}
+.nytree-top{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ny-orn{font-size:20px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15));animation:nyBounce 2.5s ease-in-out infinite}
+.nytree-trunk{font-size:18px}
+.nytree-finish .nytree{padding-top:6px}
+.nytree-finish b{color:var(--accent)}
+@keyframes nyBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media(max-width:700px){.game-options{grid-template-columns:1fr}.game-def{font-size:18px}.game-question{font-size:22px}.game-panel{padding:18px}}
 
 /* ===== Alioth v2: bigger fonts, wider layout, more colour ===== */
@@ -749,17 +760,17 @@ body{font-size:17px;background:#ffffff}
 .nav-heading{font-size:11px;letter-spacing:1.6px}
 .lang-switch{display:flex;gap:6px}
 .lang-btn{font-size:13px;font-weight:800;padding:7px 12px}
-.view{max-width:1460px;padding:40px 52px 90px}
-.page-title{font-size:clamp(36px,4.2vw,56px);line-height:1.08;letter-spacing:-1px}
-.page-subtitle{font-size:18px;line-height:1.65;max-width:840px}
-.eyebrow{font-size:12px;letter-spacing:1.6px}
-.btn{font-size:16px;padding:13px 22px}
-.btn-sm{font-size:14px;padding:9px 14px}
-.home-hero h1,.focus-copy h1{font-size:clamp(38px,4.6vw,60px)}
-.home-hero p{font-size:18px}
-.skill-tile h3{font-size:23px}
-.skill-tile p{font-size:15px}
-.skill-tile-foot small{font-size:13px}
+.view{max-width:1300px;padding:28px 36px 70px}
+.page-title{font-size:clamp(30px,3.6vw,48px);line-height:1.1;letter-spacing:-.5px}
+.page-subtitle{font-size:16px;line-height:1.6;max-width:760px}
+.eyebrow{font-size:11px;letter-spacing:1.4px}
+.btn{font-size:15px;padding:11px 20px}
+.btn-sm{font-size:13px;padding:8px 13px}
+.home-hero h1,.focus-copy h1{font-size:clamp(30px,3.6vw,46px)}
+.home-hero p{font-size:15px}
+.skill-tile h3{font-size:19px}
+.skill-tile p{font-size:13px}
+.skill-tile-foot small{font-size:12px}
 .mock-card-title h2{font-size:24px}
 .mock-card-title p{font-size:15px;line-height:1.65}
 .prompt-card h3{font-size:18px}
@@ -779,6 +790,42 @@ body{font-size:17px;background:#ffffff}
 .bd7{top:30%;left:88%;font-size:44px;color:#f59e0b;transform:rotate(10deg);animation-delay:-6s}
 .bd8{top:88%;left:48%;font-size:22px;color:#2563eb;transform:rotate(-3deg);animation-delay:-7s}
 @keyframes fpFloat{from{translate:0 0}to{translate:0 -20px}}
+
+/* ===== New Year marketing banner (home) ===== */
+.ny-sale-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:linear-gradient(135deg,#fff7e6,#fde68a);border:2px dashed #f59e0b;
+  border-radius:14px;padding:10px 16px;margin-bottom:14px;color:#b45309;font-weight:800;
+  font-size:13px;animation:nySalePulse 2.5s ease-in-out infinite alternate
+}
+.ny-sale-banner span{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.9}
+.ny-sale-banner b{font-size:16px;color:#92400e;white-space:nowrap}
+@keyframes nySalePulse{from{transform:scale(1);opacity:.95}to{transform:scale(1.02);opacity:1}}
+
+/* ===== New Year decor: flying Santa + stockings ===== */
+.ny-decor{position:fixed;inset:auto 0 0 0;width:100%;pointer-events:none;z-index:50;overflow:visible}
+.ny-santa{
+  position:absolute;top:-60px;left:14%;font-size:34px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.2));
+  animation:nyFly 6s ease-in-out infinite;z-index:51
+}
+.ny-stocking{
+  position:absolute;bottom:8px;font-size:26px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15));
+  animation:nyHang 3s ease-in-out infinite alternate;z-index:50
+}
+.ny-stocking-1{left:6%;animation-delay:0s}
+.ny-stocking-2{right:8%;animation-delay:-1.5s;font-size:30px}
+@keyframes nyFly{
+  0%{transform:translateX(-120px) translateY(20px) rotate(-8deg);opacity:0}
+  15%{opacity:1}
+  50%{transform:translateX(22vw) translateY(-20px) rotate(4deg)}
+  85%{opacity:1}
+  100%{transform:translateX(110vw) translateY(30px) rotate(-10deg);opacity:0}
+}
+@keyframes nyHang{from{transform:translateY(0)}to{transform:translateY(-10px) rotate(-3deg)}}
+@media(max-width:700px){
+  .ny-santa{font-size:26px;top:-40px;left:10%}
+  .ny-stocking{font-size:20px;bottom:4px}
+}
 
 /* ===== Exam: passage left, questions right (real IELTS layout) ===== */
 .exam-layout{grid-template-columns:292px minmax(0,1fr)}
@@ -1750,5 +1797,8 @@ body.theme-dark .admin-session{background:#16263f}
 .gate{position:relative;z-index:3}
 .focus-kicker:after,.hero .eyebrow:after{content:" ✦";color:#f59e0b}
 .hero-foot .ny-countdown{background:#fff7e6!important;border-color:#fde68a!important;color:#b45309!important;font-weight:800}
+.ny-eyebrow{color:#b45309;text-shadow:0 0 10px rgba(253,230,138,.45);letter-spacing:2px}
+.nytree-panel,.nytree-finish{position:relative;overflow:hidden}
 @media(max-width:640px){.snow span:nth-child(n+7){display:none}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}

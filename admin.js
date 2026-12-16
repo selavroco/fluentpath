@@ -35,6 +35,7 @@
   function pct(v) { return Math.max(0, Math.min(100, Number(v) || 0)); }
   function storedBase() { return (localStorage.getItem(API_KEY) || "").trim().replace(/\/+$/, ""); }
   function resolveBase() {
+    if (isLocalHost()) return location.origin;
     var b = storedBase();
     if (b) return b;
     if (/\.github\.io$/i.test(location.hostname)) return API_BASE;
@@ -147,9 +148,7 @@
   }
   function isLocalHost() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
   function localShortcutAvailable() {
-    if (!isLocalHost()) return false;
-    var b = storedBase();
-    return !b || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(b);
+    return isLocalHost();
   }
   function showGate(err) {
     closeDrawer();
@@ -167,9 +166,9 @@
     $("gate").hidden = true;
     $("app").hidden = false;
     $("ownerEmail").textContent = state.email;
-    $("ownerAvatar").innerHTML = '<img src="logo.svg" alt="">';
+    $("ownerAvatar").innerHTML = '<img src="assets/alioth-logo.png" alt="">';
     var wsAvatar = document.querySelector(".workspace .ws-avatar");
-    if (wsAvatar) wsAvatar.innerHTML = '<img src="logo.svg" alt="">';
+    if (wsAvatar) wsAvatar.innerHTML = '<img src="assets/alioth-logo.png" alt="">';
     $("ownerRole").textContent = state.email.indexOf("local-owner") === 0 ? "Local owner" : "Owner / Admin";
     load();
   }
@@ -335,7 +334,9 @@
     var owner = String(state.email || "owner").split("@")[0];
     var accounts = t.users || 0;
     var coverage = accounts ? Math.round((d.funnel ? d.funnel.practiced : 0) / accounts * 100) : 0;
-    return '<section class="hero"><div class="hero-copy"><span class="eyebrow">OWNER CONSOLE · NEW YEAR EDITION</span>'
+    var isNyMonth = new Date().getMonth() === 11;
+    var heroCls = isNyMonth ? "hero ny-edition" : "hero";
+    return '<section class="' + heroCls + '"><div class="hero-copy"><span class="eyebrow">' + (isNyMonth ? "✦ OWNER CONSOLE · NEW YEAR EDITION ✦" : "OWNER CONSOLE · NEW YEAR EDITION") + '</span>'
       + "<h2>" + greet + ", " + esc(owner) + "</h2>"
       + "<p>" + num(t.rangeVisits) + " page views from " + num(t.rangeVisitors) + " people in the last " + (d.rangeDays || 14) +
       " days. " + num(accounts) + " accounts, " + num(t.attempts) + " practice attempts, average band " + esc(t.avgBand || "—") + ".</p>"
@@ -667,11 +668,11 @@
   /* ---------- settings ---------- */
   function settingsView(d) {
     var s = d.server || {};
-    return '<div class="product-card card"><img class="product-logo" src="logo.svg" alt=""><div><b>Alioth</b><small>IELTS prep app · by selvaro</small></div><a class="btn outline sm" href="index.html" target="_blank" rel="noopener">Open app ↗</a></div>'
+    return '<div class="product-card card"><img class="product-logo" src="assets/alioth-logo.png" alt=""><div><b>Alioth</b><small>IELTS prep app · by selvaro</small></div><a class="btn outline sm" href="index.html" target="_blank" rel="noopener">Open app ↗</a></div>'
       + '<div class="settings-grid">'
       + '<section class="setting-card"><h3>API server</h3><p>The console reads live data from this server. Use the same URL as the main app.</p>'
       + '<label>Server URL<input id="setApiBase" type="url" value="' + esc(storedBase()) + '" placeholder="' + API_BASE + '"></label>'
-      + '<div class="filter-pills"><button class="btn primary sm" data-action="save-api">Save URL</button><button class="btn ghost sm" data-action="clear-api">Use this site</button><button class="btn outline sm" data-action="use-prod">Use production API</button></div></section>'
+      + '<div class="filter-pills"><button class="btn primary sm" data-action="save-api">Save URL</button><button class="btn ghost sm" data-action="clear-api">Use this site</button><button class="btn outline sm" data-action="use-prod">Open cloud console</button></div></section>'
       + '<section class="setting-card"><h3>Owner access</h3><p>Owner emails come from <b>FP_ADMIN_EMAILS</b> on the server. Admins can be added from <b>People</b>.</p>'
       + '<div class="kv"><span>Signed in as</span><b>' + esc(state.email) + '</b></div><div class="kv"><span>Your role</span><b>Owner / Admin</b></div>'
       + '<button class="btn danger sm" data-action="signout" style="margin-top:9px">Sign out</button></section>'
@@ -868,8 +869,8 @@
       toast("Using this site's server."); init(); return;
     }
     if (a === "use-prod") {
-      localStorage.setItem(API_KEY, API_BASE); state.apiBase = API_BASE;
-      toast("Production API selected. Sign in with your server account."); init(); return;
+      window.open("https://selavroco.github.io/fluentpath/admin.html", "_blank");
+      toast("Opened the cloud console. Sign in with your site account there."); return;
     }
   }
   $("content").addEventListener("click", handleAction);
