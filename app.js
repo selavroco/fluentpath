@@ -158,6 +158,7 @@ function nyCountdownText(){
   return L("New Year in "+days+" days","До Нового года "+days+" дн.","Yangi yilga "+days+" kun");
 }
 function home(){
+  if(!localStorage.getItem('fp.quizDone')){quiz();return;}
   var n=S.profile&&S.profile.name?S.profile.name.split(" ")[0]:"there",target=S.profile&&S.profile.target||"—";
   var prompts=(C.writingPrompts||[]).length,cues=(C.speakingCues||[]).length;
   var rt=tests.filter(function(x){return x.skill==="Reading";})[0],lt=tests.filter(function(x){return x.skill==="Listening";})[0];
@@ -350,48 +351,76 @@ function aiWritingOnline(text){
 }
 function getPrompt(id){return C.writingPrompts.find(function(p){return p.id===id;});}
 var QUIZ_QS=[
+ {q:"Ваш email",opts:[]},
  {q:"Ваш текущий уровень IELTS?",opts:["Начальный (4.0–5.0)","Средний (5.5–6.5)","Продвинутый (7.0+)"]},
  {q:"Какой банд нужен для цели?",opts:["6.0","6.5","7.0","7.5+"]},
  {q:"Когда запланирован экзамен?",opts:["Через 2–4 недели","Через 1–2 месяца","Через 3+ месяца","Ещё не знаю"]},
  {q:"Какая секция сложнее всего?",opts:["Listening","Reading","Writing","Speaking"]},
  {q:"Сколько времени в день готовы заниматься?",opts:["До 30 мин","30–60 мин","1–2 часа","2+ часа"]},
- {q:"Цель сдачи?",opts:["Поступление в вуз","Иммиграция / работа","Саморазвитие","Другое"]},
- {q:"Email для плана и бонус-кита",opts:[]}
+ {q:"Цель сдачи?",opts:["Поступление в вуз","Иммиграция / работа","Саморазвитие","Другое"]}
 ];
-var QUIZ_STEP=0,QUIZ_ANS={},pricingTick=null;
+var QUIZ_STEP=0,QUIZ_ANS={},wheelTick=null;
 function quiz(){
-  if(QUIZ_STEP>=QUIZ_QS.length){planResult();return;}
+  if(QUIZ_STEP>=QUIZ_QS.length){saveProfile();wheel();return;}
   var q=QUIZ_QS[QUIZ_STEP];
   var prog=Math.round((QUIZ_STEP/QUIZ_QS.length)*100);
   var isLast=QUIZ_STEP===QUIZ_QS.length-1;
   var optsHtml="";
   if(q.opts.length){optsHtml=q.opts.map(function(o,i){return '<button class="quiz-opt" data-action="quiz-ans" data-index="'+i+'">'+esc(o)+'</button>';}).join("");}
-  else{optsHtml='<input id="quizEmail" type="email" placeholder="email@example.com" style="padding:12px;width:100%;border:1px solid var(--border);border-radius:10px;margin-top:6px">';}
-  app.innerHTML='<section class="quiz-page"><div class="quiz-card"><div class="quiz-head"><span class="quiz-kicker">Alioth · Подготовка к IELTS</span><h2>'+q.q+'</h2><div class="quiz-prog"><div class="quiz-prog-bar" style="width:'+prog+'%"></div></div><span class="quiz-num">Вопрос '+(QUIZ_STEP+1)+' из '+QUIZ_QS.length+'</span></div><div class="quiz-body">'+optsHtml+'</div><div class="quiz-foot '+(isLast?'quiz-foot-last':'')+'">'+(isLast?'<button class="btn btn-primary btn-wide" data-action="quiz-email">Получить план и бонус-кит →</button>':'<button class="btn btn-outline" data-action="quiz-back">← Назад</button>')+'</div></div></section>';
+  else{optsHtml='<input id="quizEmail" type="email" placeholder="your@gmail.com" autocomplete="email" style="padding:12px;width:100%;border:1px solid var(--border);border-radius:10px;margin-top:6px">';}
+  app.innerHTML='<section class="quiz-page"><div class="quiz-card"><div class="quiz-head"><span class="quiz-kicker">Alioth · Персональный план</span><h2>'+q.q+'</h2><div class="quiz-prog"><div class="quiz-prog-bar" style="width:'+prog+'%"></div></div><span class="quiz-num">Шаг '+(QUIZ_STEP+1)+' из '+QUIZ_QS.length+'</span></div><div class="quiz-body">'+optsHtml+'</div><div class="quiz-foot"><button class="btn btn-primary btn-wide" data-action="quiz-next">'+(isLast?'Крутить барабан →':'Далее →')+'</button></div></div></section>';
 }
-function quizAns(i){
-  QUIZ_ANS[QUIZ_STEP]=QUIZ_QS[QUIZ_STEP].opts[i];
+function quizNext(){
+  if(QUIZ_QS[QUIZ_STEP].opts.length){
+    var sel=document.querySelector('.quiz-opt.selected');
+    if(!sel){toast("Выберите вариант");return;}
+    QUIZ_ANS[QUIZ_STEP]=sel.textContent.trim();
+  }else{
+    var e=document.getElementById("quizEmail");
+    if(!e||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value||"")){toast("Введите корректный email");return;}
+    QUIZ_ANS[QUIZ_STEP]=e.value.trim();
+  }
   QUIZ_STEP++;
   quiz();
 }
-function quizEmail(){
-  var e=document.getElementById("quizEmail");
-  if(!e||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value)){toast("Введите корректный email");return;}
-  QUIZ_ANS[QUIZ_STEP]=e.value;
-  planResult();
+function quizAns(i){
+  document.querySelectorAll('.quiz-opt').forEach(function(x){x.classList.remove('selected');});
+  var b=document.querySelector('.quiz-opt[data-index="'+i+'"]');
+  if(b)b.classList.add('selected');
 }
-function planResult(){
-  var target=QUIZ_ANS[1]||"7.0";
-  var weeks=QUIZ_ANS[2]&&QUIZ_ANS[2].indexOf("2–4")>=0?4:(QUIZ_ANS[2]&&QUIZ_ANS[2].indexOf("1–2")>=0?8:12);
-  app.innerHTML='<section class="plan-page"><div class="plan-card"><div class="plan-head"><span class="plan-kicker">Ваш персональный план Alioth</span><h1>Банд '+target+', готов через '+weeks+' недель!</h1><p>Мы проанализировали ответы и составили индивидуальный путь к цели.</p></div><div class="plan-chart"><svg class="plan-curve" viewBox="0 0 700 300" preserveAspectRatio="none"><defs><linearGradient id="planGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ff4d4d"/></linearGradient></defs><path d="M 60 240 Q 220 220 420 100 T 640 40" fill="none" stroke="url(#planGrad)" stroke-width="5"/><circle cx="60" cy="240" r="6" fill="#fff"/><circle cx="420" cy="100" r="6" fill="#fff"/><circle cx="640" cy="40" r="6" fill="#fff"/><text x="34" y="262" font-size="12" fill="#64748b">5.0</text><text x="406" y="122" font-size="12" fill="#64748b">'+target+'</text></svg></div><div class="plan-timeline"><div class="plan-tl-item"><div class="plan-tl-dot"></div><div><b>День 1</b><p>Определяем текущий уровень и сильные стороны.</p></div></div><div class="plan-tl-item"><div class="plan-tl-dot"></div><div><b>2 недели</b><p>Осваиваем структуру всех секций и ловушки экзамена.</p></div></div><div class="plan-tl-item"><div class="plan-tl-dot plan-tl-active"></div><div><b>1 месяц</b><p>Закрываем пробелы и отрабатываем стратегии решения.</p></div></div><div class="plan-tl-item"><div class="plan-tl-dot"></div><div><b>3 месяца</b><p>Надёжно улучшаем Writing и Speaking через практику.</p></div></div></div><div class="plan-includes"><h3>Что входит в план:</h3><div class="plan-inc-grid"><div class="plan-inc"><span class="plan-inc-ico">📘</span><div><b>300 полноразмерных мок-тестов</b><p>Все секции — Listening, Reading, Writing, Speaking.</p></div></div><div class="plan-inc"><span class="plan-inc-ico">🗺</span><div><b>Пошаговый план к целевому банду</b><p>Вы всегда знаете, что изучать дальше.</p></div></div><div class="plan-inc"><span class="plan-inc-ico">🤖</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор ошибок по официальным критериям IELTS.</p></div></div></div></div><div class="plan-guarantee"><span class="plan-g-ico">✓</span><div><b>Гарантия результата</b><p>Если не будет прогресса — вернём деньги и оплатим пересдачу IELTS.</p></div></div><div class="plan-actions"><button class="btn btn-primary btn-wide" data-action="quiz-pricing">Получить доступ к плану →</button><button class="btn btn-outline btn-wide" data-page="home">Вернуться домой</button></div></div></section>';
+function saveProfile(){
+  try{
+    S.profile=S.profile||{};
+    S.profile.email=QUIZ_ANS[0]||"";
+    S.profile.name=QUIZ_ANS[0]?QUIZ_ANS[0].split("@")[0]:"Участник";
+    S.profile.target=QUIZ_ANS[2]||"7.0";
+    S.profile.level=QUIZ_ANS[1]||"";
+    S.profile.goal=QUIZ_ANS[6]||"";
+    save();
+    localStorage.setItem('fp.quizDone','1');
+  }catch(e){}
 }
-function quizPricing(){pricing();}
-function pricing(){
-  var end=new Date(new Date().getFullYear(),11,31,23,59,59).getTime();
-  function left(){var r=end-Date.now();if(r<0)r=0;var h=Math.floor(r/3600000)%24,m=Math.floor(r/60000)%60,s=Math.floor(r/1000)%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
-  app.innerHTML='<section class="pricing-page"><div class="pricing-top"><div class="pricing-countdown"><span class="pc-label">Скидка истекает через</span><b id="pcTimer">'+left()+'</b></div><div class="pricing-social"><span class="ps-ico">🔥</span><span id="pcSocial">129</span> человек начали подготовку с Alioth за последний час</div></div><div class="pricing-cards"><div class="pricing-card"><div class="pc-head"><span class="pc-tag">Популярно</span><h3>3 месяца</h3><p class="pc-sub">Рекомендуем для стабильного результата</p></div><div class="pc-price"><b>2 600 сум</b><small>/день · было 4 600 сум</small><span class="pc-discount">-50%</span></div><div class="pc-features"><div><span>✓</span><p>300 мок-тестов всех секций</p></div><div><span>✓</span><p>Пошаговый план к целевому банду</p></div><div><span>✓</span><p>AI-проверка Writing и Speaking</p></div><div><span>✓</span><p>Гарантия возврата денег</p></div></div><button class="btn btn-primary btn-wide" data-action="pricing-buy">Получить план</button></div><div class="pricing-card pc-featured"><div class="pc-badge">Рекомендуем вам</div><div class="pc-head"><span class="pc-tag pc-tag-hot">Хит Нового года</span><h3>12 месяцев</h3><p class="pc-sub">Максимальная скидка и гарантия результата</p></div><div class="pc-price"><b>1 700 сум</b><small>/день · было 3 500 сум</small><span class="pc-discount pc-discount-hot">-52%</span></div><div class="pc-features"><div><span>✓</span><p>Всё из тарифа 3 месяца</p></div><div><span>✓</span><p>Индивидуальный куратор</p></div><div><span>✓</span><p>Сертификат Alioth MOCK</p></div><div><span>✓</span><p>Гарантия результата 12 мес.</p></div></div><button class="btn btn-primary btn-wide" style="background:linear-gradient(135deg,#ff4d4d,#a855f7);border:none">Получить план</button></div><div class="pricing-card"><div class="pc-head"><h3>1 месяц</h3><p class="pc-sub">Быстрый старт и диагностика</p></div><div class="pc-price"><b>5 500 сум</b><small>/день · было 11 000 сум</small><span class="pc-discount">-50%</span></div><div class="pc-features"><div><span>✓</span><p>Доступ ко всем мок-тестам</p></div><div><span>✓</span><p>Базовый план подготовки</p></div></div><button class="btn btn-outline btn-wide" data-action="pricing-buy">Начать</button></div></div><div class="pricing-foot"><div class="pf-trust"><span class="pf-ico">🔒</span><span>Защищено Cloudflare · VISA · MasterCard</span></div><div class="pf-reviews"><span class="pf-ico">⭐</span><span>4.8 из 5 · 2 847 отзывов · 700 000+ выбор пользователей · 10 000+ 5★</span></div><p class="pf-note">Никаких обязательств. Отмените в любое время.</p></div></section>';
-  if(pricingTick)clearInterval(pricingTick);
-  pricingTick=setInterval(function(){var el=document.getElementById("pcTimer");if(el)el.textContent=left();},1000);
+function wheel(){
+  app.innerHTML='<section class="wheel-page"><div class="wheel-card"><div class="wheel-head"><span class="wheel-kicker">Alioth · Ваш подарок</span><h2>Крутите барабан удачи 🧮</h2><p>Узнайте свой скидку к Новому году</p></div><div class="wheel-wrap"><div class="wheel" id="wheel"></div><div class="wheel-pointer"></div></div><button class="btn btn-primary btn-wide" id="wheelSpin" style="margin-top:14px">Крутить барабан</button></div><div class="wheel-result" id="wheelResult" hidden></div></section>';
+  document.getElementById("wheelSpin").onclick=spinWheel;
+}
+var wheelSpinning=false;
+function spinWheel(){
+  if(wheelSpinning)return;
+  wheelSpinning=true;
+  var btn=document.getElementById("wheelSpin");
+  btn.disabled=true;btn.textContent="Крутиться…";
+  var wheel=document.getElementById("wheel");
+  var deg=360*6+(Math.random()*360);
+  wheel.style.transition="transform 4.5s cubic-bezier(.15,1.15,.4,1)";
+  wheel.style.transform="rotate("+deg+"deg)";
+  setTimeout(function(){showSale();},4600);
+}
+function showSale(){
+  var email=QUIZ_ANS[0]||"";
+  var name=email?email.split("@")[0]:"Участник";
+  var target=QUIZ_ANS[2]||"7.0";
+  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-head"><span class="sale-kicker">Alioth · Подготовка к IELTS</span><h1>Ваш план готов, '+name+'!</h1><p>Целевой банд '+target+'. Персональный маршрут сохранен в профиле.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230K сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge">🎉 СКИДКА 100% · SALE · БЕСПЛАТНО</div></div><div class="sale-features"><div><span>✓</span><div><b>Персональный план к банду '+target+'</b><p>Сохранен в ваш профиле</p></div></div><div><span>✓</span><div><b>300 мок-тестов</b><p>Все секции IELTS</p></div></div><div><span>✓</span><div><b>АИ-проверка Writing/Speaking</b><p>Разбор ошибок по критериям</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Получить доступ к плану →</button><button class="btn btn-outline btn-wide" data-page="home">Вернуться дому</button></div></div></section>';
 }
 function editor(){var p=wp,d=S.drafts[p.id]||{text:""},text=d.text||"";app.innerHTML='<div class="studio-top"><button class="back-link" data-action="write-back">← Prompt library</button></div><div class="writing-workspace"><section class="writing-brief"><span class="eyebrow">'+p.kind.toUpperCase()+' · '+p.type.toUpperCase()+'</span><h1>'+esc(p.title)+'</h1><div class="task-prompt">'+esc(p.prompt)+'</div>'+(p.visual?chartSVG(p.visual):"")+'<div class="minimum-note">At least '+p.minimum+' words · '+p.minutes+' minutes</div><div class="rubric-mini"><div>01 · '+(p.task==="task1"?"Task Achievement":"Task Response")+'</div><div>02 · Coherence & Cohesion</div><div>03 · Lexical Resource</div><div>04 · Grammar Range & Accuracy</div></div><small>Original practice prompt · not official IELTS</small></section><section class="editor-panel"><div class="editor-top"><span class="eyebrow">YOUR RESPONSE</span><button data-action="timer">Start '+p.minutes+' min timer</button><b id="writeClock"></b></div><textarea id="essay" class="essay-editor" placeholder="Start writing… Your draft saves in this browser.">'+esc(text)+'</textarea><div class="editor-bottom"><div class="word-count"><b id="wordCount">'+wc(text)+'</b> words</div><div class="editor-actions"><button data-action="clear-draft" class="btn btn-outline">Clear</button><button data-action="eval-write" class="btn btn-primary">Request AI feedback →</button></div></div><div class="ai-note">AI assessment is an estimate, never an official band. Your response is sent only when you request feedback.</div></section></div>';}
 function writeScore(){var d=S.drafts[wp.id],text=d&&d.text||"";if(wc(text)<70){toast("Write at least 70 words before requesting feedback.");return;}if(!csrf){if(personalKey()){aiWritingOnline(text);return;}showWritingReport(localWritingAssessment(wp,text),"Built-in checker");return;}if(!confirm("Send your response for an unofficial AI assessment?"))return;var b=document.querySelector('[data-action="eval-write"]');b.disabled=true;b.textContent="Assessing…";fetch("/api/evaluate/writing",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify({type:wp.task,prompt:wp.prompt,response:text})}).then(function(r){return r.json().then(function(x){if(!r.ok)throw Error(x.error);return x.assessment;});}).then(function(a){var x={id:"w"+Date.now(),skill:"Writing",title:wp.title,date:new Date().toISOString(),estimatedBand:Number(a.estimated_band||a.band||a.overallBand),assessment:a,official:false};if(!Number.isFinite(x.estimatedBand))throw Error("No band returned.");S.attempts.unshift(x);save();var cs=(a.criteria||[]).map(function(c){return '<div class="criterion-row"><span>'+esc(c.name)+'</span><b>'+Number(c.band).toFixed(1)+'</b><small>'+esc(c.evidence||"")+'</small></div>';}).join("");app.innerHTML='<section class="assessment-hero"><div><span class="eyebrow">AI FEEDBACK · UNOFFICIAL ESTIMATE</span><h1>'+esc(x.title)+'</h1></div><div class="assessment-band"><span>ESTIMATED TASK BAND</span><b>'+x.estimatedBand.toFixed(1)+'</b></div></section><div class="surface assessment-section"><span class="eyebrow">IELTS CRITERIA</span><div class="criteria-list">'+cs+'</div><p>'+esc(a.summary||"")+'</p><h3>Strengths</h3><p>'+esc((a.strengths||[]).join(" · "))+'</p><h3>Next steps</h3><p>'+esc((a.next_steps||[]).join(" · "))+'</p></div><button class="btn btn-primary" data-page="results">My results →</button>';}).catch(function(e){toast(e.message||"Assessment failed.");b.disabled=false;b.textContent="Request AI feedback →";});}
@@ -900,7 +929,7 @@ function renderAdminDashboard(d){
     +(sessions?'<section class="admin-panel surface"><div class="section-head"><div><span class="eyebrow">'+L("SIGN-INS","ВХОДЫ","KIRISHLAR")+'</span><h2>'+L("Recent sessions","Последние сессии","So\u2018nggi seanslar")+'</h2></div></div>'+sessions+'</section>':"")
     +'<p class="honesty-line">'+L("Visits store IP address and browser for a limited time; only the owner sees this data.","Визиты хранят IP-адрес и браузер ограниченное время; эти данные видит только владелец.","Tashriflar IP manzil va brauzerni cheklangan vaqt saqlaydi; bu ma\u2018lumotni faqat egasi ko\u2018radi.")+'</p>';
 }
-function render(){document.body.classList.toggle("in-exam",!!run);chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else if(page==="quiz")quiz();else if(page==="plan")planResult();else if(page==="pricing")pricing();else if(page==="admin")adminPage();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
+function render(){document.body.classList.toggle("in-exam",!!run);chrome();if(page==="home")home();else if(page==="mocks")mocks();else if(page==="writing")writing();else if(page==="speaking")speaking();else if(page==="plan")plan();else if(page==="vocab")vocab();else if(page==="games")games();else if(page==="tools")tools();else if(page==="results")results();else if(page==="profile")profile();else if(page==="quiz")quiz();else if(page==="pricing")pricing();else if(page==="admin")adminPage();else settings();document.querySelectorAll("[data-page]").forEach(function(b){b.onclick=function(){nav(b.dataset.page);};});}
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-action]");if(!b)return;var a=b.dataset.action;
   if(a==="close"){if(b.classList.contains("modal-backdrop")&&e.target.closest(".modal"))return;modalRoot.innerHTML="";return;}
@@ -949,8 +978,8 @@ document.addEventListener("click",function(e){
   if(a==="back-games"){clearInterval(gameTick);game=null;games();return;}
   if(a==="quiz-ans"){quizAns(Number(b.dataset.index));return;}
   if(a==="quiz-back"){if(QUIZ_STEP>0){QUIZ_STEP--;}quiz();return;}
-  if(a==="quiz-email"){quizEmail();return;}
-  if(a==="quiz-pricing"){pricing();return;}
+  if(a==="quiz-next"){quizNext();return;}
+  if(a==="sale-enter"){pricing();return;}
   if(a==="pricing-buy"){toast("Оформление заказа… Скоро будет интеграция оплаты.");return;}
   if(a==="game-nytree"){startNYTree();return;}
   if(a==="nytree-answer"){nytreeAnswer(Number(b.dataset.index));return;}
