@@ -2004,3 +2004,24 @@ body.in-funnel .main-area,body.in-funnel .sidebar-collapsed .main-area{flex:1 1 
 .plan-tl-item:nth-child(3){animation-delay:.5s}
 .plan-tl-item:nth-child(4){animation-delay:.65s}
 @media(prefers-reduced-motion:reduce){.quiz-card,.wheel-card,.sale-card,.plan-card,.sale-big,.sale-features > div,.sale-check,.sale-actions,.plan-tl-item,.plan-curve path{animation:none!important;stroke-dashoffset:0!important}}
+
+/* Boom celebration on 100% sale */
+@keyframes fpBoom{0%{opacity:0;transform:scale(.45)}45%{opacity:1;transform:scale(1.12)}70%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+@keyframes fpShock{0%{opacity:.85;transform:translate(-50%,-50%) scale(.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
+@keyframes fpBoomText{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.22) rotate(2deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+@keyframes fpConfetti{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6)}}
+@keyframes fpFlash{0%{opacity:.65}100%{opacity:0}}
+@keyframes fpShine{0%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes fpBadgePulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.35)}50%{box-shadow:0 0 0 12px rgba(22,163,74,0)}}
+.sale-card{position:relative;overflow:visible}
+.sale-burst{position:absolute;inset:0;pointer-events:none;z-index:4}
+.sale-burst::before{content:"";position:absolute;left:50%;top:30%;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.45),rgba(255,77,77,.18) 45%,transparent 70%);animation:fpFlash .75s ease-out forwards}
+.sale-shock{position:absolute;left:50%;top:30%;width:180px;height:180px;border-radius:50%;border:4px solid #a855f7;box-shadow:0 0 30px rgba(168,85,247,.4);animation:fpShock 1s cubic-bezier(.1,.7,.3,1) forwards}
+.sale-boom-text{position:absolute;left:50%;top:30%;font-size:76px;font-weight:900;letter-spacing:-3px;line-height:1;background:linear-gradient(135deg,#7c3aed,#ff4d4d,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 24px rgba(124,58,237,.3));white-space:nowrap;animation:fpBoomText 1.35s cubic-bezier(.2,1.2,.4,1) forwards}
+.sale-confetti{position:absolute;left:50%;top:30%;width:0;height:0}
+.sale-confetti i{position:absolute;left:0;top:0;display:block;animation:fpConfetti 1.55s cubic-bezier(.12,.7,.35,1) forwards}
+.sale-big{animation:fpBoom .75s var(--ease-spring) .1s both;position:relative;overflow:hidden;border-radius:16px}
+.sale-big::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:fpShine 1.1s .45s ease-out forwards;pointer-events:none}
+.sale-badge{animation:fpBadgePulse 2s 1s ease-in-out infinite}
+@media(max-width:640px){.sale-boom-text{font-size:54px}.sale-burst::before,.sale-shock{width:150px;height:150px}}
+@media(prefers-reduced-motion:reduce){.sale-burst{display:none}.sale-big,.sale-badge{animation:none!important}}

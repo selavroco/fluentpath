@@ -443,7 +443,21 @@ function showSale(){
   var P=S.profile||{};
   var name=QUIZ_ANS[0]||P.name||"Участник";
   var target=QUIZ_ANS[3]||P.target||"7.0";
-  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-head"><span class="sale-kicker">Alioth · Ваш результат</span><h1>Скидка <span id="salePct">0</span>%, '+esc(name)+'!</h1><p>Полный доступ к Alioth — 0 сум. Ниже — ваш персональный маршрут к банду '+esc(target)+'.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230 000 сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge"><span id="saleBadgePct">0</span>% СКИДКА · БЕСПЛАТНЫЙ ДОСТУП</div></div><div class="sale-features"><div><span class="sale-check">✓</span><div><b>Персональный план к банду '+esc(target)+'</b><p>Пошаговый маршрут, сохранён в профиле</p></div></div><div><span class="sale-check">✓</span><div><b>300 полноразмерных мок-тестов</b><p>Listening · Reading · Writing · Speaking</p></div></div><div><span class="sale-check">✓</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор по официальным критериям IELTS</p></div></div><div><span class="sale-check">✓</span><div><b>Гарантия результата</b><p>Прогресс и поддержка до нужного банда</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Показать мой персональный план →</button></div></div></section>';
+  var cols=["#a855f7","#ff4d4d","#0d9488","#f59e0b","#2563eb","#16a34a","#ec4899"];
+  var bits="";
+  for(var i=0;i<48;i++){
+    var ang=(Math.PI*2*i/48)+(Math.random()-.5)*.22;
+    var dist=150+Math.random()*240;
+    var dx=Math.round(Math.cos(ang)*dist),dy=Math.round(Math.sin(ang)*dist)-40;
+    var rot=Math.round((Math.random()-.5)*900);
+    var col=cols[i%cols.length];
+    var sz=7+Math.round(Math.random()*8);
+    var rnd=i%3===0?"50%":"2px";
+    bits+='<i style="--dx:'+dx+'px;--dy:'+dy+'px;--rot:'+rot+'deg;background:'+col+';width:'+sz+'px;height:'+sz+'px;border-radius:'+rnd+';animation-delay:'+(Math.random()*.18).toFixed(2)+'s"></i>';
+  }
+  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-burst" id="saleBurst" aria-hidden="true"><div class="sale-shock"></div><div class="sale-boom-text">100%</div><div class="sale-confetti">'+bits+'</div></div><div class="sale-head"><span class="sale-kicker">Alioth · Ваш результат</span><h1>Скидка <span id="salePct">0</span>%, '+esc(name)+'!</h1><p>Полный доступ к Alioth — 0 сум. Ниже — ваш персональный маршрут к банду '+esc(target)+'.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230 000 сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge"><span id="saleBadgePct">0</span>% СКИДКА · БЕСПЛАТНЫЙ ДОСТУП</div></div><div class="sale-features"><div><span class="sale-check">✓</span><div><b>Персональный план к банду '+esc(target)+'</b><p>Пошаговый маршрут, сохранён в профиле</p></div></div><div><span class="sale-check">✓</span><div><b>300 полноразмерных мок-тестов</b><p>Listening · Reading · Writing · Speaking</p></div></div><div><span class="sale-check">✓</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор по официальным критериям IELTS</p></div></div><div><span class="sale-check">✓</span><div><b>Гарантия результата</b><p>Прогресс и поддержка до нужного банда</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Показать мой персональный план →</button></div></div></section>';
+  try{if(navigator.vibrate)navigator.vibrate([25,35,55]);}catch(e){}
+  setTimeout(function(){var b=document.getElementById("saleBurst");if(b)b.remove();},2200);
   if(saleTick)clearInterval(saleTick);
   var n=0;
   saleTick=setInterval(function(){
