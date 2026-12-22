@@ -104,7 +104,7 @@ function applyLangToNodes(){
 var C=window.FP_CONTENT||{},tests=C.tests||[],app=document.getElementById("view"),root=document.getElementById("modalRoot"),KEY="fluentpath.local.v3";
 function fresh(){return {profile:null,settings:{theme:"light",accent:"sage",dailyGoal:20,reminders:false,reminderTime:"19:00"},attempts:[],drafts:{},vocab:[],plan:{target:"",date:"",days:[]},memo:{}};}
 function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x){var o=JSON.parse(localStorage.getItem("fluentpath.local.v2")||"null");x=fresh();if(o){x.profile=o.profile||null;x.attempts=(o.attempts||[]).filter(function(a){return a.skill&&a.estimatedBand;});}}x=x||fresh();x.settings=Object.assign({theme:"light"},x.settings||{});x.attempts=Array.isArray(x.attempts)?x.attempts:[];x.drafts=x.drafts||{};x.vocab=Array.isArray(x.vocab)?x.vocab:[];x.plan=x.plan||{target:"",date:"",days:[]};x.memo=x.memo||{};return x;}catch(e){return fresh();}}
-var S=load(),page="home",run=null,server=false,csrf="",account="",admin=false,ai=false,wp=null,wf="task1",wq="",wcat="All",ci=0,mode="cue",fullStep=0,cq="",ccat="All",rec=null,stream=null,parts=[],blob=null,blobUrl="",recSec=0,lastTranscript="",recog=null,examTick,recTick,writeInt=null,writeLeft=0,authKind="login",mockFilter="All",game=null,gameTick=null,pricingTick=null,pendingPhoto=null,audioSeqN=0,audioMidTimer=null,audioPreTimer=null;
+var S=load(),page="home",run=null,server=false,csrf="",account="",admin=false,ai=false,wp=null,wf="task1",wq="",wcat="All",ci=0,mode="cue",fullStep=0,cq="",ccat="All",rec=null,stream=null,parts=[],blob=null,blobUrl="",recSec=0,lastTranscript="",recog=null,examTick,recTick,writeInt=null,writeLeft=0,authKind="login",mockFilter="All",game=null,gameTick=null,pricingTick=null,planLoadTick=null,saleTick=null,pendingPhoto=null,audioSeqN=0,audioMidTimer=null,audioPreTimer=null;
 function nextInterval(level){ var levels=[1,3,7,14,30]; return levels[Math.min(level,levels.length-1)]||1; }
 function reviewWord(id,grade){ var w=S.vocab.find(function(x){return x.id===id;}); if(!w)return; var now=Date.now(); if(grade===1){ w.level=Math.min(w.level+1,5); }else{ w.level=Math.max(w.level-1,0); } w.nextReview=now+nextInterval(w.level)*86400000; w.lastReview=now; save(); }
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -133,7 +133,7 @@ async function serverAvailable(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(server&&csrf){clearTimeout(saveT);saveT=setTimeout(function(){serverFetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(S)}).then(function(r){if(!r.ok)throw new Error("sync");}).catch(function(){toast("Saved locally; sync will retry later.");});},400);}}
 function flushSave(){if(!(server&&csrf))return Promise.resolve(true);clearTimeout(saveT);return serverFetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(S)}).then(function(r){return r.ok;}).catch(function(){return false;});}
-function nav(p){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(writeInt);clearInterval(recTick);clearInterval(pricingTick);if(rec&&rec.state==="recording")stopRec();location.hash=p;render();}
+function nav(p){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(writeInt);clearInterval(recTick);clearInterval(pricingTick);clearInterval(planLoadTick);clearInterval(saleTick);if(rec&&rec.state==="recording")stopRec();location.hash=p;render();}
 function modal(t,h){root.innerHTML='<div class="modal-backdrop" data-action="close"><section class="modal"><button class="modal-x" data-action="close" aria-label="Close">×</button><p class="eyebrow">FLUENTPATH</p><h2>'+esc(t)+'</h2><div class="modal-body">'+h+'</div></section></div>';}
 function heading(k,t,s,x){return '<div class="page-heading"><div><span class="eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
 function latest(s){return S.attempts.filter(function(a){return a.skill===s&&Number.isFinite(Number(a.estimatedBand));}).sort(function(a,b){return new Date(b.date)-new Date(a.date);})[0]||null;}
@@ -420,7 +420,7 @@ function wheel(){
   try{localStorage.setItem('fp.stage','wheel');}catch(e){}
   var segs=[["20%",22.5],["50%",67.5],["30%",112.5],["100%",157.5],["20%",202.5],["50%",247.5],["30%",292.5],["100%",337.5]]
     .map(function(x){return '<span class="wheel-seg '+(x[0]==="100%"?"wheel-seg-win":"")+'" style="transform:rotate('+x[1]+'deg) translateY(-92px) rotate(-'+x[1]+'deg)">'+x[0]+'</span>';}).join('');
-  app.innerHTML='<section class="wheel-page"><div class="wheel-card"><div class="wheel-head"><span class="wheel-kicker">Alioth · Новогоднее предложение</span><h2>Крутите барабан удачи 🎡</h2><p>На вашем пути скидки 20%, 50%, 30% и 100% — призовой сектор всегда ваш</p></div><div class="wheel-wrap"><div class="wheel" id="wheel">'+segs+'<span class="wheel-hub">ALIOTH</span></div><div class="wheel-pointer"></div></div><button class="btn btn-primary btn-wide" id="wheelSpin" style="margin-top:18px">Крутить барабан</button><p class="wheel-fine">Без скрытых условий · результат фиксируется сразу</p></div><div class="wheel-result" id="wheelResult" hidden></div></section>';
+  app.innerHTML='<section class="wheel-page"><div class="wheel-card"><div class="wheel-head"><span class="quiz-kicker">Alioth · Ваш результат</span><h2>Крутите барабан</h2><p>Скидки 20%, 50%, 30% и 100% — ваш приз уже ждёт</p></div><div class="wheel-wrap" id="wheelWrap"><div class="wheel" id="wheel">'+segs+'<span class="wheel-hub">ALIOTH</span></div><div class="wheel-pointer"></div></div><button class="btn btn-primary btn-wide" id="wheelSpin" style="margin-top:20px">Крутить барабан</button></div></section>';
   document.getElementById("wheelSpin").onclick=spinWheel;
 }
 var wheelSpinning=false;
@@ -429,11 +429,13 @@ function spinWheel(){
   wheelSpinning=true;
   var btn=document.getElementById("wheelSpin");
   btn.disabled=true;btn.textContent="Крутится…";
+  var wrap=document.getElementById("wheelWrap");
+  if(wrap)wrap.classList.add("spinning");
   var wheel=document.getElementById("wheel");
   var deg=360*6+22.5; /* pointer stops in the 100% sector */
-  wheel.style.transition="transform 4.5s cubic-bezier(.15,1.15,.4,1)";
+  wheel.style.transition="transform 4.2s cubic-bezier(.12,1.08,.32,1)";
   wheel.style.transform="rotate("+deg+"deg)";
-  setTimeout(function(){showSale();},4600);
+  setTimeout(function(){if(wrap)wrap.classList.remove("spinning");showSale();},4300);
 }
 function showSale(){
   document.body.classList.add("in-funnel");
@@ -441,13 +443,38 @@ function showSale(){
   var P=S.profile||{};
   var name=QUIZ_ANS[0]||P.name||"Участник";
   var target=QUIZ_ANS[3]||P.target||"7.0";
-  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-head"><span class="sale-kicker">Alioth · Ваш результат</span><h1>Скидка 100%, '+esc(name)+'!</h1><p>Полный доступ к Alioth — 0 сум. Ниже — ваш персональный маршрут к банду '+esc(target)+'.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230 000 сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge">✓ СКИДКА 100% · БЕСПЛАТНЫЙ ДОСТУП</div></div><div class="sale-features"><div><span class="sale-check">✓</span><div><b>Персональный план к банду '+esc(target)+'</b><p>Пошаговый маршрут, сохранён в профиле</p></div></div><div><span class="sale-check">✓</span><div><b>300 полноразмерных мок-тестов</b><p>Listening · Reading · Writing · Speaking</p></div></div><div><span class="sale-check">✓</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор по официальным критериям IELTS</p></div></div><div><span class="sale-check">✓</span><div><b>Гарантия результата</b><p>Прогресс и поддержка до нужного банда</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Показать мой персональный план →</button></div></div></section>';
+  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-head"><span class="sale-kicker">Alioth · Ваш результат</span><h1>Скидка <span id="salePct">0</span>%, '+esc(name)+'!</h1><p>Полный доступ к Alioth — 0 сум. Ниже — ваш персональный маршрут к банду '+esc(target)+'.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230 000 сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge"><span id="saleBadgePct">0</span>% СКИДКА · БЕСПЛАТНЫЙ ДОСТУП</div></div><div class="sale-features"><div><span class="sale-check">✓</span><div><b>Персональный план к банду '+esc(target)+'</b><p>Пошаговый маршрут, сохранён в профиле</p></div></div><div><span class="sale-check">✓</span><div><b>300 полноразмерных мок-тестов</b><p>Listening · Reading · Writing · Speaking</p></div></div><div><span class="sale-check">✓</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор по официальным критериям IELTS</p></div></div><div><span class="sale-check">✓</span><div><b>Гарантия результата</b><p>Прогресс и поддержка до нужного банда</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Показать мой персональный план →</button></div></div></section>';
+  if(saleTick)clearInterval(saleTick);
+  var n=0;
+  saleTick=setInterval(function(){
+    n=Math.min(100,n+5);
+    var a=document.getElementById("salePct"),b=document.getElementById("saleBadgePct");
+    if(a)a.textContent=n;if(b)b.textContent=n;
+    if(n>=100){clearInterval(saleTick);saleTick=null;}
+  },45);
 }
 function planLoading(){
   document.body.classList.add("in-funnel");
   try{localStorage.setItem('fp.stage','loading');}catch(e){}
-  app.innerHTML='<section class="plan-loading-page"><div class="plan-card"><div class="plan-head"><span class="plan-kicker">Alioth · Ваш персональный план</span><h2>Ваш план готовится…</h2><p>Сбиваем персональный маршрут к целевому банду. Подождите, это займёт пару секунд.</p></div><div class="plan-load"><div class="plan-spinner"></div></div></div></section>';
-  setTimeout(function(){planResult();},2200);
+  app.innerHTML='<section class="plan-loading-page"><div class="plan-card"><div class="plan-head"><span class="plan-kicker">Alioth · Ваш персональный план</span><h2>Ваш план готовится…</h2><p>Строим персональный маршрут к целевому банду</p></div><div class="plan-load"><div class="plan-meter"><div class="plan-meter-ring"></div><b id="planPct">1%</b></div><div class="plan-bar"><div class="plan-bar-fill" id="planBar" style="width:1%"></div></div><p class="plan-step" id="planStep">Анализируем ваш уровень…</p></div></div></section>';
+  if(planLoadTick)clearInterval(planLoadTick);
+  var pct=1;
+  function label(v){
+    if(v<25)return "Анализируем ваш уровень…";
+    if(v<50)return "Подбираем мок-тесты и задания…";
+    if(v<75)return "Строим недельный маршрут…";
+    if(v<100)return "Проверяем гарантию результата…";
+    return "План готов ✓";
+  }
+  planLoadTick=setInterval(function(){
+    pct++;
+    if(pct>100)pct=100;
+    var el=document.getElementById("planPct"),bar=document.getElementById("planBar"),st=document.getElementById("planStep");
+    if(el)el.textContent=pct+"%";
+    if(bar)bar.style.width=pct+"%";
+    if(st)st.textContent=label(pct);
+    if(pct>=100){clearInterval(planLoadTick);planLoadTick=null;setTimeout(function(){planResult();},250);}
+  },100);
 }
 function planResult(){
   document.body.classList.add("in-funnel");
@@ -1091,7 +1118,7 @@ document.addEventListener("submit",function(e){
 document.getElementById("themeToggle").onclick=function(){S.settings.theme=S.settings.theme==="dark"?"light":"dark";save();render();};
 document.getElementById("accountButton").onclick=accountModal;
 document.getElementById("sidebarToggle").onclick=function(){var x=document.body.classList.toggle("sidebar-collapsed");this.setAttribute("aria-expanded",String(!x));this.textContent=x?"›":"‹";};
-window.addEventListener("hashchange",function(){var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","quiz","plan","pricing","settings","admin"].indexOf(p)>=0){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(pricingTick);render();}});
+window.addEventListener("hashchange",function(){var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","quiz","plan","pricing","settings","admin"].indexOf(p)>=0){page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(pricingTick);clearInterval(planLoadTick);clearInterval(saleTick);render();}});
 function localUsers(){try{return JSON.parse(localStorage.getItem('fp.users')||'{}');}catch(e){return {};}}
 function saveLocalUsers(u){try{localStorage.setItem('fp.users',JSON.stringify(u));}catch(e){}}
 function currentLocalUser(){var em=localStorage.getItem('fp.session');if(!em)return null;var u=localUsers()[em];return u?Object.assign({email:em},u):null;}

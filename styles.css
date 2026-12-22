@@ -1957,3 +1957,50 @@ body.in-funnel .main-area,body.in-funnel .sidebar-collapsed .main-area{flex:1 1 
 .sale-features > div{display:flex;align-items:center;gap:14px;text-align:left}
 .sale-features > div > div{display:block;flex:1}
 .sale-features b,.sale-features p{text-align:left}
+
+/* v5: clean in-app wheel, animated result, 10s loading */
+@keyframes fpRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fpPop{0%{opacity:0;transform:scale(.84)}65%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes fpCheck{0%{opacity:0;transform:scale(.3) rotate(-25deg)}75%{transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes fpDraw{to{stroke-dashoffset:0}}
+@keyframes fpGlow{0%,100%{box-shadow:0 14px 44px rgba(124,58,237,.12)}50%{box-shadow:0 14px 54px rgba(255,77,77,.3)}}
+@keyframes fpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.quiz-card,.wheel-card,.sale-card,.plan-card{animation:fpRise .45s var(--ease-spring) both}
+.wheel-card{background:var(--surface);border:1px solid var(--border);color:var(--ink);box-shadow:var(--shadow-lg)}
+.wheel-card h2{color:var(--ink)}
+.wheel-card p{color:var(--muted)}
+.wheel-wrap{border:8px solid var(--surface);box-shadow:0 14px 44px rgba(124,58,237,.12);background:var(--surface-soft)}
+.wheel-wrap.spinning{animation:fpGlow 1.2s ease-in-out infinite}
+.wheel{background:conic-gradient(from 0deg,#f5f3ff 0deg 45deg,#fef2f2 45deg 90deg,#ecfeff 90deg 135deg,#ede9fe 135deg 180deg,#f5f3ff 180deg 225deg,#fef2f2 225deg 270deg,#ecfeff 270deg 315deg,#ede9fe 315deg 360deg);border:2px solid var(--border)}
+.wheel-seg{color:var(--ink);font-weight:800;text-shadow:none}
+.wheel-seg-win{color:#7c3aed;font-size:17px}
+.wheel-hub{background:var(--surface);border:3px solid #a855f7;color:#7c3aed}
+.wheel-pointer{border-bottom-color:#ff4d4d}
+.sale-card,.plan-card{animation:fpRise .55s var(--ease-spring) both}
+.sale-big{animation:fpPop .6s .2s both}
+.sale-head h1 #salePct{color:#7c3aed}
+.sale-features > div{animation:fpRise .5s both}
+.sale-features > div:nth-child(1){animation-delay:.35s}
+.sale-features > div:nth-child(2){animation-delay:.47s}
+.sale-features > div:nth-child(3){animation-delay:.59s}
+.sale-features > div:nth-child(4){animation-delay:.71s}
+.sale-check{animation:fpCheck .55s var(--ease-spring) both}
+.sale-features > div:nth-child(1) .sale-check{animation-delay:.4s}
+.sale-features > div:nth-child(2) .sale-check{animation-delay:.52s}
+.sale-features > div:nth-child(3) .sale-check{animation-delay:.64s}
+.sale-features > div:nth-child(4) .sale-check{animation-delay:.76s}
+.sale-actions{animation:fpRise .5s .85s both}
+.plan-load{display:flex;flex-direction:column;align-items:center;gap:18px;padding:36px 10px 20px}
+.plan-meter{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}
+.plan-meter-ring{position:absolute;inset:0;border-radius:50%;border:5px solid var(--surface-soft);border-top-color:#ff4d4d;border-right-color:#a855f7;animation:planSpin .9s linear infinite}
+.plan-meter b{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.plan-bar{width:min(360px,100%);height:10px;border-radius:20px;background:var(--surface-soft);overflow:hidden;border:1px solid var(--border)}
+.plan-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#a855f7,#ff4d4d);transition:width .1s linear}
+.plan-step{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+.plan-curve path{stroke-dasharray:900;stroke-dashoffset:900;animation:fpDraw 1.3s .35s ease forwards}
+.plan-tl-item{animation:fpRise .45s both}
+.plan-tl-item:nth-child(1){animation-delay:.2s}
+.plan-tl-item:nth-child(2){animation-delay:.35s}
+.plan-tl-item:nth-child(3){animation-delay:.5s}
+.plan-tl-item:nth-child(4){animation-delay:.65s}
+@media(prefers-reduced-motion:reduce){.quiz-card,.wheel-card,.sale-card,.plan-card,.sale-big,.sale-features > div,.sale-check,.sale-actions,.plan-tl-item,.plan-curve path{animation:none!important;stroke-dashoffset:0!important}}
