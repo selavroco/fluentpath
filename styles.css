@@ -1921,3 +1921,8 @@ body.theme-dark .admin-session{background:#16263f}
 .pf-note{font-size:11px;color:var(--muted);text-align:center}
 .btn-wide{width:100%}
 @media(max-width:640px){.quiz-card,.plan-card{padding:18px}.pricing-cards{grid-template-columns:1fr}}
+/* Funnel focus mode — hide app chrome while quiz / wheel / sale / plan / pricing is shown */
+body.in-funnel .sidebar,body.in-funnel .topbar,body.in-funnel .mobile-nav,body.in-funnel .mobile-sheet,body.in-funnel .mobile-sheet-backdrop{display:none!important}
+body.in-funnel .main-area,body.in-funnel .sidebar-collapsed .main-area{margin-left:0!important;padding-bottom:0}
+body.in-funnel .view{max-width:100%}
+.wheel-head{margin-bottom:4px}
