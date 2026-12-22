@@ -186,8 +186,7 @@ function home(){
   var last=a?'<div class="latest-result"><div class="result-stamp">'+esc(a.skill.charAt(0))+'</div><div class="latest-copy"><span>LAST PRACTICE · '+date(a.date)+'</span><b>'+esc(a.title)+'</b><small>'+esc(a.skill)+(a.rawScore!=null?" · "+a.rawScore+" / 40 correct":"")+'</small></div><strong class="latest-band">'+Number(a.estimatedBand).toFixed(1)+'</strong></div>'
     :'<div class="empty-latest"><span>✦</span><div><b>'+t('home.progressStarts')+'</b><small>'+t('home.completePractice')+'</small></div></div>';
   var nyEyebrow=new Date().getMonth()===11?'<span class="focus-kicker ny-eyebrow">✦ NEW YEAR EDITION ✦</span><span class="focus-kicker">'+t('home.kicker')+'</span>':'<span class="focus-kicker">'+t('home.kicker')+'</span>';
-  var nySale='<div class="ny-sale-banner"><span>🎄 НОВОГОДНЯЯ РАСПРОДАЖА</span><b>Полный доступ к Alioth · 0 сум</b><span>Скидка 100% · SALE · Успей до Нового года ✦</span></div>';
-  app.innerHTML='<section class="home-hero">'+nySale+'<div class="focus-copy">'+nyEyebrow+'<h1>'+t('home.title')+'</h1><p>'+t('home.desc')+'</p><div class="focus-actions"><button class="btn btn-contrast" data-page="mocks">'+t('home.explore')+'</button><button class="btn btn-glass" data-page="writing">'+t('home.writing')+'</button><button class="btn btn-primary" data-action="my-plan">Персональный план →</button></div><div class="hero-foot"><span>'+(n==="there"?t('home.littleProgress'):t('home.welcomeBack').replace("{name}",n))+'</span><span>'+t('home.freePractice')+'</span><span class="ny-countdown">✦ '+nyCountdownText()+'</span></div></div>' +'<div class="focus-score-orb" data-page="profile" role="button" tabindex="0" title="Set your target"><div class="orb-ring"></div><span class="orb-caption">'+t('home.yourTarget')+'</span><strong>'+esc(target)+'</strong><span class="orb-sub">'+t('home.ieltsBand')+'</span><div class="orb-target">'+(target==="—"?L("Set your target →","Укажите цель →"):t('home.everyStep'))+'</div></div></section>'
+  app.innerHTML='<section class="home-hero">'+'<div class="focus-copy">'+nyEyebrow+'<h1>'+t('home.title')+'</h1><p>'+t('home.desc')+'</p><div class="focus-actions"><button class="btn btn-contrast" data-page="mocks">'+t('home.explore')+'</button><button class="btn btn-glass" data-page="writing">'+t('home.writing')+'</button><button class="btn btn-primary" data-action="my-plan">Персональный план →</button></div><div class="hero-foot"><span>'+(n==="there"?t('home.littleProgress'):t('home.welcomeBack').replace("{name}",n))+'</span><span>'+t('home.freePractice')+'</span><span class="ny-countdown">✦ '+nyCountdownText()+'</span></div></div>' +'<div class="focus-score-orb" data-page="profile" role="button" tabindex="0" title="Set your target"><div class="orb-ring"></div><span class="orb-caption">'+t('home.yourTarget')+'</span><strong>'+esc(target)+'</strong><span class="orb-sub">'+t('home.ieltsBand')+'</span><div class="orb-target">'+(target==="—"?L("Set your target →","Укажите цель →"):t('home.everyStep'))+'</div></div></section>'
   +'<div class="dashboard-meta"><div><span class="eyebrow">'+greeting(n)+'</span><h2>'+t('home.oneStep')+'</h2></div><button class="btn btn-outline" data-page="profile">'+t('profile.saveProfile')+'</button></div>'
   +'<section class="skill-deck"><div class="section-head"><div><span class="eyebrow">'+t('home.fourSkills')+'</span><h2>'+t('home.practiceSkills')+'</h2></div><button class="link-button" data-page="results">'+t('home.seeProgress')+'</button></div><div class="skill-deck-grid">'+deck+'</div></section>'
   +'<section class="dashboard-grid"><div class="daily-panel surface"><div class="section-head"><div><span class="eyebrow">'+t('home.todayPath')+'</span><h2>'+t('home.sessionTitle')+'</h2></div><span class="day-chip">20 MIN</span></div><div class="path-step"><span class="step-index">01</span><div><b>'+t('home.chooseSkill')+'</b><small>'+t('home.stepOneSub')+'</small></div><i>→</i></div><div class="path-step"><span class="step-index">02</span><div><b>'+t('home.reviewAnswers')+'</b><small>'+t('home.stepTwoSub')+'</small></div><i>→</i></div><div class="path-step"><span class="step-index">03</span><div><b>'+t('home.stepThree')+'</b><small>'+t('home.stepThreeSub')+'</small></div><i>→</i></div><button class="btn btn-primary full-width" data-page="mocks">'+t('home.startPractice')+'</button></div>'
@@ -358,13 +357,14 @@ function aiWritingOnline(text){
 }
 function getPrompt(id){return C.writingPrompts.find(function(p){return p.id===id;});}
 var QUIZ_QS=[
- {q:"Ваш email",opts:[]},
- {q:"Ваш текущий уровень IELTS?",opts:["Начальный (4.0–5.0)","Средний (5.5–6.5)","Продвинутый (7.0+)"]},
- {q:"Какой банд нужен для цели?",opts:["6.0","6.5","7.0","7.5+"]},
- {q:"Когда запланирован экзамен?",opts:["Через 2–4 недели","Через 1–2 месяца","Через 3+ месяца","Ещё не знаю"]},
- {q:"Какая секция сложнее всего?",opts:["Listening","Reading","Writing","Speaking"]},
- {q:"Сколько времени в день готовы заниматься?",opts:["До 30 мин","30–60 мин","1–2 часа","2+ часа"]},
- {q:"Цель сдачи?",opts:["Поступление в вуз","Иммиграция / работа","Саморазвитие","Другое"]}
+  {q:"Как к вам обращаться?",opts:[]},
+  {q:"Ваш email",opts:[]},
+  {q:"Ваш текущий уровень IELTS?",opts:["Начальный (4.0–5.0)","Средний (5.5–6.5)","Продвинутый (7.0+)"]},
+  {q:"Какой банд нужен для цели?",opts:["6.0","6.5","7.0","7.5+"]},
+  {q:"Когда запланирован экзамен?",opts:["Через 2–4 недели","Через 1–2 месяца","Через 3+ месяца","Ещё не знаю"]},
+  {q:"Какая секция сложнее всего?",opts:["Listening","Reading","Writing","Speaking"]},
+  {q:"Сколько времени в день готовы заниматься?",opts:["До 30 мин","30–60 мин","1–2 часа","2+ часа"]},
+  {q:"Цель сдачи?",opts:["Поступление в вуз","Иммиграция / работа","Саморазвитие","Другое"]}
 ];
 var QUIZ_STEP=0,QUIZ_ANS={},wheelTick=null;
 function quiz(){
@@ -375,14 +375,20 @@ function quiz(){
   var isLast=QUIZ_STEP===QUIZ_QS.length-1;
   var optsHtml="";
   if(q.opts.length){optsHtml=q.opts.map(function(o,i){return '<button class="quiz-opt" data-action="quiz-ans" data-index="'+i+'">'+esc(o)+'</button>';}).join("");}
-  else{optsHtml='<input id="quizEmail" type="email" placeholder="your@gmail.com" autocomplete="email" style="padding:12px;width:100%;border:1px solid var(--border);border-radius:10px;margin-top:6px">';}
+  else if(QUIZ_STEP===0){optsHtml='<input id="quizName" type="text" placeholder="Ваше имя" autocomplete="given-name" style="padding:14px;width:100%;border:1px solid var(--border);border-radius:12px;margin-top:6px">';}
+  else{optsHtml='<input id="quizEmail" type="email" placeholder="your@gmail.com" autocomplete="email" style="padding:14px;width:100%;border:1px solid var(--border);border-radius:12px;margin-top:6px">';}
   app.innerHTML='<section class="quiz-page"><div class="quiz-card"><div class="quiz-head"><span class="quiz-kicker">Alioth · Персональный план</span><h2>'+q.q+'</h2><div class="quiz-prog"><div class="quiz-prog-bar" style="width:'+prog+'%"></div></div><span class="quiz-num">Шаг '+(QUIZ_STEP+1)+' из '+QUIZ_QS.length+'</span></div><div class="quiz-body">'+optsHtml+'</div><div class="quiz-foot"><button class="btn btn-primary btn-wide" data-action="quiz-next">'+(isLast?'Крутить барабан →':'Далее →')+'</button></div></div></section>';
 }
 function quizNext(){
-  if(QUIZ_QS[QUIZ_STEP].opts.length){
+  var q=QUIZ_QS[QUIZ_STEP];
+  if(q.opts.length){
     var sel=document.querySelector('.quiz-opt.selected');
     if(!sel){toast("Выберите вариант");return;}
     QUIZ_ANS[QUIZ_STEP]=sel.textContent.trim();
+  }else if(QUIZ_STEP===0){
+    var nm=document.getElementById("quizName");
+    if(!nm||(nm.value||"").trim().length<2){toast("Введите имя, как к вам обращаться");return;}
+    QUIZ_ANS[QUIZ_STEP]=nm.value.trim();
   }else{
     var e=document.getElementById("quizEmail");
     if(!e||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value||"")){toast("Введите корректный email");return;}
@@ -400,11 +406,11 @@ function quizAns(i){
 function saveProfile(){
   try{
     S.profile=S.profile||{};
-    S.profile.email=QUIZ_ANS[0]||"";
-    S.profile.name=QUIZ_ANS[0]?QUIZ_ANS[0].split("@")[0]:"Участник";
-    S.profile.target=QUIZ_ANS[2]||"7.0";
-    S.profile.level=QUIZ_ANS[1]||"";
-    S.profile.goal=QUIZ_ANS[6]||"";
+    S.profile.name=QUIZ_ANS[0]||"Участник";
+    S.profile.email=QUIZ_ANS[1]||"";
+    S.profile.level=QUIZ_ANS[2]||"";
+    S.profile.target=QUIZ_ANS[3]||"7.0";
+    S.profile.goal=QUIZ_ANS[7]||"";
     save();
     localStorage.setItem('fp.quizDone','1');
   }catch(e){}
@@ -412,7 +418,9 @@ function saveProfile(){
 function wheel(){
   document.body.classList.add("in-funnel");
   try{localStorage.setItem('fp.stage','wheel');}catch(e){}
-  app.innerHTML='<section class="wheel-page"><div class="wheel-card"><div class="wheel-head"><span class="wheel-kicker">Alioth · Ваш подарок</span><h2>Крутите барабан удачи 🎡</h2><p>Узнайте свою скидку к Новому году</p></div><div class="wheel-wrap"><div class="wheel" id="wheel"></div><div class="wheel-pointer"></div></div><button class="btn btn-primary btn-wide" id="wheelSpin" style="margin-top:14px">Крутить барабан</button></div><div class="wheel-result" id="wheelResult" hidden></div></section>';
+  var segs=[["20%",22.5],["50%",67.5],["30%",112.5],["100%",157.5],["20%",202.5],["50%",247.5],["30%",292.5],["100%",337.5]]
+    .map(function(x){return '<span class="wheel-seg '+(x[0]==="100%"?"wheel-seg-win":"")+'" style="transform:rotate('+x[1]+'deg) translateY(-92px) rotate(-'+x[1]+'deg)">'+x[0]+'</span>';}).join('');
+  app.innerHTML='<section class="wheel-page"><div class="wheel-card"><div class="wheel-head"><span class="wheel-kicker">Alioth · Новогоднее предложение</span><h2>Крутите барабан удачи 🎡</h2><p>На вашем пути скидки 20%, 50%, 30% и 100% — призовой сектор всегда ваш</p></div><div class="wheel-wrap"><div class="wheel" id="wheel">'+segs+'<span class="wheel-hub">ALIOTH</span></div><div class="wheel-pointer"></div></div><button class="btn btn-primary btn-wide" id="wheelSpin" style="margin-top:18px">Крутить барабан</button><p class="wheel-fine">Без скрытых условий · результат фиксируется сразу</p></div><div class="wheel-result" id="wheelResult" hidden></div></section>';
   document.getElementById("wheelSpin").onclick=spinWheel;
 }
 var wheelSpinning=false;
@@ -422,7 +430,7 @@ function spinWheel(){
   var btn=document.getElementById("wheelSpin");
   btn.disabled=true;btn.textContent="Крутится…";
   var wheel=document.getElementById("wheel");
-  var deg=360*6+(Math.random()*360);
+  var deg=360*6+22.5; /* pointer stops in the 100% sector */
   wheel.style.transition="transform 4.5s cubic-bezier(.15,1.15,.4,1)";
   wheel.style.transform="rotate("+deg+"deg)";
   setTimeout(function(){showSale();},4600);
@@ -431,10 +439,9 @@ function showSale(){
   document.body.classList.add("in-funnel");
   try{localStorage.setItem('fp.stage','sale');}catch(e){}
   var P=S.profile||{};
-  var email=QUIZ_ANS[0]||P.email||"";
-  var name=email?email.split("@")[0]:(P.name||"Участник");
-  var target=QUIZ_ANS[2]||P.target||"7.0";
-  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-head"><span class="sale-kicker">Alioth · Подготовка к IELTS</span><h1>Скидка 100%, '+name+'!</h1><p>Полный доступ к Alioth — 0 сум. Теперь покажем ваш персональный план.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230K сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge">🎉 СКИДКА 100% · SALE · БЕСПЛАТНО</div></div><div class="sale-features"><div><span>✓</span><div><b>Персональный план к банду '+target+'</b><p>Сохранен в профиле</p></div></div><div><span>✓</span><div><b>300 мок-тестов</b><p>Все секции IELTS</p></div></div><div><span>✓</span><div><b>АИ-проверка Writing/Speaking</b><p>Разбор ошибок по критериям</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Показать мой план →</button></div></div></section>';
+  var name=QUIZ_ANS[0]||P.name||"Участник";
+  var target=QUIZ_ANS[3]||P.target||"7.0";
+  app.innerHTML='<section class="sale-page"><div class="sale-card"><div class="sale-head"><span class="sale-kicker">Alioth · Ваш результат</span><h1>Скидка 100%, '+esc(name)+'!</h1><p>Полный доступ к Alioth — 0 сум. Ниже — ваш персональный маршрут к банду '+esc(target)+'.</p></div><div class="sale-big"><div class="sale-price"><span class="sale-old">230 000 сум</span><b class="sale-new">0 сум</b></div><div class="sale-badge">✓ СКИДКА 100% · БЕСПЛАТНЫЙ ДОСТУП</div></div><div class="sale-features"><div><span class="sale-check">✓</span><div><b>Персональный план к банду '+esc(target)+'</b><p>Пошаговый маршрут, сохранён в профиле</p></div></div><div><span class="sale-check">✓</span><div><b>300 полноразмерных мок-тестов</b><p>Listening · Reading · Writing · Speaking</p></div></div><div><span class="sale-check">✓</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор по официальным критериям IELTS</p></div></div><div><span class="sale-check">✓</span><div><b>Гарантия результата</b><p>Прогресс и поддержка до нужного банда</p></div></div></div><div class="sale-actions"><button class="btn btn-primary btn-wide" data-action="sale-enter">Показать мой персональный план →</button></div></div></section>';
 }
 function planLoading(){
   document.body.classList.add("in-funnel");
@@ -446,12 +453,11 @@ function planResult(){
   document.body.classList.add("in-funnel");
   try{localStorage.setItem('fp.funnel','v2');localStorage.removeItem('fp.stage');localStorage.removeItem('fp.quizState');}catch(e){}
   var P=S.profile||{};
-  var email=QUIZ_ANS[0]||P.email||"";
-  var name=email?email.split("@")[0]:(P.name||"Участник");
-  var target=QUIZ_ANS[2]||P.target||"7.0";
-  var level=QUIZ_ANS[1]||P.level||"Средний";
-  var when=QUIZ_ANS[3]||"Ещё не знаю";
-  var goal=QUIZ_ANS[6]||P.goal||"Саморазвитие";
+  var name=QUIZ_ANS[0]||P.name||"Участник";
+  var target=QUIZ_ANS[3]||P.target||"7.0";
+  var level=QUIZ_ANS[2]||P.level||"Средний";
+  var when=QUIZ_ANS[4]||"Ещё не знаю";
+  var goal=QUIZ_ANS[7]||P.goal||"Саморазвитие";
   var weeks=when.indexOf("2–4")>=0?4:(when.indexOf("1–2")>=0?8:12);
   app.innerHTML='<section class="plan-page"><div class="plan-card"><div class="plan-head"><span class="plan-kicker">Alioth · Персональный план</span><h1>Ваш план готов, '+name+'!</h1><p>Целевой банд '+target+' · '+level+' · '+goal+'. Маршрут сохранен в профиле.</p></div><div class="plan-chart"><svg class="plan-curve" viewBox="0 0 700 300" preserveAspectRatio="none"><defs><linearGradient id="planGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ff4d4d"/></linearGradient></defs><path d="M 60 240 Q 220 220 420 100 T 640 40" fill="none" stroke="url(#planGrad)" stroke-width="5"/><circle cx="60" cy="240" r="6" fill="#fff"/><circle cx="420" cy="100" r="6" fill="#fff"/><circle cx="640" cy="40" r="6" fill="#fff"/><text x="34" y="262" font-size="12" fill="#64748b">'+level.charAt(0)+'.0</text><text x="406" y="122" font-size="12" fill="#64748b">'+target+'</text></svg></div><div class="plan-timeline"><div class="plan-tl-item"><div class="plan-tl-dot"></div><div><b>День 1</b><p>Определяем текущий уровень и сильные стороны.</p></div></div><div class="plan-tl-item"><div class="plan-tl-dot"></div><div><b>2 недели</b><p>Осваиваем структуру всех секции и ловакушки экзамена.</p></div></div><div class="plan-tl-item"><div class="plan-tl-dot plan-tl-active"></div><div><b>1 месяц</b><p>Закрываем пробелы и отрабатываем стратегию решения.</p></div></div><div class="plan-tl-item"><div class="plan-tl-dot"></div><div><b>'+weeks+' недели</b><p>Финальная подготовка к экзамену.</p></div></div></div><div class="plan-includes"><h3>Что входит в план:</h3><div class="plan-inc-grid"><div class="plan-inc"><span class="plan-inc-ico">👘</span><div><b>300 полноразмерных мок-тестов</b><p>Все секции — Listening, Reading, Writing, Speaking.</p></div></div><div class="plan-inc"><span class="plan-inc-ico">👑</span><div><b>Пошаговый план к целевому банду</b><p>Вы всегда знаете, что изучать дальше.</p></div></div><div class="plan-inc"><span class="plan-inc-ico">🦠</span><div><b>AI-проверка Writing и Speaking</b><p>Разбор ошибок по официальным критериям IELTS.</p></div></div></div></div><div class="plan-guarantee"><span class="plan-g-ico">✓</span><div><b>Гарантия результата</b><p>Если не будет прогресса — вернем деньги и оплатим пересдачу IELTS.</p></div></div><div class="plan-actions"><button class="btn btn-primary btn-wide" data-action="plan-get-access">Получить доступ к плану →</button><button class="btn btn-outline btn-wide" data-page="home">Вернуться дому</button></div></div></section>';
 }
@@ -1096,7 +1102,7 @@ function avatarInner(p){var lu=currentLocalUser();var ph=(lu&&lu.photo)||(p&&p.p
 function readPhotoFile(file){var rd=new FileReader();rd.onload=function(){var img=new Image();img.onload=function(){var max=256,sc=Math.min(1,max/Math.max(img.width||1,img.height||1)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round((img.width||1)*sc));cv.height=Math.max(1,Math.round((img.height||1)*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);var data=cv.toDataURL("image/jpeg",0.85);pendingPhoto=data;if(S.profile){S.profile.photo=data;save();}updateLocalUser({photo:data});var av=document.getElementById("profileAvatar");if(av)av.innerHTML='<img src="'+data+'" alt="">';chrome();var av2=document.getElementById("profileAvatar");if(av2)av2.innerHTML='<img src="'+data+'" alt="">';};img.src=String(rd.result||"");};rd.readAsDataURL(file);}
 function authGateHTML(mode){
   var create=mode!=="login";
-  return '<div class="modal-backdrop auth-gate"><section class="modal auth-gate-card"><img class="auth-logo-img" src="assets/alioth-logo.png" alt="Alioth logo"><p class="eyebrow">FLUENTPATH \u00b7 BY SELVARO</p><h2>'+L("Welcome to Alioth","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Alioth","Aliothga xush kelibsiz")+'</h2><p class="modal-lead">'+L("Create an account with your email and a password to save your personal plan, progress and results.","Создайте аккаунт с email и паролем — персональный план и прогресс сохранятся.","Email va parol bilan hisob yarating — shaxsiy reja va natijalar saqlanadi.")+'</p><div class="account-tabs"><button class="'+(create?"active":"")+'" data-action="auth-gate-mode" data-value="register">'+L("Create account","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442","Hisob yaratish")+'</button><button class="'+(!create?"active":"")+'" data-action="auth-gate-mode" data-value="login">'+L("Sign in","\u0412\u043e\u0439\u0442\u0438","Kirish")+'</button></div><form id="gateForm" data-mode="'+(create?"register":"login")+'"><label>Email<input name="email" type="email" required placeholder="you@gmail.com" value="'+esc(QUIZ_ANS[0]||(S.profile&&S.profile.email)||"")+'"></label><label>'+L("Password (min. 9 characters)","\u041f\u0430\u0440\u043e\u043b\u044c (\u043c\u0438\u043d. 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0438)","Parol (kamida 9 belgi)")+'<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="gateSubmit">'+(create?L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192"):L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"))+'</button></form><button type="button" class="link-button" data-action="close" style="display:block;margin:10px auto 0">← Назад</button></form><p class="fine-print">'+L("By selvaro \u00b7 Accounts and results are saved on the server.","By selvaro \u00b7 \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f \u043d\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435.","By selvaro \u00b7 Hisob va natijalar serverda saqlanadi.")+'</p></section></div>';
+  return '<div class="modal-backdrop auth-gate"><section class="modal auth-gate-card"><img class="auth-logo-img" src="assets/alioth-logo.png" alt="Alioth logo"><p class="eyebrow">FLUENTPATH \u00b7 BY SELVARO</p><h2>'+L("Welcome to Alioth","\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Alioth","Aliothga xush kelibsiz")+'</h2><p class="modal-lead">'+L("Create an account with your email and a password to save your personal plan, progress and results.","Создайте аккаунт с email и паролем — персональный план и прогресс сохранятся.","Email va parol bilan hisob yarating — shaxsiy reja va natijalar saqlanadi.")+'</p><div class="account-tabs"><button class="'+(create?"active":"")+'" data-action="auth-gate-mode" data-value="register">'+L("Create account","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442","Hisob yaratish")+'</button><button class="'+(!create?"active":"")+'" data-action="auth-gate-mode" data-value="login">'+L("Sign in","\u0412\u043e\u0439\u0442\u0438","Kirish")+'</button></div><form id="gateForm" data-mode="'+(create?"register":"login")+'"><label>Email<input name="email" type="email" required placeholder="you@gmail.com" value="'+esc(QUIZ_ANS[1]||(S.profile&&S.profile.email)||"")+'"></label><label>'+L("Password (min. 9 characters)","\u041f\u0430\u0440\u043e\u043b\u044c (\u043c\u0438\u043d. 9 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0438)","Parol (kamida 9 belgi)")+'<input name="password" type="password" minlength="9" required></label><button class="btn btn-primary full-width" id="gateSubmit">'+(create?L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192"):L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"))+'</button></form><button type="button" class="link-button" data-action="close" style="display:block;margin:10px auto 0">← Назад</button></form><p class="fine-print">'+L("By selvaro \u00b7 Accounts and results are saved on the server.","By selvaro \u00b7 \u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044e\u0442\u0441\u044f \u043d\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435.","By selvaro \u00b7 Hisob va natijalar serverda saqlanadi.")+'</p></section></div>';
 }
 function showAuthGate(mode){root.innerHTML=authGateHTML(mode||"register");}
 function renderGateMode(m){var f=document.getElementById("gateForm");if(f)f.dataset.mode=m;var b=document.getElementById("gateSubmit");if(b)b.textContent=m==="login"?L("Sign in \u2192","\u0412\u043e\u0439\u0442\u0438 \u2192","Kirish \u2192"):L("Create account \u2192","\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u2192","Hisob yaratish \u2192");document.querySelectorAll(".account-tabs button").forEach(function(x){x.classList.toggle("active",x.dataset.value===m);});}

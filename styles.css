@@ -1926,3 +1926,34 @@ body.in-funnel .sidebar,body.in-funnel .topbar,body.in-funnel .mobile-nav,body.i
 body.in-funnel .main-area,body.in-funnel .sidebar-collapsed .main-area{margin-left:0!important;padding-bottom:0}
 body.in-funnel .view{max-width:100%}
 .wheel-head{margin-bottom:4px}
+
+/* Funnel v4: centered, obvious selection, serious wheel & big checks */
+.quiz-card,.plan-card{text-align:center}
+.quiz-head{text-align:center}
+.quiz-prog{margin-left:auto;margin-right:auto}
+.quiz-body input{text-align:center}
+.quiz-opt{display:flex;align-items:center;justify-content:center;min-height:54px;cursor:pointer;text-align:center}
+.quiz-opt:active{transform:scale(.985)}
+.quiz-opt.selected{border:2px solid #7c3aed;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 10px 26px rgba(124,58,237,.3)}
+.quiz-opt.selected::after{content:"✓";margin-left:10px;font-size:17px;font-weight:900}
+.quiz-foot{justify-content:center}
+.wheel-card{background:#0f172a;border:1px solid rgba(255,255,255,.1);color:#fff}
+.wheel-card h2,.sale-card h1{letter-spacing:-.6px}
+.wheel-card p{color:#cbd5e1}
+.wheel-wrap{border:8px solid #d4af37;background:#0b1220;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wheel{background:conic-gradient(from 0deg,#1e293b 0deg 45deg,#0f766e 45deg 90deg,#1d4ed8 90deg 135deg,#b45309 135deg 180deg,#1e293b 180deg 225deg,#0f766e 225deg 270deg,#1d4ed8 270deg 315deg,#b45309 315deg 360deg);border:none;position:relative}
+.wheel-seg{position:absolute;left:50%;top:50%;width:0;height:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap}
+.wheel-seg-win{color:#fde68a;font-size:17px}
+.wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:#0f172a;border:4px solid #d4af37;color:#d4af37;font-size:11px;font-weight:900;letter-spacing:1px;display:flex;align-items:center;justify-content:center;z-index:2}
+.wheel-fine{font-size:12px;margin-top:12px;color:#94a3b8}
+.sale-card{border:2px solid #16a34a;box-shadow:0 24px 70px rgba(22,163,74,.14)}
+.sale-badge{background:#dcfce7;border:2px solid #16a34a;color:#15803d;font-weight:900}
+.sale-new{color:#15803d}
+.sale-check{width:46px;height:46px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none;box-shadow:0 6px 16px rgba(22,163,74,.25)}
+.sale-features div{padding:14px 16px;border-radius:14px}
+.plan-timeline,.plan-inc-grid{text-align:left}
+@media(max-width:640px){.wheel-seg{font-size:12px}.wheel-seg-win{font-size:13px}.wheel-wrap{width:230px;height:230px}.wheel-seg{transform-origin:center}}
+body.in-funnel .main-area,body.in-funnel .sidebar-collapsed .main-area{flex:1 1 auto;width:100%}
+.sale-features > div{display:flex;align-items:center;gap:14px;text-align:left}
+.sale-features > div > div{display:block;flex:1}
+.sale-features b,.sale-features p{text-align:left}
