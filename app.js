@@ -1349,6 +1349,11 @@ async function init(){
       }
     }
   }catch(e){server=false;}
+  if(/[?&]start=1(?:&|$)/.test(location.search)){
+    try{localStorage.removeItem('fp.funnel');localStorage.removeItem('fp.stage');localStorage.removeItem('fp.quizState');}catch(e){}
+    QUIZ_STEP=0;QUIZ_ANS={};wheelSpinning=false;page="home";
+    try{history.replaceState(null,"",location.pathname+(location.hash||""));}catch(e){}
+  }
   var p=location.hash.slice(1);
   if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","quiz","pricing","settings","admin"].indexOf(p)>=0)page=p;
   render();
