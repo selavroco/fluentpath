@@ -1320,11 +1320,11 @@ function stopAudio(silent){
     });
   }
 }
-function aiHelp(){modal("Enable full AI feedback",'<p class="modal-lead">On this public site the built-in checker works instantly. For full AI feedback you can paste a personal OpenAI key in Settings (stored only in this browser), or run the local server with OPENAI_API_KEY=your-key.</p><div class="setup-steps"><code>OPENAI_API_KEY=your-key</code><p>PowerShell: $env:OPENAI_API_KEY="your-key"; node server.js</p></div>');}
+function aiHelp(){modal("Enable full AI feedback",'<p class="modal-lead">On this public site the built-in checker works instantly. For full AI feedback you can paste a personal OpenAI key in Settings (stored only in this browser), or run the local server with OPENAI_API_KEY=your-key — this also unlocks the natural neural human voice for the AI Speaking examiner.</p><div class="setup-steps"><code>OPENAI_API_KEY=your-key</code><p>PowerShell: $env:OPENAI_API_KEY="your-key"; node server.js</p></div>');}
 function bandRaw(n){var t=[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];for(var i=0;i<t.length;i++)if(n>=t[i][0])return t[i][1];return 1;}
 
 /* ================= AI ASSISTANT + NATURAL VOICE ================= */
-var VOICE_RANK=["Microsoft Aria Online (Natural)","Microsoft Sonia Online (Natural)","Microsoft Libby Online (Natural)","Microsoft Ryan Online (Natural)","Google UK English Female","Google UK English Male","Samantha","Daniel","Serena","Karen","Moira","Tessa","Alex"];
+var VOICE_RANK=["Microsoft Aria Online (Natural)","Microsoft Sonia Online (Natural)","Microsoft Libby Online (Natural)","Microsoft Ryan Online (Natural)","Microsoft Guy Online (Natural)","Google UK English Female","Google UK English Male","Samantha","Daniel","Serena","Karen","Moira","Tessa","Alex"];
 var aiVoice=null,aiVoiceList=[],aiOpen=false,aiVoiceOn=false,aiBusy=false,aiChat=[],examinerState=null,aiAssistantReady=false;
 try{aiChat=JSON.parse(localStorage.getItem('fp.aiChat')||'[]');if(!Array.isArray(aiChat))aiChat=[];}catch(e){aiChat=[];}
 try{aiVoiceOn=localStorage.getItem('fp.aiVoice')==='1';}catch(e){}
@@ -1339,7 +1339,7 @@ function refreshVoices(){
     for(var i=0;i<VOICE_RANK.length&&!aiVoice;i++){
       aiVoice=en.find(function(v){return v.name.toLowerCase().indexOf(VOICE_RANK[i].toLowerCase())>=0;})||null;
     }
-    if(!aiVoice)aiVoice=en.find(function(v){return /natural|google|premium|enhanced|neural/i.test(v.name);})||en.find(function(v){return /en-GB/i.test(v.lang);})||en[0]||null;
+    if(!aiVoice)aiVoice=en.find(function(v){return /natural|neural/i.test(v.name);})||en.find(function(v){return /google|premium|enhanced/i.test(v.name);})||en.find(function(v){return /en-GB/i.test(v.lang);})||en[0]||null;
   }
   return aiVoice;
 }
@@ -1353,11 +1353,44 @@ function pickVoiceFor(text){
   }
   return aiVoice;
 }
+var neuralAudio=null,neuralCache={};
+function stopAllVoice(){
+  if(neuralAudio){try{neuralAudio.pause();neuralAudio=null;}catch(e){}}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+}
+function neuralReady(){return Boolean(personalKey()||aiAssistantReady||ai);}
+async function neuralSpeak(text,force){
+  var key=personalKey();
+  if(!force&&!aiVoiceOn)return false;
+  if(!key&&!(aiAssistantReady||ai))return false;
+  var txt=String(text||'').trim();if(!txt)return false;
+  try{
+    var k=txt.slice(0,600),url=neuralCache[k],voice=/[а-яёА-ЯЁ]/.test(txt)?'nova':'onyx';
+    if(!url){
+      var resp;
+      if(key){
+        resp=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:voice,input:txt,response_format:'mp3',instructions:'Speak as a calm, friendly British IELTS examiner with natural human intonation and clear unhurried pacing.'})});
+      }else{
+        resp=await serverFetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,voice:voice})});
+      }
+      if(!resp.ok)return false;
+      var blob=await resp.blob();
+      if(!blob||blob.size<500)return false;
+      url=URL.createObjectURL(blob);neuralCache[k]=url;
+    }
+    if(window.speechSynthesis)speechSynthesis.cancel();
+    if(neuralAudio){try{neuralAudio.pause();}catch(e){}}
+    var a=new Audio(url);neuralAudio=a;
+    a.onended=function(){if(neuralAudio===a)neuralAudio=null;};
+    await a.play();
+    return true;
+  }catch(e){return false;}
+}
 function speakNatural(text,rate,force){
   if(!window.speechSynthesis||!text)return false;
   if(!force&&!aiVoiceOn)return false;
   try{
-    speechSynthesis.cancel();
+    stopAllVoice();
     var v=pickVoiceFor(text),u=new SpeechSynthesisUtterance(String(text));
     if(v)u.voice=v;
     u.lang=(v&&v.lang)||(/[а-яёА-ЯЁ]/.test(String(text))?"ru-RU":"en-GB");
@@ -1366,7 +1399,7 @@ function speakNatural(text,rate,force){
     return true;
   }catch(e){return false;}
 }
-function speakExaminer(text,rate){return speakNatural(text,rate||0.9,true);}
+function speakExaminer(text,rate){return neuralSpeak(text,true).then(function(ok){return ok?true:speakNatural(text,rate||0.9,true);});}
 function aiLocalReply(q){
   var t=String(q||"").toLowerCase();
   function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>=0)return true;return false;}
@@ -1418,7 +1451,7 @@ function aiSend(text){
     var typ=document.getElementById('aiTyping');if(typ)typ.remove();
     aiChat.push({role:'assistant',text:reply});aiChat=aiChat.slice(-30);
     try{localStorage.setItem('fp.aiChat',JSON.stringify(aiChat));}catch(e){}
-    aiRenderMsgs();speakNatural(reply);
+    aiRenderMsgs();if(aiVoiceOn){neuralSpeak(reply,false).then(function(ok){if(!ok)speakNatural(reply);});}
   }).catch(function(){aiBusy=false;var typ=document.getElementById('aiTyping');if(typ)typ.remove();});
 }
 function initAiDock(){
@@ -1448,7 +1481,7 @@ function initAiDock(){
     else if(window.speechSynthesis)speechSynthesis.cancel();
   }
   dock.querySelector('#aiCloseBtn').onclick=function(e){e.stopPropagation();toggle(false);};
-  dock.querySelector('#aiVoiceBtn').onclick=function(e){e.stopPropagation();aiVoiceOn=!aiVoiceOn;try{localStorage.setItem('fp.aiVoice',aiVoiceOn?'1':'0');}catch(err){}this.textContent=aiVoiceOn?'🔊':'🔇';if(aiVoiceOn)speakNatural('Голос включён',1);else if(window.speechSynthesis)speechSynthesis.cancel();};
+  dock.querySelector('#aiVoiceBtn').onclick=function(e){e.stopPropagation();aiVoiceOn=!aiVoiceOn;try{localStorage.setItem('fp.aiVoice',aiVoiceOn?'1':'0');}catch(err){}this.textContent=aiVoiceOn?'🔊':'🔇';if(aiVoiceOn)speakExaminer('Voice is on. Let us practise IELTS Speaking.',0.95);else stopAllVoice();};
   dock.querySelector('#aiClearBtn').onclick=function(e){e.stopPropagation();aiChat=[];try{localStorage.removeItem('fp.aiChat');}catch(err){}aiRenderMsgs();};
   dock.querySelector('#aiForm').onsubmit=function(e){e.preventDefault();var inp=dock.querySelector('#aiInput');aiSend(inp.value);inp.value='';};
   dock.querySelectorAll('.ai-quick button').forEach(function(b){b.onclick=function(){aiSend(b.dataset.q);};});
@@ -1525,7 +1558,7 @@ function aiExaminer(){
     var vOpts=enV.map(function(v){return '<option value="'+esc(v.voiceURI)+'" '+(aiVoice&&aiVoice.voiceURI===v.voiceURI?'selected':'')+'>'+esc(v.name)+'</option>';}).join('');
     var vRow='<div class="ex-voice-row"><label>Голос экзаменатора '+(vOpts?'<select id="exVoiceSelect">'+vOpts+'</select>':'<span id="exVoiceName">системный</span>')+'</label><button type="button" class="btn btn-outline btn-sm" data-action="ex-voice">🔊 Проверить</button></div>';
     modal('AI-экзаменатор · Speaking',
-      '<div class="examiner"><div class="ex-top"><span class="ex-chip">IELTS SPEAKING · ВОПРОС '+(examinerState.i+1)+' / '+qs.length+'</span>'+vRow+'</div>'
+      '<div class="examiner"><div class="ex-top"><span class="ex-chip">IELTS SPEAKING · ВОПРОС '+(examinerState.i+1)+' / '+qs.length+'</span>'+(neuralReady()?'<span class="ex-neural">🧠 ЖИВОЙ НЕЙРО-ГОЛОС</span>':'<span class="ex-neural ex-neural-off">🎙 ГОЛОС УСТРОЙСТВА</span>')+'</div>'+vRow+(neuralReady()?'':'<div class="ex-voice-hint">Живой человеческий голос включается по OpenAI-ключу:<div class="ex-key-row"><input id="exKey" type="password" placeholder="sk-…"><button type="button" class="btn btn-outline btn-sm" data-action="ex-save-key">Включить голос</button></div><span>или на сервере с OPENAI_API_KEY</span></div>')
       +fb
       +'<div class="ex-question"><span class="eyebrow">EXAMINER SAYS</span><h3>'+esc(q)+'</h3><button type="button" class="btn btn-outline btn-sm" data-action="ex-say">🔊 Повторить вопрос</button></div>'
       +'<div class="ex-answer"><textarea id="exInput" rows="3" placeholder="Ответьте голосом или напишите ответ…"></textarea><div class="ex-controls"><button type="button" class="btn btn-outline" id="exMicBtn" data-action="ex-mic">🎙 Ответить голосом</button><button type="button" class="btn btn-primary" data-action="ex-next">'+(examinerState.i===qs.length-1?'Завершить →':'Следующий вопрос →')+'</button></div><p class="ex-hint" id="exHint">Микрофон включается только по нажатию. Это тренировка, не официальная оценка IELTS.</p></div></div>');
@@ -1552,6 +1585,12 @@ function aiExaminer(){
     var b=e.target.closest('[data-action]');if(!b)return;
     var a=b.dataset.action;
     if(a==='ex-voice'){e.preventDefault();e.stopPropagation();refreshVoices();speakExaminer('Hello, I am your IELTS speaking examiner. Let us begin.',0.95);return;}
+    if(a==='ex-save-key'){
+      e.preventDefault();e.stopPropagation();
+      var ki=document.getElementById('exKey'),kv=ki?ki.value.trim():'';
+      if(!kv||kv.indexOf('sk-')!==0){toast('Вставьте корректный OpenAI-ключ (sk-…)');return;}
+      localStorage.setItem('fp.openaiKey',kv);toast('Нейро-голос включён ✓');aiExaminer();return;
+    }
     if(a==='ex-say'){e.preventDefault();e.stopPropagation();speakExaminer(qs[examinerState.i],0.9);return;}
     if(a==='ex-next'){e.preventDefault();e.stopPropagation();submit();return;}
     if(a==='ex-retry'){e.preventDefault();e.stopPropagation();aiExaminer();return;}
