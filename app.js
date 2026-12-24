@@ -1353,8 +1353,50 @@ function pickVoiceFor(text){
   }
   return aiVoice;
 }
-var neuralAudio=null,neuralCache={};
+var AI_VOICE_MAP={"Do you live in a house or an apartment?":{"f":"ai-examiner.mp3","s":0,"e":1.448},"What do you like most about your home?":{"f":"ai-examiner.mp3","s":1.478,"e":2.95},"Which room do you spend the most time in?":{"f":"ai-examiner.mp3","s":2.98,"e":4.489},"Would you like to move in the future?":{"f":"ai-examiner.mp3","s":4.519,"e":5.859},"Do you work or are you a student?":{"f":"ai-examiner.mp3","s":5.889,"e":7.277},"What do you enjoy most about your work or studies?":{"f":"ai-examiner.mp3","s":7.307,"e":9.164},"What would you like to learn next?":{"f":"ai-examiner.mp3","s":9.194,"e":10.51},"Is there anything you would change about your daily routine?":{"f":"ai-examiner.mp3","s":10.54,"e":12.385},"Where is your hometown?":{"f":"ai-examiner.mp3","s":12.415,"e":13.526},"What do you like about living there?":{"f":"ai-examiner.mp3","s":13.556,"e":14.824},"Has your hometown changed much?":{"f":"ai-examiner.mp3","s":14.854,"e":16.206},"Would you recommend it to visitors?":{"f":"ai-examiner.mp3","s":16.236,"e":17.552},"What do you usually do in your free time?":{"f":"ai-examiner.mp3","s":17.582,"e":19.259},"Do you prefer indoor or outdoor activities?":{"f":"ai-examiner.mp3","s":19.289,"e":21.05},"Did you have the same hobbies as a child?":{"f":"ai-examiner.mp3","s":21.08,"e":22.612},"Is there a new hobby you would like to try?":{"f":"ai-examiner.mp3","s":22.642,"e":24.222},"What kind of food do you enjoy?":{"f":"ai-examiner.mp3","s":24.252,"e":25.689},"Do you prefer cooking at home or eating out?":{"f":"ai-examiner.mp3","s":25.719,"e":27.395},"Have your eating habits changed in recent years?":{"f":"ai-examiner.mp3","s":27.425,"e":29.246},"Is there a dish from your country that visitors should try?":{"f":"ai-examiner.mp3","s":29.276,"e":31.217},"How often do you travel?":{"f":"ai-examiner.mp3","s":31.247,"e":32.443},"Do you prefer travelling alone or with other people?":{"f":"ai-examiner.mp3","s":32.473,"e":34.197},"What is the best way to travel in your city?":{"f":"ai-examiner.mp3","s":34.227,"e":35.904},"Where would you like to go next?":{"f":"ai-examiner.mp3","s":35.934,"e":37.202},"Do you think this is important for everyone?":{"f":"ai-examiner.mp3","s":37.232,"e":38.716},"How has this changed over time?":{"f":"ai-examiner.mp3","s":38.746,"e":40.278},"What role does technology play in this?":{"f":"ai-examiner.mp3","s":40.308,"e":41.913},"Describe what the skill is":{"f":"ai-examiner.mp3","s":41.943,"e":43.235},"Describe when and how you learned it":{"f":"ai-examiner.mp3","s":43.265,"e":44.737},"Describe who helped you":{"f":"ai-examiner.mp3","s":44.767,"e":45.963},"Describe explain why it is useful":{"f":"ai-examiner.mp3","s":45.993,"e":47.597},"Describe where you went":{"f":"ai-examiner.mp3","s":47.627,"e":48.799},"Describe how you travelled":{"f":"ai-examiner.mp3","s":48.829,"e":50.109},"Describe who you went with":{"f":"ai-examiner.mp3","s":50.139,"e":51.323},"Describe explain why it was memorable":{"f":"ai-examiner.mp3","s":51.353,"e":53.029},"Describe who the person is":{"f":"ai-examiner.mp3","s":53.059,"e":54.339},"Describe how you know them":{"f":"ai-examiner.mp3","s":54.369,"e":55.553},"Describe what they have achieved":{"f":"ai-examiner.mp3","s":55.583,"e":56.959},"Describe explain how they influenced you":{"f":"ai-examiner.mp3","s":56.989,"e":58.702},"Describe what it is":{"f":"ai-examiner.mp3","s":58.732,"e":59.88},"Describe when you started using it":{"f":"ai-examiner.mp3","s":59.91,"e":61.394},"Describe what you use it for":{"f":"ai-examiner.mp3","s":61.424,"e":62.824},"Describe where it is":{"f":"ai-examiner.mp3","s":62.854,"e":63.99},"Describe how often you go there":{"f":"ai-examiner.mp3","s":64.02,"e":65.348},"Describe what you do there":{"f":"ai-examiner.mp3","s":65.378,"e":66.562},"Describe explain why it helps you relax":{"f":"ai-examiner.mp3","s":66.592,"e":68.292},"Describe what you ate":{"f":"ai-examiner.mp3","s":68.322,"e":69.446},"Describe where you were":{"f":"ai-examiner.mp3","s":69.476,"e":70.648},"Describe who you were with":{"f":"ai-examiner.mp3","s":70.678,"e":71.886},"Describe explain why you remember it":{"f":"ai-examiner.mp3","s":71.916,"e":73.484},"Describe what the decision was":{"f":"ai-examiner.mp3","s":73.514,"e":74.866},"Describe when you made it":{"f":"ai-examiner.mp3","s":74.896,"e":76.104},"Describe who was involved":{"f":"ai-examiner.mp3","s":76.134,"e":77.426},"Describe explain why it was important":{"f":"ai-examiner.mp3","s":77.456,"e":79.121},"Describe how you found it":{"f":"ai-examiner.mp3","s":79.151,"e":80.418},"Describe how often you use it":{"f":"ai-examiner.mp3","s":80.448,"e":81.849},"Describe what people do there":{"f":"ai-examiner.mp3","s":81.879,"e":83.183},"Describe how it has changed":{"f":"ai-examiner.mp3","s":83.213,"e":84.541},"Describe explain why you like it":{"f":"ai-examiner.mp3","s":84.571,"e":86.055},"Describe who the teacher was":{"f":"ai-examiner.mp3","s":86.085,"e":87.377},"Describe what subject they taught":{"f":"ai-examiner.mp3","s":87.407,"e":88.879},"Describe what made them special":{"f":"ai-examiner.mp3","s":88.909,"e":90.237},"Describe explain how they affected you":{"f":"ai-examiner.mp3","s":90.267,"e":91.872},"Describe who you helped":{"f":"ai-examiner.mp3","s":91.902,"e":93.025},"Describe what the situation was":{"f":"ai-examiner.mp3","s":93.055,"e":94.516},"Describe what you did":{"f":"ai-examiner.mp3","s":94.546,"e":95.645},"Describe explain how you felt about it":{"f":"ai-examiner.mp3","s":95.675,"e":97.316},"Describe where you got it":{"f":"ai-examiner.mp3","s":97.346,"e":98.518},"Describe when you wear it":{"f":"ai-examiner.mp3","s":98.548,"e":99.767},"Good start! Try adding a reason and one example — that is what moves you from 6.0 to 7.0.":{"f":"ai-examiner.mp3","s":99.797,"e":104.106},"Nice answer. Watch your tense consistency and use a linker like \"in addition\" or \"however\".":{"f":"ai-examiner.mp3","s":104.136,"e":107.819},"Well developed! To sound more natural, use a couple of collocations instead of single words.":{"f":"ai-examiner.mp3","s":107.849,"e":111.305},"Strong response. In Part 3, give a general point first, then explain with a concrete example.":{"f":"ai-examiner.mp3","s":111.335,"e":115.223},"Great work — you kept speaking without long pauses. That is exactly what Fluency rewards.":{"f":"ai-examiner.mp3","s":115.253,"e":118.948},"Try to stretch this answer a little — two or three connected sentences with a reason will help your Fluency score.":{"f":"ai-examiner.mp3","s":118.978,"e":122.505},"Hello, I am your IELTS speaking examiner. Let us begin.":{"f":"ai-examiner.mp3","s":122.535,"e":125.462},"Nice to meet you. I will ask you a few IELTS Speaking questions.":{"f":"ai-examiner.mp3","s":125.492,"e":128.575},"Voice is on. Let us practise IELTS Speaking.":{"f":"ai-examiner.mp3","s":128.605,"e":131.219},"Чтобы выйти на 7.0, сфокусируйтесь на трёх вещах: 1) Writing Task 2 — чёткая структура и аргументы с примерами (без абстрактных общих фраз). 2) Speaking Part 2 и 3 — говорите 1,5–2 минуты без пауз, развивайте ответ причинами и примерами. 3) Reading — тайминг 60 минут на 3 текста, сначала вопросы, потом текст. Пройдите 2–3 полных мок-теста в разделе Mock tests и посмотрите, какая секция слабее.":{"f":"ai-assistant.mp3","s":0,"e":17.853},"Для Speaking 7.0+: отвечайте развёрнуто (не «yes/no»), добавляйте reason + example, используйте связки however, in addition, as a result. В Part 2 говорите по карточкам ровно 1–2 минуты, не заучивайте текст. Нажмите «AI-экзаменатор» в разделе Speaking — я задам вопросы голосом и помогу отработать ответы.":{"f":"ai-assistant.mp3","s":17.883,"e":31.037},"Writing Task 2: вступление с собственной позицией → 2 абзаца с тезисом, объяснением и примером → заключение. Цель 250+ слов за 40 минут. Task 1: overview (главный тренд) обязателен, 150+ слов за 20 минут. После отправки ответа встроенный проверщик или AI даст разбор по 4 критериям.":{"f":"ai-assistant.mp3","s":31.067,"e":43.908},"Listening: читайте вопросы до включения аудио, underlined keywords и синонимы, следите за исправлениями («actually», «but»). В Section 4 часто встречаются переформулировки. Прослушайте полную секцию на Alioth и разберите ошибки по номерам.":{"f":"ai-assistant.mp3","s":43.938,"e":53.714},"Reading: не читайте весь текст целиком — сначала прочитайте вопросы, найдите ключевые слова, затем сканируйте абзацы. На True/False/Not Given отличайте «не сказано» от «противоречит». Тайминг: 20 минут на каждый passage.":{"f":"ai-assistant.mp3","s":53.744,"e":64.639},"Учите лексику в контексте фраз, а не отдельными словами: «make a decision», «strong argument», «significant increase». Для 7.0 важны точные коллокации и синонимы к частым темам (education, technology, environment, health). Добавляйте новые слова в раздел Vocabulary и повторяйте по напоминаниям.":{"f":"ai-assistant.mp3","s":64.669,"e":76.789},"Оптимальный план: 2–4 недели при базе 5.5–6.0 или 8–12 недель при цели 7.0+. В день 60–90 минут: 20 мин Listening/Reading, 25 мин Writing или Speaking, 15 мин повторение лексики. Раз в неделю — один полный мок-тест с разбором ошибок.":{"f":"ai-assistant.mp3","s":76.819,"e":88.807},"Частые ошибки на 6.0–6.5: артикли (a/an/the), согласование времён в Narrative, conditional (if + would), предлоги (in/on/at), punctuation. Пишите короткие предложения точно, затем добавляйте сложные структуры — точность важнее длины.":{"f":"ai-assistant.mp3","s":88.837,"e":99.912},"Привет! Я Alioth AI — ваш помощник по IELTS. Спросите меня про ANY секцию, нужный банд, план подготовки или грамматику. Могу даже провести устную практику голосом 🎙":{"f":"ai-assistant.mp3","s":99.942,"e":107.687},"В разделе Speaking есть кнопка «AI-экзаменатор»: я задам вопросы настоящим естественным голосом, выслушаю ваш ответ и дам совет. Голос можно переключить кнопкой «Сменить голос» на самый приятный на вашем устройстве.":{"f":"ai-assistant.mp3","s":107.717,"e":116.064},"Хороший вопрос! По IELTS могу помочь с: • целевым бандом и планом подготовки, • Writing Task 1 / Task 2, • Speaking Part 1–3 (включая голосовую практику), • Listening, Reading и грамматикой. Напишите, какая секция или тема вас сейчас интересует — и если в Настройках вставить персональный OpenAI-ключ, я отвечу ещё подробнее.":{"f":"ai-assistant.mp3","s":116.094,"e":129.163}};
+var neuralAudio=null,neuralCache={},voiceSeq=[];
+function normVoiceKey(t){return String(t||'').replace(/\s+/g,' ').trim();}
+function voiceClip(t){
+  var k=normVoiceKey(t),m=AI_VOICE_MAP[k];
+  if(!m)return null;
+  var path=location.pathname.replace(/[^/]*$/,'')+'audio/'+m.f;
+  return {src:path,start:m.s,end:m.e,ms:Math.max(300,Math.round((m.e-m.s)*1000))};
+}
+function playVoiceClip(c,cb){
+  if(!c)return false;
+  stopAllVoice();
+  var a=new Audio(c.src);
+  var done=false;
+  function fin(){if(done)return;done=true;try{a.pause();}catch(e){}if(neuralAudio===a)neuralAudio=null;if(cb)cb();}
+  a.addEventListener('loadedmetadata',function(){try{a.currentTime=c.start;}catch(e){}});
+  a.addEventListener('timeupdate',function(){if(a.currentTime>=c.end)fin();});
+  a.addEventListener('ended',fin);
+  a.addEventListener('error',fin);
+  neuralAudio=a;
+  a.play().catch(fin);
+  return true;
+}
+function speakHuman(text,rate){
+  var c=voiceClip(text);
+  if(c)return playVoiceClip(c);
+  return speakExaminer(text,rate);
+}
+function speakHumanSequence(texts){
+  voiceSeq=[];
+  var list=(texts||[]).map(voiceClip).filter(Boolean);
+  if(!list.length)return false;
+  var i=0;
+  function next(){
+    if(i>=list.length)return;
+    var c=list[i++];
+    playVoiceClip(c,function(){voiceSeq=setTimeout(next,180);});
+  }
+  next();
+  return true;
+}
+
 function stopAllVoice(){
+  clearTimeout(voiceSeq);
   if(neuralAudio){try{neuralAudio.pause();neuralAudio=null;}catch(e){}}
   if(window.speechSynthesis)speechSynthesis.cancel();
 }
@@ -1399,7 +1441,7 @@ function speakNatural(text,rate,force){
     return true;
   }catch(e){return false;}
 }
-function speakExaminer(text,rate){return neuralSpeak(text,true).then(function(ok){return ok?true:speakNatural(text,rate||0.9,true);});}
+function speakExaminer(text,rate){var c=voiceClip(text);if(c)return Promise.resolve(playVoiceClip(c));return neuralSpeak(text,true).then(function(ok){return ok?true:speakNatural(text,rate||0.9,true);});}
 function aiLocalReply(q){
   var t=String(q||"").toLowerCase();
   function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>=0)return true;return false;}
@@ -1451,7 +1493,11 @@ function aiSend(text){
     var typ=document.getElementById('aiTyping');if(typ)typ.remove();
     aiChat.push({role:'assistant',text:reply});aiChat=aiChat.slice(-30);
     try{localStorage.setItem('fp.aiChat',JSON.stringify(aiChat));}catch(e){}
-    aiRenderMsgs();if(aiVoiceOn){neuralSpeak(reply,false).then(function(ok){if(!ok)speakNatural(reply);});}
+    aiRenderMsgs();if(aiVoiceOn){
+    var c=voiceClip(reply);
+    if(c)playVoiceClip(c);
+    else neuralSpeak(reply,false).then(function(ok){if(!ok)speakNatural(reply);});
+  }
   }).catch(function(){aiBusy=false;var typ=document.getElementById('aiTyping');if(typ)typ.remove();});
 }
 function initAiDock(){
@@ -1558,7 +1604,7 @@ function aiExaminer(){
     var vOpts=enV.map(function(v){return '<option value="'+esc(v.voiceURI)+'" '+(aiVoice&&aiVoice.voiceURI===v.voiceURI?'selected':'')+'>'+esc(v.name)+'</option>';}).join('');
     var vRow='<div class="ex-voice-row"><label>Голос экзаменатора '+(vOpts?'<select id="exVoiceSelect">'+vOpts+'</select>':'<span id="exVoiceName">системный</span>')+'</label><button type="button" class="btn btn-outline btn-sm" data-action="ex-voice">🔊 Проверить</button></div>';
     modal('AI-экзаменатор · Speaking',
-      '<div class="examiner"><div class="ex-top"><span class="ex-chip">IELTS SPEAKING · ВОПРОС '+(examinerState.i+1)+' / '+qs.length+'</span>'+(neuralReady()?'<span class="ex-neural">🧠 ЖИВОЙ НЕЙРО-ГОЛОС</span>':'<span class="ex-neural ex-neural-off">🎙 ГОЛОС УСТРОЙСТВА</span>')+'</div>'+vRow+(neuralReady()?'':'<div class="ex-voice-hint">Живой человеческий голос включается по OpenAI-ключу:<div class="ex-key-row"><input id="exKey" type="password" placeholder="sk-…"><button type="button" class="btn btn-outline btn-sm" data-action="ex-save-key">Включить голос</button></div><span>или на сервере с OPENAI_API_KEY</span></div>')
+      '<div class="examiner"><div class="ex-top"><span class="ex-chip">IELTS SPEAKING · ВОПРОС '+(examinerState.i+1)+' / '+qs.length+'</span>'+'<span class="ex-neural">🧠 ЖИВОЙ ГОЛОС · NEURAL</span></div>'+vRow+'<p class="ex-voice-hint">Тот же живой голос, что в Listening. Для озвучки произвольных AI-ответов можно добавить OpenAI-ключ:<div class="ex-key-row"><input id="exKey" type="password" placeholder="sk-…"><button type="button" class="btn btn-outline btn-sm" data-action="ex-save-key">Сохранить</button></div></p>'
       +fb
       +'<div class="ex-question"><span class="eyebrow">EXAMINER SAYS</span><h3>'+esc(q)+'</h3><button type="button" class="btn btn-outline btn-sm" data-action="ex-say">🔊 Повторить вопрос</button></div>'
       +'<div class="ex-answer"><textarea id="exInput" rows="3" placeholder="Ответьте голосом или напишите ответ…"></textarea><div class="ex-controls"><button type="button" class="btn btn-outline" id="exMicBtn" data-action="ex-mic">🎙 Ответить голосом</button><button type="button" class="btn btn-primary" data-action="ex-next">'+(examinerState.i===qs.length-1?'Завершить →':'Следующий вопрос →')+'</button></div><p class="ex-hint" id="exHint">Микрофон включается только по нажатию. Это тренировка, не официальная оценка IELTS.</p></div></div>');
@@ -1628,8 +1674,8 @@ document.addEventListener('click',function(e){
     var lines=(topic.slice(1)||[]).concat((cue.points||[]).map(function(p){return 'Describe '+p;}));
     refreshVoices();
     if(!aiVoice){toast('Голос браузера недоступен');return;}
-    speakExaminer(lines.slice(0,4).join(' '),0.9);
-    toast('Озвучиваю вопросы: '+aiVoice.name);
+    if(!speakHumanSequence(lines.slice(0,4))){speakExaminer(lines.slice(0,4).join(' '),0.9);}
+    toast('Озвучиваю вопросы живым голосом');
   }
 });
 
