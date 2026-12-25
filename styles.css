@@ -2022,7 +2022,7 @@ body.in-funnel .main-area,body.in-funnel .sidebar-collapsed .main-area{flex:1 1 
 .sale-confetti i{position:absolute;left:0;top:0;display:block;animation:fpConfetti 1.55s cubic-bezier(.12,.7,.35,1) forwards}
 .sale-big{animation:fpBoom .75s var(--ease-spring) .1s both;position:relative;overflow:hidden;border-radius:16px}
 .sale-big::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:fpShine 1.1s .45s ease-out forwards;pointer-events:none}
-.sale-badge{animation:fpBadgePulse 2s 1s ease-in-out infinite}
+.sale-badge{}
 @media(max-width:640px){.sale-boom-text{font-size:54px}.sale-burst::before,.sale-shock{width:150px;height:150px}}
 @media(prefers-reduced-motion:reduce){.sale-burst{display:none}.sale-big,.sale-badge{animation:none!important}}
 
@@ -2112,3 +2112,9 @@ body.theme-dark .ex-band{background:#1e1b3a}
 .ex-note{margin:0;font-size:11px;color:var(--muted)}
 .ex-actions{display:flex;gap:8px;flex-wrap:wrap}
 .ex-actions .btn{flex:1}
+
+.ex-per{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-soft)}
+.ex-per b{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:2px}
+.ex-per span{font-size:12px;color:var(--ink)}
+body.is-hidden .snow span{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.snow span{animation:none!important}}
