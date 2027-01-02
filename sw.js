@@ -1,6 +1,7 @@
-const CACHE = 'alioth-2027-01-02-6';
-const CORE = ['./', 'index.html', 'styles.css?v=20270102-6', 'app.js?v=20270102-6', 'xray.js?v=20270102-6', 'data.js?v=20270102-6', 'manifest.webmanifest', 'assets/alioth-logo.png'];
+const CACHE = 'alioth-2027-01-02-7';
+const CORE = ['./', 'index.html', 'styles.css?v=20270102-7', 'theme.css?v=20270102-7', 'app.js?v=20270102-7', 'xray.js?v=20270102-7', 'data.js?v=20270102-7', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/fonts/onest-latin-wght-normal.woff2', 'assets/fonts/onest-cyrillic-wght-normal.woff2', 'assets/fonts/unbounded-latin-wght-normal.woff2', 'assets/fonts/unbounded-cyrillic-wght-normal.woff2'];
 self.addEventListener('install', function (e) {
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}));
 });
 self.addEventListener('activate', function (e) {

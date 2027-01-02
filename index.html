@@ -3,30 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0b1033">
   <!-- Brand lock: Alioth (@alioth by selvaro). Published at github.com/selavroco/alioth; update canonical, og:url and manifest.start_url when a custom @alioth domain is connected. -->
   <meta name="application-name" content="Alioth (@alioth by selvaro)">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="description" content="Free IELTS practice that finds your repeated mistakes in mocks and essays and fixes them in 15 minutes a day. Explanations in English, Russian and Uzbek.">
-  <title>Alioth: find what costs you your IELTS band</title>
+  <title>Alioth: stop losing IELTS marks to the same mistakes</title>
   <link rel="canonical" href="https://selavroco.github.io/alioth/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Alioth (@alioth by selvaro)">
-  <meta property="og:title" content="Alioth: find what costs you your IELTS band">
+  <meta property="og:title" content="Alioth: stop losing IELTS marks to the same mistakes">
   <meta property="og:description" content="Free IELTS practice that finds your repeated mistakes in mocks and essays and fixes them in 15 minutes a day. Explanations in English, Russian and Uzbek.">
   <meta property="og:url" content="https://selavroco.github.io/alioth/">
   <meta property="og:image" content="https://selavroco.github.io/alioth/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Alioth: find what costs you your IELTS band and fix it in 15 minutes a day">
+  <meta property="og:image:alt" content="Alioth: stop losing IELTS marks to the same mistakes">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://selavroco.github.io/alioth/assets/og.png">
-  <meta name="twitter:title" content="Alioth: find what costs you your IELTS band">
+  <meta name="twitter:title" content="Alioth: stop losing IELTS marks to the same mistakes">
   <meta name="twitter:description" content="Free IELTS practice that finds your repeated mistakes in mocks and essays and fixes them in 15 minutes a day. Explanations in English, Russian and Uzbek.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20270102-6">
+  <link rel="preload" href="assets/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20270102-7">
+  <link rel="stylesheet" href="theme.css?v=20270102-7">
   <link rel="icon" sizes="32x32" href="logo.ico">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -55,6 +54,7 @@
       <nav class="nav-list" aria-label="Main navigation">
         <button data-page="home" class="nav-item active" data-i18n="nav.home"><span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span></button>
         <button data-page="today" class="nav-item" data-i18n="nav.today"><span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span>Daily session</span></button>
+        <button data-page="blitz" class="nav-item" data-i18n="nav.blitz"><span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 1c1.300 6.800 4.200 9.700 11 11-6.800 1.300-9.700 4.200-11 11-1.300-6.800-4.200-9.700-11-11 6.800-1.300 9.700-4.200 11-11z"/></svg></span><span>Blitz</span></button>
         <button data-page="mocks" class="nav-item" data-i18n="nav.mocks"><span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg></span><span>Mock tests</span></button>
         <button data-page="writing" class="nav-item" data-i18n="nav.writing"><span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span><span>Writing</span></button>
         <button data-page="speaking" class="nav-item" data-i18n="nav.speaking"><span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span>Speaking</span></button>
@@ -83,13 +83,15 @@
         </div>
         <div class="topbar-right">
           <span class="today-date" id="todayDate"></span>
+          <button class="tp-chip" id="tpStreak" data-page="today"></button>
+          <button class="tp-chip" id="tpXp" data-page="blitz"></button>
           <button class="icon-button" id="themeToggle" aria-label="Toggle dark mode" title="Switch colour theme">◐</button>
           <button class="sync-button" id="accountButton">Save &amp; sync <span>↗</span></button>
           <button class="top-profile" data-page="profile"><span class="avatar small-avatar" id="topAvatar">F</span><span id="topName">Profile</span></button>
         </div>
       </header>
       <div id="view" class="view" tabindex="-1">
-        <section class="boot"><h1>Find what costs you your IELTS band. Fix it in 15 minutes a day.</h1>
+        <section class="boot"><h1>Stop losing IELTS marks to the same mistakes</h1>
         <p>Alioth finds your repeated mistakes in Listening and Reading mocks and in your essays, then brings them back in a short daily session until they are gone. Free, no sign-up. Explanations in English, Russian and Uzbek.</p></section>
       </div>
     </main>
@@ -98,15 +100,16 @@
   <nav class="mobile-nav" aria-label="Main navigation">
     <button data-page="home"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><small data-i18n="nav.home">Home</small></button>
     <button data-page="mocks"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg></span><small data-i18n="nav.mocks">Mock tests</small></button>
+    <button data-page="today" class="mn-star"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 1c1.300 6.800 4.200 9.700 11 11-6.800 1.300-9.700 4.200-11 11-1.300-6.800-4.200-9.700-11-11 6.800-1.300 9.700-4.200 11-11z"/></svg></span><small data-i18n="nav.todayShort">Today</small></button>
     <button data-page="xray"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg></span><small data-i18n="nav.essay">Essay</small></button>
-    <button data-page="results"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><small data-i18n="nav.results">Results</small></button>
     <button type="button" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileSheet"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span><small data-i18n="nav.moreShort">More</small></button>
   </nav>
   <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" hidden></div>
   <div class="mobile-sheet" id="mobileSheet" hidden aria-label="All sections">
     <div class="mobile-sheet-head"><b data-i18n="nav.more">MORE</b><button type="button" id="mobileSheetClose" aria-label="Close">×</button></div>
     <div class="mobile-sheet-grid">
-      <button data-page="today"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><small data-i18n="nav.today">Daily session</small></button>
+      <button data-page="blitz"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><small data-i18n="nav.blitz">Blitz</small></button>
+      <button data-page="results"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><small data-i18n="nav.results">Results</small></button>
       <button data-page="writing"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span><small data-i18n="nav.writing">Writing</small></button>
       <button data-page="speaking"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><small data-i18n="nav.speaking">Speaking</small></button>
       <button data-page="vocab"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a1 1 0 0 0 1 1h14v-3"/></svg></span><small data-i18n="nav.vocab">Vocabulary</small></button>
@@ -123,8 +126,8 @@
   <div id="modalRoot"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20270102-6"></script>
-  <script src="xray.js?v=20270102-6"></script>
-  <script src="app.js?v=20270102-6"></script>
+  <script src="data.js?v=20270102-7"></script>
+  <script src="xray.js?v=20270102-7"></script>
+  <script src="app.js?v=20270102-7"></script>
 </body>
 </html>
