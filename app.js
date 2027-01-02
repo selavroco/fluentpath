@@ -89,7 +89,7 @@ var EXTRA2={
   ru:{nav:{more:"ДОПОЛНИТЕЛЬНО",profile:"Профиль"},homeV2:{
     firstWinKicker:"СТАРТ ЗА 60 СЕКУНД",firstWinTitle:"Первый балл — в одном шаге.",firstWinSub:"Без аккаунта: задайте цель, пройдите короткую диагностику и увидьте результат.",
     step1:"Укажите целевой банд",step1Sub:"10 секунд в Профиле",step2:"Пройдите короткий тест",step2Sub:"Один раздел и разбор ответов",step3:"Получите первую оценку",step3Sub:"Честный балл и следующий шаг",
-    firstCta:"Начать первый тест →",gapTitle:"До целевого банда",gapFrom:"Последняя практика",gapTarget:"Цель",gapNone:"Пройдите один тест, чтобы увидеть разрыв",gapClosed:"Вы достигли целевого банда",
+    firstCta:"Начать первый тест →",gapTitle:"До целевого балла",gapFrom:"Последняя практика",gapTarget:"Цель",gapNone:"Пройдите один тест, чтобы увидеть разрыв",gapClosed:"Вы достигли целевого банда",
     resumeCta:"Продолжить тест →",dueCta:"Повторить {n} слов →",weakCta:"Практика: {skill} →",continueCta:"Продолжить практику →",nextStep:"РЕКОМЕНДУЕМЫЙ ШАГ",todayNote:"Одна сосредоточенная сессия на 20 минут двигает балл вперёд."
   }},
   uz:{nav:{more:"QO‘SHIMCHA",profile:"Profil"},mocks:{q:"Savol"},homeV2:{
@@ -110,10 +110,10 @@ var EXTRA6={"en":{"hub":{"fullMocks":"full mocks","prompts":"prompts","cueCards"
 Object.keys(EXTRA6).forEach(function(lang){Object.keys(EXTRA6[lang]).forEach(function(g){TR[lang][g]=Object.assign(TR[lang][g]||{},EXTRA6[lang][g]);});});
 var EXTRA7={"en":{"syncUI":{"syncing":"Saving…","synced":"Synced","local":"Local only","offline":"Offline · saved locally","conflict":"Sync conflict","error":"Sync error","keepLocal":"Keep this device","useServer":"Use server version","conflictText":"This device and the server both changed since the last sync. Choose which copy to keep — attempts from both are merged either way.","diag":"Download diagnostics"}},"ru":{"syncUI":{"syncing":"Сохраняем…","synced":"Синхронизировано","local":"Только локально","offline":"Офлайн · сохранено локально","conflict":"Конфликт синхронизации","error":"Ошибка синхронизации","keepLocal":"Оставить этот прибор","useServer":"Взять серверную версию","conflictText":"Это устройство и сервер менялись с последней синхронизации. Выберите копию — попытки с обоих устройств всё равно объединятся.","diag":"Скачать диагностику"}},"uz":{"syncUI":{"syncing":"Saqlanmoqda…","synced":"Sinxronlangan","local":"Faqat lokal","offline":"Oflayn · lokal saqlandi","conflict":"Sinxron ziddiyati","error":"Sinxron xatosi","keepLocal":"Shu qurilmani qoldirish","useServer":"Server versiyasini olish","conflictText":"Bu qurilma va server oxirgi sinxrondan beri o‘zgardi. Qaysi nusxani saqlashni tanlang — urinishlar baribir birlashadi.","diag":"Diagnostikani yuklash"}}};
 Object.keys(EXTRA7).forEach(function(lang){Object.keys(EXTRA7[lang]).forEach(function(g){TR[lang][g]=Object.assign(TR[lang][g]||{},EXTRA7[lang][g]);});});
-var BUILD_ID="2027.01.02-7";
+var BUILD_ID="2027.01.02-8";
 var EXTRA8={"en":{"mvp":{"preliminary":"Preliminary estimate","preliminaryShort":"Preliminary","vsPrevious":"vs previous"}},"ru":{"mvp":{"preliminary":"Предварительная оценка","preliminaryShort":"Предварительно","vsPrevious":"к предыдущей"}},"uz":{"mvp":{"preliminary":"Dastlabki baho","preliminaryShort":"Dastlabki","vsPrevious":"oldingisiga nisbatan"}}};
 Object.keys(EXTRA8).forEach(function(lang){Object.keys(EXTRA8[lang]).forEach(function(g){TR[lang][g]=Object.assign(TR[lang][g]||{},EXTRA8[lang][g]);});});
-var EXTRA9={"en": {"nav": {"blitz": "Blitz", "todayShort": "Today", "today": "Daily session", "xray": "Essay X-Ray", "moreShort": "More", "essay": "Essay"}, "mocks": {"title": "Mock tests", "subtitle": "Listening and Reading with a timer, explanations and an estimated band."}, "writing": {"title": "Writing", "subtitle": "Pick a task, write against the clock, then see every error the X-Ray can find."}, "speaking": {"title": "Speaking", "subtitle": "Record an answer and check your pace, fillers and grammar."}, "vocab": {"title": "Vocabulary", "subtitle": "Words come back for review just before you forget them."}, "results": {"title": "Your results", "subtitle": "Your latest scores and everything you have done."}, "profile": {"title": "Profile", "subtitle": "Your goal and exam date shape the plan."}, "plan": {"title": "Study plan", "subtitle": "A day-by-day plan up to your exam, built around your weakest skill.", "scheduleTitle": "Your schedule"}, "games": {"title": "Games", "subtitle": "Short rounds for reading speed and vocabulary."}, "tools": {"title": "Band calculator", "subtitle": "Turn correct answers into a band."}, "settings": {"title": "Settings", "subtitle": "Language, theme and your data."}, "settingsV2": {"cleared": "Local data cleared."}, "hub": {"fullMocks": "tests"}}, "ru": {"nav": {"blitz": "Блиц", "todayShort": "Сегодня", "today": "Занятие дня", "xray": "Рентген эссе", "moreShort": "Ещё", "essay": "Эссе"}, "mocks": {"title": "Пробные тесты", "subtitle": "Listening и Reading с таймером, разбором ответов и примерным баллом."}, "writing": {"title": "Writing", "subtitle": "Выберите задание, напишите ответ на время и посмотрите, какие ошибки найдёт рентген."}, "speaking": {"title": "Speaking", "subtitle": "Запишите ответ и проверьте темп, слова-паразиты и грамматику."}, "vocab": {"title": "Словарь", "subtitle": "Слова возвращаются на повторение, пока не запомнятся."}, "results": {"title": "Ваши результаты", "subtitle": "Последние баллы и все ваши попытки."}, "profile": {"title": "Профиль", "subtitle": "Цель и дата экзамена определяют план."}, "plan": {"title": "План занятий", "subtitle": "План по дням до экзамена с упором на самый слабый навык.", "scheduleTitle": "Ваше расписание"}, "games": {"title": "Игры", "subtitle": "Короткие раунды на скорость чтения и словарный запас."}, "tools": {"title": "Калькулятор балла", "subtitle": "Переведите верные ответы в балл IELTS."}, "settings": {"title": "Настройки", "subtitle": "Язык, тема и ваши данные."}, "settingsV2": {"cleared": "Локальные данные удалены."}, "hub": {"fullMocks": "тестов"}}, "uz": {"nav": {"blitz": "Blits", "todayShort": "Bugun", "today": "Kunlik mashg‘ulot", "xray": "Insho X-Ray", "moreShort": "Yana", "essay": "Insho"}, "mocks": {"title": "Mock testlar", "subtitle": "Taymer, javoblar tahlili va taxminiy ball bilan Listening va Reading."}, "writing": {"title": "Writing", "subtitle": "Topshiriq tanlang, vaqtga yozing va X-Ray topgan xatolarni ko‘ring."}, "speaking": {"title": "Speaking", "subtitle": "Javobni yozib oling, tezlik, ortiqcha so‘zlar va grammatikani tekshiring."}, "vocab": {"title": "Lug‘at", "subtitle": "So‘zlar yodda qolguncha takrorlash uchun qaytadi."}, "results": {"title": "Natijalaringiz", "subtitle": "So‘nggi ballar va barcha urinishlaringiz."}, "profile": {"title": "Profil", "subtitle": "Maqsad va imtihon sanasi rejani belgilaydi."}, "plan": {"title": "O‘quv rejasi", "subtitle": "Imtihongacha kunma-kun reja, eng zaif ko‘nikmaga urg‘u bilan.", "scheduleTitle": "Jadvalingiz"}, "games": {"title": "O‘yinlar", "subtitle": "O‘qish tezligi va lug‘at uchun qisqa raundlar."}, "tools": {"title": "Ball kalkulyatori", "subtitle": "To‘g‘ri javoblarni IELTS balliga o‘tkazing."}, "settings": {"title": "Sozlamalar", "subtitle": "Til, mavzu va ma’lumotlaringiz."}, "settingsV2": {"cleared": "Mahalliy ma’lumotlar o‘chirildi."}, "hub": {"fullMocks": "test"}}};
+var EXTRA9={"en": {"nav": {"today": "Daily session", "xray": "Essay X-Ray", "moreShort": "More", "essay": "Essay"}, "mocks": {"title": "Mock tests", "subtitle": "Listening and Reading with a timer, explanations and an estimated band."}, "writing": {"title": "Writing", "subtitle": "Pick a task, write against the clock, then see every error the X-Ray can find."}, "speaking": {"title": "Speaking", "subtitle": "Record an answer and check your pace, fillers and grammar."}, "vocab": {"title": "Vocabulary", "subtitle": "Words come back for review just before you forget them."}, "results": {"title": "Your results", "subtitle": "Your latest scores and everything you have done."}, "profile": {"title": "Profile", "subtitle": "Your goal and exam date shape the plan."}, "plan": {"title": "Study plan", "subtitle": "A day-by-day plan up to your exam, built around your weakest skill.", "scheduleTitle": "Your schedule"}, "games": {"title": "Games", "subtitle": "Short rounds for reading speed and vocabulary."}, "tools": {"title": "Band calculator", "subtitle": "Turn correct answers into a band."}, "settings": {"title": "Settings", "subtitle": "Language, theme and your data."}, "settingsV2": {"cleared": "Local data cleared."}, "hub": {"fullMocks": "tests"}}, "ru": {"nav": {"today": "Занятие дня", "xray": "Рентген эссе", "moreShort": "Ещё", "essay": "Эссе"}, "mocks": {"title": "Пробные тесты", "subtitle": "Listening и Reading с таймером, разбором ответов и примерным баллом."}, "writing": {"title": "Writing", "subtitle": "Выберите задание, напишите ответ на время и посмотрите, какие ошибки найдёт рентген."}, "speaking": {"title": "Speaking", "subtitle": "Запишите ответ и проверьте темп, слова-паразиты и грамматику."}, "vocab": {"title": "Словарь", "subtitle": "Слова возвращаются на повторение, пока не запомнятся."}, "results": {"title": "Ваши результаты", "subtitle": "Последние баллы и все ваши попытки."}, "profile": {"title": "Профиль", "subtitle": "Цель и дата экзамена определяют план."}, "plan": {"title": "План занятий", "subtitle": "План по дням до экзамена с упором на самый слабый навык.", "scheduleTitle": "Ваше расписание"}, "games": {"title": "Игры", "subtitle": "Короткие раунды на скорость чтения и словарный запас."}, "tools": {"title": "Калькулятор балла", "subtitle": "Переведите верные ответы в балл IELTS."}, "settings": {"title": "Настройки", "subtitle": "Язык, тема и ваши данные."}, "settingsV2": {"cleared": "Локальные данные удалены."}, "hub": {"fullMocks": "тестов"}}, "uz": {"nav": {"today": "Kunlik mashg‘ulot", "xray": "Insho X-Ray", "moreShort": "Yana", "essay": "Insho"}, "mocks": {"title": "Mock testlar", "subtitle": "Taymer, javoblar tahlili va taxminiy ball bilan Listening va Reading."}, "writing": {"title": "Writing", "subtitle": "Topshiriq tanlang, vaqtga yozing va X-Ray topgan xatolarni ko‘ring."}, "speaking": {"title": "Speaking", "subtitle": "Javobni yozib oling, tezlik, ortiqcha so‘zlar va grammatikani tekshiring."}, "vocab": {"title": "Lug‘at", "subtitle": "So‘zlar yodda qolguncha takrorlash uchun qaytadi."}, "results": {"title": "Natijalaringiz", "subtitle": "So‘nggi ballar va barcha urinishlaringiz."}, "profile": {"title": "Profil", "subtitle": "Maqsad va imtihon sanasi rejani belgilaydi."}, "plan": {"title": "O‘quv rejasi", "subtitle": "Imtihongacha kunma-kun reja, eng zaif ko‘nikmaga urg‘u bilan.", "scheduleTitle": "Jadvalingiz"}, "games": {"title": "O‘yinlar", "subtitle": "O‘qish tezligi va lug‘at uchun qisqa raundlar."}, "tools": {"title": "Ball kalkulyatori", "subtitle": "To‘g‘ri javoblarni IELTS balliga o‘tkazing."}, "settings": {"title": "Sozlamalar", "subtitle": "Til, mavzu va ma’lumotlaringiz."}, "settingsV2": {"cleared": "Mahalliy ma’lumotlar o‘chirildi."}, "hub": {"fullMocks": "test"}}};
 Object.keys(EXTRA9).forEach(function(lang){Object.keys(EXTRA9[lang]).forEach(function(g){TR[lang][g]=Object.assign(TR[lang][g]||{},EXTRA9[lang][g]);});});
 var CURRENT_LANG = localStorage.getItem('fp.lang') || (/^(ru|uz)/i.exec(navigator.language||'')||['en'])[0].toLowerCase();
 function t(path, vars){
@@ -158,10 +158,10 @@ function ensureMeta(){
 }
 function withDefaults(x){
   x=x||fresh();
-  x.settings=Object.assign({theme:"light",accent:"violet",dailyGoal:20,reminders:false,reminderTime:"19:00"},x.settings||{});
+  x.settings=Object.assign({theme:"light",accent:"coral",dailyGoal:20,reminders:false,reminderTime:"19:00"},x.settings||{});
   x.attempts=Array.isArray(x.attempts)?x.attempts:[];
   x.drafts=x.drafts||{};x.mockDrafts=x.mockDrafts||{};x.mistakes=Array.isArray(x.mistakes)?x.mistakes:[];
-  x.vocab=Array.isArray(x.vocab)?x.vocab:[];x.plan=x.plan||{target:"",date:"",days:[]};x.memo=x.memo||{};x.days=x.days||{};x.drill=x.drill||{};x.xrayErr=x.xrayErr||{};x.fixed=Number(x.fixed)||0;
+  if(!x.settings.look){if(x.settings.accent==="violet")x.settings.accent="coral";x.settings.look=1;}x.vocab=Array.isArray(x.vocab)?x.vocab:[];x.plan=x.plan||{target:"",date:"",days:[]};x.memo=x.memo||{};x.days=x.days||{};x.drill=x.drill||{};x.xrayErr=x.xrayErr||{};x.fixed=Number(x.fixed)||0;
   x.meta=Object.assign({schemaVersion:4,rev:0,updatedAt:null,deviceId:""},x.meta||{});
   return x;
 }
@@ -310,7 +310,7 @@ function mergeServerState(srv,force){
   Object.keys(loc.days||{}).forEach(function(k){var a=loc.days[k],b=S.days[k];if(!b||a.n>b.n)S.days[k]=a;});
   Object.keys(loc.drill||{}).forEach(function(k){var a=loc.drill[k],b=S.drill[k];if(!b||(a.next||0)>=(b.next||0))S.drill[k]=a;});
   Object.keys(loc.xrayErr||{}).forEach(function(k){S.xrayErr[k]=Math.max(S.xrayErr[k]||0,loc.xrayErr[k]);});
-  S.fixed=Math.max(S.fixed||0,loc.fixed||0);S.xp=Math.max(S.xp||0,loc.xp||0);if(loc.blitz&&(!S.blitz||loc.blitz.best>S.blitz.best))S.blitz=loc.blitz;
+  S.fixed=Math.max(S.fixed||0,loc.fixed||0);if(loc.blitz&&(!S.blitz||loc.blitz.best>S.blitz.best))S.blitz=loc.blitz;
   S.attempts=mergedAttempts;S.vocab=Object.values(vById);S.mistakes=Object.values(mByKey).slice(0,200);
   if(!srvNewer&&keepProfile&&(keepProfile.target||keepProfile.name))S.profile=keepProfile;
   if((!S.plan||!S.plan.days||!S.plan.days.length)&&keepProfile){/* keep server plan if any */}
@@ -321,7 +321,7 @@ function mergeServerState(srv,force){
   return true;
 }
 function flushSave(){if(!(server&&csrf))return Promise.resolve(true);clearTimeout(saveT);return serverFetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify(S)}).then(function(r){return r.ok;}).catch(function(){return false;});}
-function nav(p){if(!guardLeave())return;document.querySelectorAll(".burst,.xp-float").forEach(function(x){x.remove();});stopAudio(true);miniStopAudio();if(p==="xray"){xr.ctx=null;xr.view="edit";}if(p==="today"&&ses&&ses.end)ses=null;
+function nav(p){if(!guardLeave())return;stopAudio(true);miniStopAudio();if(p==="xray"){xr.ctx=null;xr.view="edit";}if(p==="today"&&ses&&ses.end)ses=null;
   try{var rt=sessionStorage.getItem('fp.returnTo');if(rt){var rp=rt.slice(1);if(["mocks","writing","speaking","vocab","results","plan"].indexOf(rp)>=0){sessionStorage.removeItem('fp.returnTo');p=rp;}}}catch(e){}page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(writeInt);clearInterval(recTick);clearInterval(pricingTick);clearInterval(planLoadTick);clearInterval(saleTick);if(rec&&rec.state==="recording")stopRec();location.hash=p;render();window.scrollTo(0,0);}
 function exportBackup(){
   var env={app:"Alioth (@alioth by selvaro)",version:2,schemaVersion:4,build:BUILD_ID,exported:new Date().toISOString(),checksum:stateChecksum(S),data:S};
@@ -340,9 +340,9 @@ function importBackup(file){
 }
 function savedLabel(){var ts=localStorage.getItem("fp.lastSaved");return ts?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(ts)):t("status.notYet");}
 function modal(t,h){root.innerHTML='<div class="modal-backdrop" data-action="close"><section class="modal"><button class="modal-x" data-action="close" aria-label="Close">×</button><p class="eyebrow">ALIOTH · BY SELVARO</p><h2>'+esc(t)+'</h2><div class="modal-body">'+h+'</div></section></div>';}
-function heading(k,t,s,x){return '<div class="page-heading"><div><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
+function heading(k,t,s,x){return '<div class="page-heading"><div><span class="eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-subtitle">'+s+'</p></div>'+(x||"")+'</div>';}
 function latest(s){return S.attempts.filter(function(a){return a.skill===s&&bandOf(a)!==null;}).sort(function(a,b){return new Date(b.date)-new Date(a.date);})[0]||null;}
-function chrome(){var ts=document.getElementById("tpStreak"),tx=document.getElementById("tpXp");if(ts){var sn=streak();ts.innerHTML=FLAME+"<b>"+sn+"</b>";ts.title=L("Day streak","Дней подряд","Ketma-ket kunlar");ts.setAttribute("aria-label",ts.title+": "+sn);ts.classList.toggle("lit",!!(S.days||{})[dayKey()]);}if(tx){var lv=level();tx.innerHTML=STAR+"<b>"+L("Lv ","Ур. ","D. ")+lv.n+"</b>";tx.title=(S.xp||0)+" XP";}var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=document.body.classList.contains("in-funnel")?"#0b1033":S.settings.theme==="dark"?"#080c24":"#ffffff";var defName=t('chrome.yourProfile'),n=S.profile&&S.profile.name?S.profile.name:defName;(document.getElementById("sidebarName")||{}).innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="'+esc(t('chrome.verified'))+'">\u2713</span>':"");(document.getElementById("sidebarGoal")||{}).textContent=S.profile&&S.profile.target?t('chrome.targetBand')+" "+S.profile.target:t('chrome.setGoal');var avHtml=avatarInner(S.profile||{name:defName});(document.getElementById("avatarInitial")||{}).innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n===defName?t('chrome.profileShort'):n.split(" ")[0];document.getElementById("todayDate").textContent=fmtToday();var bf=document.getElementById("appBuild");if(bf)bf.textContent="Build "+BUILD_ID;document.body.classList.toggle("theme-dark",S.settings.theme==="dark");applyAccent();document.documentElement.lang=CURRENT_LANG;document.getElementById("themeToggle").innerHTML=S.settings.theme==="dark"?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg>';renderSyncPill();document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
+function chrome(){var defName=t('chrome.yourProfile'),n=S.profile&&S.profile.name?S.profile.name:defName;(document.getElementById("sidebarName")||{}).innerHTML=esc(n)+(isVerified()?' <span class="verified-tick" title="'+esc(t('chrome.verified'))+'">\u2713</span>':"");(document.getElementById("sidebarGoal")||{}).textContent=S.profile&&S.profile.target?t('chrome.targetBand')+" "+S.profile.target:t('chrome.setGoal');var avHtml=avatarInner(S.profile||{name:defName});(document.getElementById("avatarInitial")||{}).innerHTML=avHtml;document.getElementById("topAvatar").innerHTML=avHtml;document.getElementById("topName").textContent=n===defName?t('chrome.profileShort'):n.split(" ")[0];document.getElementById("todayDate").textContent=fmtToday();var bf=document.getElementById("appBuild");if(bf)bf.textContent="Build "+BUILD_ID;document.body.classList.toggle("theme-dark",S.settings.theme==="dark");applyAccent();document.documentElement.lang=CURRENT_LANG;document.getElementById("themeToggle").innerHTML='<img class="theme-logo-img" src="logo.svg" alt="" >';renderSyncPill();document.querySelectorAll("[data-page]").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});document.querySelectorAll(".lang-btn").forEach(function(b){b.classList.toggle("active",b.dataset.value===CURRENT_LANG);});applyLangToNodes();}
 function L(en,ru,uz){return CURRENT_LANG==="uz"?(uz||ru||en):CURRENT_LANG==="ru"?ru:en;}
 function greeting(n){
   var h=new Date().getHours();
@@ -414,142 +414,6 @@ function leaksHTML(max){
     }).join("")+'</section>';
 }
 
-/* ---------- Game layer: XP, levels, sound, the Big Dipper week, Blitz duels ---------- */
-var FLAME='<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13 2c.6 3.600-1 5.400-2.700 7.300C8.700 11.100 7 13 7 15.800A5.100 5.100 0 0 0 12 21a5.100 5.100 0 0 0 5.200-5.200c0-2-.9-3.600-1.900-4.900-.3 1.300-.9 2.200-1.900 2.800.6-4.100-.2-8.600-.4-11.700z"/></svg>';
-var STAR='<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 1c1.300 6.800 4.200 9.700 11 11-6.800 1.300-9.700 4.200-11 11-1.300-6.800-4.200-9.700-11-11 6.800-1.300 9.700-4.200 11-11z"/></svg>';
-var SKICO=(function(){var w=function(d){return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';};
-  return {Listening:w("M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z"),Reading:w("M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"),Writing:w("M4 20h4L19 9l-4-4L4 16zM13 7l4 4"),Speaking:w("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3")};})();
-var installEvt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvt=e;});
-function calm(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);}
-function level(){var x=Math.max(0,Number(S.xp)||0),n=Math.floor(Math.sqrt(x/50))+1,lo=50*(n-1)*(n-1),hi=50*n*n;return {n:n,xp:x,left:hi-x,pct:Math.round((x-lo)/(hi-lo)*100)};}
-function levelHTML(target){var l=level();return '<div class="lvl"><b>'+L("Level ","Уровень ","Daraja ")+l.n+'</b><div class="lvl-bar"><i style="width:'+l.pct+'%"></i></div><span>'+L(l.left+" XP to level "+(l.n+1),"ещё "+l.left+" XP до уровня "+(l.n+1),(l.n+1)+"-darajagacha "+l.left+" XP")+'</span>'+(target!==undefined?'<button data-page="profile">'+(target?L("Target ","Цель ","Maqsad ")+target.toFixed(1):L("Set a target","Указать цель","Maqsad qo‘yish"))+'</button>':'')+'</div>';}
-/* seven stars of the Big Dipper, Monday to Sunday; the app is named after the third */
-var DIP=[[22,92],[74,52],[118,58],[168,70],[178,120],[262,126],[276,64]];
-function starPath(x,y,r){var q=r*.16;return "M"+x+" "+(y-r)+"Q"+(x+q)+" "+(y-q)+" "+(x+r)+" "+y+"Q"+(x+q)+" "+(y+q)+" "+x+" "+(y+r)+"Q"+(x-q)+" "+(y+q)+" "+(x-r)+" "+y+"Q"+(x-q)+" "+(y-q)+" "+x+" "+(y-r)+"z";}
-function weekDays(){var n=new Date(),m=(n.getDay()+6)%7,out=[];for(var i=0;i<7;i++){var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-m+i);out.push({on:!!(S.days||{})[dayKey(d)],now:i===m,past:i<m});}return out;}
-function skyHTML(big){
-  var w=weekDays(),names=L("Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Вс","Du Se Ch Pa Ju Sh Ya").split(" "),lit=w.filter(function(x){return x.on;}).length;
-  var seg=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]].map(function(p){var a=DIP[p[0]],b=DIP[p[1]];return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" class="'+(w[p[0]].on&&w[p[1]].on?"on":"")+'"/>';}).join("");
-  var st=w.map(function(d,i){var p=DIP[i],down=i===4||i===5||i===0;return '<g class="'+(d.on?"on":"")+(d.now?" now":"")+'">'+(d.now&&!d.on?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="13" class="ring"/>':'')+(d.on?'<path d="'+starPath(p[0],p[1],d.now?19:15)+'"/>':'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.500"/>')+'<text x="'+p[0]+'" y="'+(p[1]+(down?32:-22))+'" text-anchor="middle">'+names[i]+'</text></g>';}).join("");
-  return '<figure class="sky'+(big?" big":"")+'"><svg viewBox="0 14 298 150" role="img" aria-label="'+L("Days practised this week: ","Дней с занятиями на этой неделе: ","Shu haftadagi mashq kunlari: ")+lit+' / 7">'+seg+st+'</svg><figcaption>'+(lit===7?L("The whole Big Dipper is lit.","Вся Большая Медведица горит.","Katta Ayiq to‘liq yondi."):L(lit+" of 7 stars this week","Звёзд на этой неделе: "+lit+" из 7","Shu hafta: 7 yulduzdan "+lit+" tasi"))+'</figcaption></figure>';
-}
-var AC=null;
-function snd(kind,n){
-  if(S.settings&&S.settings.sound===false)return;
-  try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
-    var seq=kind==="ok"?[[520*Math.pow(1.0595,Math.min((n||1)-1,10)*2),0,.09],[780*Math.pow(1.0595,Math.min((n||1)-1,10)*2),.07,.14]]:kind==="no"?[[190,0,.16],[140,.09,.2]]:kind==="win"?[[523,0,.14],[659,.11,.14],[784,.22,.14],[1047,.33,.4]]:[[900,0,.04]];
-    seq.forEach(function(x){var o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+x[1];o.type=kind==="no"?"square":"triangle";o.frequency.value=x[0];g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(kind==="no"?.035:.11,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+x[2]);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+x[2]+.03);});
-  }catch(e){}
-  if(kind==="no"&&navigator.vibrate)try{navigator.vibrate(60);}catch(e){}
-}
-function fx(sel,cls){var x=document.querySelector(sel);if(x&&!calm()){x.classList.remove(cls);void x.offsetWidth;x.classList.add(cls);}}
-function floatXP(n){if(calm())return;var c=document.getElementById("tpXp"),b=(c&&c.offsetWidth?c:document.querySelector(".tx-card,.bz-card"));if(!b)return;var r=b.getBoundingClientRect(),e=document.createElement("div");e.className="xp-float";e.textContent="+"+n+" XP";e.style.left=Math.round(r.left+r.width/2)+"px";e.style.top=Math.round(Math.max(60,r.bottom+(c&&c.offsetWidth?4:-60)))+"px";document.body.appendChild(e);setTimeout(function(){e.remove();},1100);}
-function burst(){
-  if(calm())return;
-  var c=document.createElement("canvas"),W=c.width=innerWidth,H=c.height=innerHeight;c.className="burst";c.setAttribute("aria-hidden","true");document.body.appendChild(c);
-  var x=c.getContext("2d"),cols=["#ffce2e","#ffffff","#5b7bff","#ff7a5c","#37d39b"],ps=[],t0=performance.now();
-  for(var i=0;i<90;i++){var a=Math.random()*6.283,v=4+Math.random()*11;ps.push({x:W/2,y:H*.36,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,r:4+Math.random()*9,a:a,c:cols[i%5]});}
-  (function step(now){var k=(now-t0)/1700;if(k>=1){c.remove();return;}x.clearRect(0,0,W,H);x.globalAlpha=1-k*k;ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.vx*=.985;p.a+=.08;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fill(new Path2D(starPath(0,0,p.r)));x.restore();});requestAnimationFrame(step);})(t0);
-}
-
-/* Blitz: same seed = same sentences, so a link is a fair duel without a server */
-var bz=null,BZ_SEC=60;
-function rngOf(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
-function blitzDeck(seed){
-  var r=rngOf(seed),ids=Object.keys(X.drills).sort(),out=[];
-  for(var p=0;p<3;p++){var a=ids.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}a.forEach(function(id){var good=r()<.5;out.push({id:id,good:good,s:X.drills[id][good?1:(r()<.6?0:2)]});});}
-  return out;
-}
-function blitzStart(){
-  var d=bz&&bz.duel,seed=d?d.seed:1+Math.floor(Math.random()*999999);
-  bz={st:"play",duel:d||null,seed:seed,deck:blitzDeck(seed),i:0,score:0,combo:0,best:0,right:0,miss:[],last:null,end:Date.now()+BZ_SEC*1000};
-  clearInterval(gameTick);gameTick=setInterval(blitzTick,100);blitz();window.scrollTo(0,0);snd("win");
-}
-function blitzTick(){
-  if(!bz||bz.st!=="play"||page!=="blitz"){clearInterval(gameTick);return;}
-  var left=Math.max(0,bz.end-Date.now()),b=document.getElementById("bzBar"),c=document.getElementById("bzClock");
-  if(b){b.style.width=(left/BZ_SEC/10)+"%";b.classList.toggle("hot",left<10000);}if(c)c.textContent=Math.ceil(left/1000);
-  if(left<=0)blitzEnd();
-}
-function blitzMult(){return 1+Math.min(4,Math.floor(bz.combo/4));}
-function blitzAnswer(v){
-  if(!bz||bz.st!=="play")return;
-  var it=bz.deck[bz.i],ok=v===it.good;
-  if(ok){bz.combo++;bz.right++;bz.best=Math.max(bz.best,bz.combo);bz.score+=blitzMult();}
-  else{bz.combo=0;bz.end-=3000;if(!bz.miss.some(function(m){return m.id===it.id;}))bz.miss.push({id:it.id,s:it.s,good:it.good});}
-  bz.last={ok:ok,good:it.good,right:X.drills[it.id][1]};bz.i++;
-  if(bz.i>=bz.deck.length){blitzEnd();return;}
-  blitz();snd(ok?"ok":"no",bz.combo);fx(".bz-card",ok?"fx-pop":"fx-shake");
-}
-function blitzEnd(){
-  clearInterval(gameTick);bz.st="end";var g=bz.score*2;bz.xp=g;S.xp=(S.xp||0)+g;
-  S.blitz=S.blitz||{best:0,plays:0};bz.record=bz.score>S.blitz.best&&S.blitz.plays>0;S.blitz.best=Math.max(S.blitz.best,bz.score);S.blitz.plays++;
-  S.xrayErr=S.xrayErr||{};S.drill=S.drill||{};bz.miss.forEach(function(m){S.xrayErr[m.id]=(S.xrayErr[m.id]||0)+1;S.drill[m.id]={step:0,next:0};});
-  save();blitz();chrome();window.scrollTo(0,0);if(!bz.duel||bz.score>=bz.duel.score){snd("win");burst();}
-}
-function blitz(){
-  var fresh=localStorage.getItem('fp.funnel')!=='v2',top=fresh?funnelTop():"",d=bz&&bz.duel,who=d&&d.name?esc(d.name):L("Your friend","Ваш друг","Do‘stingiz");
-  if(fresh)document.body.classList.add("in-funnel");
-  if(!bz||bz.st==="intro"){
-    app.innerHTML=top+'<section class="night bz-intro"><span class="bz-star">'+STAR+'</span><h1>'+(d?who+L(" scored "," набрал(а) ",": ")+d.score+(CURRENT_LANG==="uz"?" ball":"")+L(". Beat it.",". Побейте."," — yutib ko‘ring."):L("Blitz: 60 seconds","Блиц: 60 секунд","Blits: 60 soniya"))+'</h1><p>'+L("You see one sentence at a time. Decide: is it right, or is there a mistake? Four correct in a row raise the multiplier. A wrong answer costs 3 seconds.","Предложения идут по одному. Решайте: верно или есть ошибка? Четыре верных подряд повышают множитель. Ошибка отнимает 3 секунды.","Gaplar bittadan chiqadi. Qaror qiling: to‘g‘rimi yoki xato bormi? Ketma-ket to‘rtta to‘g‘ri javob ko‘paytirgichni oshiradi. Xato 3 soniyani oladi.")+(d?" "+L("You get exactly the same sentences.","Вам достанутся те же самые предложения.","Sizga aynan o‘sha gaplar tushadi."):"")+'</p><button class="btn btn-primary btn-xl" data-action="bz-start">'+(d?L("Accept the duel","Принять вызов","Chaqiruvni qabul qilish"):L("Start","Поехали","Boshladik"))+'</button>'+(S.blitz&&S.blitz.best?'<p class="bz-best">'+L("Your record: ","Ваш рекорд: ","Rekordingiz: ")+S.blitz.best+'</p>':'')+'</section>';
-    return;
-  }
-  if(bz.st==="play"){
-    var it=bz.deck[bz.i],left=Math.max(0,bz.end-Date.now()),l=bz.last;
-    app.innerHTML=top+'<section class="bz"><div class="bz-top"><span class="bz-score" aria-label="'+L("Score","Счёт","Hisob")+'">'+bz.score+(d?'<i> / '+d.score+'</i>':'')+'</span><span class="bz-mult'+(blitzMult()>1?" on":"")+'">×'+blitzMult()+'</span><span class="bz-clock" id="bzClock">'+Math.ceil(left/1000)+'</span></div><div class="bz-time"><i id="bzBar" class="'+(left<10000?"hot":"")+'" style="width:'+(left/BZ_SEC/10)+'%"></i></div>'
-      +'<div class="bz-card"><p lang="en">'+esc(it.s)+'</p></div>'
-      +'<div class="bz-btns"><button class="bz-no" data-action="bz-ans" data-value="0">'+L("Mistake","Ошибка","Xato")+'<kbd>←</kbd></button><button class="bz-yes" data-action="bz-ans" data-value="1">'+L("Correct","Верно","To‘g‘ri")+'<kbd>→</kbd></button></div>'
-      +'<p class="bz-last '+(l?(l.ok?"ok":"no"):"")+'" aria-live="polite">'+(l?'<b>'+(l.ok?"✓":"×")+'</b> <span lang="en">'+esc(l.right)+'</span>':'&nbsp;')+'</p></section>';
-    return;
-  }
-  var win=d?bz.score-d.score:0,tot=bz.i||0;
-  var head=d?(win>0?L("You won the duel","Вы выиграли дуэль","Duelda yutdingiz"):win<0?L("So close. Rematch?","Чуть-чуть не хватило. Реванш?","Ozgina qoldi. Revansh?"):L("A draw","Ничья","Durang")):bz.record?L("New record","Новый рекорд","Yangi rekord"):L("Time is up","Время вышло","Vaqt tugadi");
-  app.innerHTML=top+'<section class="bz-end"><div class="night end-night"><h1>'+head+'</h1><div class="bz-big">'+bz.score+(d?'<i> : '+d.score+'</i>':'')+'</div>'
-    +'<div class="end-nums"><div><b>'+bz.right+'<i>/'+tot+'</i></b><small>'+L("correct","верно","to‘g‘ri")+'</small></div><div><b>×'+bz.best+'</b><small>'+L("best combo","лучшая серия","eng yaxshi seriya")+'</small></div><div><b>+'+(bz.xp||0)+'</b><small>XP</small></div></div>'
-    +'<div class="tx-actions"><button class="btn btn-primary" data-action="bz-share">'+(d?L("Send your score back","Отправить свой счёт","Hisobingizni yuborish"):L("Challenge a friend","Вызвать друга на дуэль","Do‘stni duelga chaqirish"))+'</button><button class="btn btn-ghost" data-action="'+(d?"bz-start":"bz-new")+'">'+(d?L("Rematch","Реванш","Revansh"):L("Play again","Ещё раз","Yana bir marta"))+'</button><button class="btn btn-ghost" data-action="bz-card">'+L("Picture for stories","Картинка для сторис","Storis uchun rasm")+'</button></div></div>'
-    +(bz.miss.length?'<section class="surface bz-miss"><h2>'+L("What tripped you up","На чём вы споткнулись","Nimada adashdingiz")+'</h2><p class="lk-sub">'+L("These are now in your daily session.","Эти правила уже добавлены в занятие дня.","Bu qoidalar kunlik mashg‘ulotga qo‘shildi.")+'</p>'+bz.miss.slice(0,6).map(function(m){var r=X.ruleById(m.id);return '<div class="bz-row">'+(m.good?'':'<s lang="en">'+esc(m.s)+'</s>')+'<b lang="en">'+esc(X.drills[m.id][1])+'</b><p>'+esc(L(r.msg.en,r.msg.ru,r.msg.uz))+'</p></div>';}).join("")+'</section>':'')
-    +'<div class="tx-actions"><button class="btn '+(fresh?"btn-primary":"btn-outline")+'" data-page="'+(fresh?"home":"today")+'">'+(fresh?L("See what Alioth does","Посмотреть, что умеет Alioth","Alioth nima qila olishini ko‘rish"):L("Fix them in the daily session","Исправить в занятии дня","Kunlik mashg‘ulotda tuzatish"))+' →</button></div></section>';
-}
-function blitzShare(){
-  var n=S.profile&&S.profile.name?S.profile.name.split(" ")[0].slice(0,24):"",url="https://selavroco.github.io/alioth/#duel="+bz.seed+"."+bz.score+(n?"."+encodeURIComponent(n):"");
-  var txt=L("I scored "+bz.score+" in the 60-second IELTS grammar Blitz. Same sentences, your turn:","Мой счёт в Блице по грамматике IELTS: "+bz.score+" за 60 секунд. Те же предложения, твоя очередь:","IELTS grammatikasi bo‘yicha Blitsda 60 soniyada "+bz.score+" ball oldim. Gaplar o‘sha, navbat seniki:");
-  if(navigator.share){navigator.share({title:"Alioth",text:txt,url:url}).catch(function(){});return;}
-  window.open("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt),"_blank","noopener");
-}
-function storyCard(){
-  var c=document.createElement("canvas"),x=c.getContext("2d"),r=rngOf(bz.seed),F='Unbounded, Onest, sans-serif';c.width=1080;c.height=1920;
-  var put=function(s,y,size,col,w){x.font=(w||700)+" "+size+"px "+F;while(x.measureText(s).width>960&&size>24){size-=2;x.font=(w||700)+" "+size+"px "+F;}x.fillStyle=col;x.textAlign="center";x.fillText(s,540,y);};
-  var draw=function(){
-    x.fillStyle="#0b1033";x.fillRect(0,0,1080,1920);
-    for(var i=0;i<150;i++){x.globalAlpha=.2+r()*.6;x.fillStyle="#fff";x.beginPath();x.arc(r()*1080,r()*1920,1+r()*2.5,0,7);x.fill();}x.globalAlpha=1;
-    x.save();x.translate(105,300);x.scale(2.9,2.9);x.strokeStyle="#5b7bff";x.lineWidth=1.5;x.beginPath();DIP.forEach(function(p,i){x[i?"lineTo":"moveTo"](p[0],p[1]);});x.lineTo(DIP[3][0],DIP[3][1]);x.stroke();x.fillStyle="#ffce2e";DIP.forEach(function(p,i){x.fill(new Path2D(starPath(p[0],p[1],i===2?20:11)));});x.restore();
-    put(L("IELTS Blitz, 60 seconds","IELTS Блиц, 60 секунд","IELTS Blits, 60 soniya"),900,46,"#c9d0f2",500);put(String(bz.score),1200,300,"#ffce2e",800);
-    put(L("Can you beat it?","Побьёшь?","Yuta olasanmi?"),1370,84,"#ffffff",800);put("selavroco.github.io/alioth",1720,40,"#c9d0f2",500);
-    c.toBlob(function(bl){
-      if(!bl)return;var f=null;try{f=new File([bl],"alioth-blitz.png",{type:"image/png"});}catch(e){}
-      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
-      var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="alioth-blitz.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);toast(L("Picture saved","Картинка сохранена","Rasm saqlandi"));
-    },"image/png");
-  };
-  if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("800 40px Unbounded","A"),document.fonts.load("800 40px Unbounded","Я")]).then(draw,draw);else draw();
-}
-window.addEventListener("hashchange",function(){if(/^#duel=/.test(location.hash))location.reload();});
-document.addEventListener("keydown",function(e){if(page==="blitz"&&bz&&bz.st==="play"&&!e.repeat&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();blitzAnswer(e.key==="ArrowRight");}});
-
-/* Landing: play before you read */
-var LDQ=[["people-is",0],["despite-of",1],["affect-on",0],["one-of",0],["change-on",1]],ldq={i:0,ok:0,val:null};
-function ldCard(){
-  if(ldq.i>=LDQ.length)return '<div class="ldq-end"><div class="bz-big">'+ldq.ok+'<i>/'+LDQ.length+'</i></div><h2>'+(ldq.ok===LDQ.length?L("Clean. Now try a real test.","Чисто. Теперь настоящий тест.","Zo‘r. Endi haqiqiy test."):L("These slips cost marks in every essay.","Такие мелочи снижают балл в каждом эссе.","Bunday mayda xatolar har inshoda ball oladi."))+'</h2><button class="btn btn-primary btn-wide" data-action="onboard-start">'+L("Find the rest of my mistakes","Найти остальные мои ошибки","Qolgan xatolarimni topish")+' →</button><button class="btn btn-ghost btn-wide" data-page="blitz">'+L("Play the 60-second Blitz","Сыграть Блиц на 60 секунд","60 soniyalik Blits o‘ynash")+'</button></div>';
-  var q=LDQ[ldq.i],good=q[1]===1,d=X.drills[q[0]],r=X.ruleById(q[0]),ans=ldq.val!==null,ok=ldq.val===good;
-  return '<div class="ldq-head"><b>'+L("Right or wrong?","Верно или ошибка?","To‘g‘rimi yoki xato?")+'</b><span>'+LDQ.map(function(_,i){return '<i class="'+(i<ldq.i||(i===ldq.i&&ans)?"on":"")+'"></i>';}).join("")+'</span></div><p class="ldq-s" lang="en">'+esc(d[good?1:0])+'</p>'
-    +(ans?'<div class="ldq-fb '+(ok?"ok":"no")+'" role="status"><b>'+(ok?L("You are right.","Вы правы.","To‘g‘ri topdingiz."):L("Not quite.","Не совсем.","Unchalik emas."))+'</b> '+(good?L("The sentence is correct.","Предложение верное.","Gap to‘g‘ri."):'<span lang="en">'+esc(d[1])+'</span>')+'<p>'+esc(L(r.msg.en,r.msg.ru,r.msg.uz))+'</p></div><button class="btn btn-primary btn-wide" data-action="ld-next">'+L("Next","Дальше","Keyingi")+' →</button>'
-    :'<div class="bz-btns"><button class="bz-no" data-action="ld-ans" data-value="0">'+L("Mistake","Ошибка","Xato")+'</button><button class="bz-yes" data-action="ld-ans" data-value="1">'+L("Correct","Верно","To‘g‘ri")+'</button></div>');
-}
-function ldPaint(){var x=document.getElementById("ldQuiz");if(x)x.innerHTML=ldCard();}
-function ldAnswer(v){if(ldq.val!==null)return;var good=LDQ[ldq.i][1]===1;ldq.val=v;if(v===good)ldq.ok++;ldPaint();snd(v===good?"ok":"no",ldq.ok);fx("#ldQuiz",v===good?"fx-pop":"fx-shake");}
-
-
 /* ---------- Daily session ---------- */
 var ses=null;
 function drillItems(n){
@@ -598,7 +462,7 @@ function today(){
       +(ses.val===null?'<p class="tx-note">'+L("Say the meaning out loud, then check.","Назовите значение вслух, потом проверьте.","Ma’nosini ovoz chiqarib ayting, keyin tekshiring.")+'</p><button class="btn btn-primary" data-action="tx-reveal">'+L("Show the meaning","Показать значение","Ma’nosini ko‘rsatish")+'</button>'
       :'<p class="tx-mean">'+esc(w.translation||w.example||"—")+'</p>'+(w.example&&w.translation?'<p class="tx-note">'+esc(w.example)+'</p>':'')+'<div class="tx-rate"><button class="btn btn-outline" data-action="tx-rate" data-grade="0">'+L("Forgot","Забыл(а)","Unutdim")+'</button><button class="btn btn-outline" data-action="tx-rate" data-grade="2">'+L("Remembered","Помню","Eslayman")+'</button><button class="btn btn-outline" data-action="tx-rate" data-grade="3">'+L("Easy","Легко","Oson")+'</button></div>');
   }
-  app.innerHTML='<section class="tx"><div class="tx-top"><button class="back-link" data-page="home">← '+L("Exit","Выйти","Chiqish")+'</button><div class="tx-prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+ses.items.length+'" aria-valuenow="'+ses.i+'"><i style="width:'+Math.round((ses.i+(ses.answered?1:0))/ses.items.length*100)+'%"></i></div><span>'+(ses.combo>1?'<em class="combo">'+FLAME+'×'+ses.combo+'</em>':'')+(ses.i+1)+' / '+ses.items.length+'</span></div>'
+  app.innerHTML='<section class="tx"><div class="tx-top"><button class="back-link" data-page="home">← '+L("Exit","Выйти","Chiqish")+'</button><div class="tx-prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+ses.items.length+'" aria-valuenow="'+ses.i+'"><i style="width:'+Math.round((ses.i+(ses.answered?1:0))/ses.items.length*100)+'%"></i></div><span>'+(ses.i+1)+' / '+ses.items.length+'</span></div>'
     +'<div class="tx-card surface"><span class="tx-kind">'+label+'</span>'+body
     +(ses.answered?'<button class="btn btn-primary tx-next" data-action="tx-next" id="txNext">'+(ses.i<ses.items.length-1?L("Next","Дальше","Keyingi"):L("Finish","Завершить","Yakunlash"))+' →</button>':'')+'</div></section>';
   if(ses.answered){var nx=document.getElementById("txNext");if(nx)nx.focus({preventScroll:true});}
@@ -642,12 +506,12 @@ function txAnswer(val){
     ok=it.opts[val]===it.w.w;
     S.vocab.push({id:"v"+Date.now(),word:it.w.w,translation:L(it.w.d,it.w.ru||it.w.d,it.w.uz||it.w.d),example:CURRENT_LANG==="en"?"":it.w.d,level:ok?1:0,interval:1,ease:2.2,nextReview:Date.now()+0.8*DAY,lastReview:Date.now()});
   }
-  if(ok){ses.ok++;ses.combo=(ses.combo||0)+1;ses.best=Math.max(ses.best||0,ses.combo);var gain=10+Math.min(ses.combo-1,5)*2;ses.xp=(ses.xp||0)+gain;S.xp=(S.xp||0)+gain;}else ses.combo=0;save();var y=window.scrollY;stopAudio(true);today();chrome();window.scrollTo(0,y);snd(ok?"ok":"no",ses.combo);fx(".tx-card",ok?"fx-pop":"fx-shake");if(ok)floatXP(gain);
+  if(ok)ses.ok++;save();var y=window.scrollY;stopAudio(true);today();window.scrollTo(0,y);
 }
 function txNext(){
   if(!ses)return;ses.i++;ses.answered=false;ses.val=null;stopAudio(true);
   if(ses.i>=ses.items.length){
-    ses.end=true;S.days=S.days||{};var k=dayKey(),d=S.days[k]||{n:0,ok:0};d.n+=ses.items.length;d.ok+=ses.ok;S.days[k]=d;ses.first=d.n===ses.items.length;ses.xp=(ses.xp||0)+20;S.xp=(S.xp||0)+20;save();chrome();setTimeout(function(){snd("win");burst();},60);
+    ses.end=true;S.days=S.days||{};var k=dayKey(),d=S.days[k]||{n:0,ok:0};d.n+=ses.items.length;d.ok+=ses.ok;S.days[k]=d;save();
   }
   today();window.scrollTo(0,0);var i=document.getElementById("txInput");if(i)i.focus();
 }
@@ -656,11 +520,10 @@ function sessionEnd(){
   var nextBtn=!hasMock?'<button class="btn btn-primary" data-page="mocks">'+L("Take a mock to find your leaks","Пройти тест и найти свои утечки","Test ishlab, xatolaringizni toping")+' →</button>'
     :!hasX?'<button class="btn btn-primary" data-page="xray">'+L("Check an essay with X-Ray","Проверить эссе рентгеном","Inshoni X-Ray bilan tekshirish")+' →</button>'
     :'<button class="btn btn-primary" data-page="home">'+L("Back to home","На главную","Bosh sahifaga")+'</button>';
-  app.innerHTML='<section class="tx tx-end"><div class="night end-night">'+skyHTML(true)+'<h1>'+(ok===total?L("Every one correct","Всё верно","Hammasi to‘g‘ri"):L("Session finished","Занятие завершено","Mashg‘ulot tugadi"))+'</h1><p>'+(ses.first?L("You lit today’s star.","Вы зажгли звезду этого дня.","Bugungi yulduzni yoqdingiz."):L("Extra practice done.","Дополнительный подход сделан.","Qo‘shimcha mashq bajarildi."))+'</p>'
-    +'<div class="end-nums"><div><b>'+ok+'<i>/'+total+'</i></b><small>'+L("correct","верно","to‘g‘ri")+'</small></div><div><b>+'+(ses.xp||0)+'</b><small>XP</small></div><div><b>×'+(ses.best||0)+'</b><small>'+L("best combo","лучшая серия","eng yaxshi seriya")+'</small></div></div>'+levelHTML()+'</div>'
+  app.innerHTML='<section class="tx tx-end"><div class="tx-card surface"><div class="tx-score"><b>'+ok+'</b><span>/ '+total+'</span></div><h1>'+(ok===total?L("Every one correct","Всё верно","Hammasi to‘g‘ri"):L("Session finished","Занятие завершено","Mashg‘ulot tugadi"))+'</h1>'
     +'<div class="tx-facts"><div><b>'+plural(n,"day","days","день","дня","дней","kun")+'</b><small>'+L("in a row","подряд","ketma-ket")+'</small></div><div><b>'+(S.fixed||0)+'</b><small>'+L("mistakes fixed for good","ошибок закрыто навсегда","xato butunlay tuzatildi")+'</small></div><div><b>'+left+'</b><small>'+L("still due","ещё к повтору","takrorlash kerak")+'</small></div></div>'
     +'<p class="tx-note">'+L("Wrong answers come back tomorrow. Three correct answers in a row close a mistake.","Неверные ответы вернутся завтра. Три верных подряд — и ошибка закрыта.","Noto‘g‘ri javoblar ertaga qaytadi. Ketma-ket uchta to‘g‘ri javob xatoni yopadi.")+'</p>'
-    +'<div class="tx-actions">'+nextBtn+'<button class="btn btn-outline" data-page="blitz">'+L("Play a 60-second Blitz","Сыграть Блиц, 60 секунд","60 soniyalik Blits")+'</button>'+(installEvt?'<button class="btn btn-outline" data-action="install-app">'+L("Add to home screen","Установить на телефон","Telefonga o‘rnatish")+'</button>':'')+'</div></section>';
+    +'<div class="tx-actions">'+nextBtn+'<button class="btn btn-outline" data-action="share-app" data-kind="session">'+L("Challenge a friend","Позвать друга","Do‘stni chaqirish")+'</button></div></div></section>';
 }
 function shareApp(kind){
   var url="https://selavroco.github.io/alioth/",n=streak();
@@ -749,36 +612,78 @@ function xrApply(i){
 
 /* ---------- Home ---------- */
 function home(){
-  if(localStorage.getItem('fp.funnel')!=='v2'){onboarding();return;}
-  var p=S.profile||{},n=p.name?p.name.split(" ")[0]:"there",target=Number(p.target)||0,left=daysToExam(),st=streak(),doneToday=!!(S.days||{})[dayKey()];
-  var items=buildSession(),mins=sessionMinutes(items),cnt={miss:0,drill:0,w:0};
-  items.forEach(function(x){if(x.type==="miss")cnt.miss++;else if(x.type==="drill")cnt.drill++;else cnt.w++;});
-  var parts=[];
-  if(cnt.miss)parts.push(plural(cnt.miss,"of your mistakes","of your mistakes","ваша ошибка","ваши ошибки","ваших ошибок","ta xatoingiz"));
-  if(cnt.drill)parts.push(plural(cnt.drill,"grammar drill","grammar drills","задание по грамматике","задания по грамматике","заданий по грамматике","ta grammatika mashqi"));
-  if(cnt.w)parts.push(plural(cnt.w,"word","words","слово","слова","слов","ta so‘z"));
-  var draft=Object.keys(S.mockDrafts||{})[0],dt=draft&&tests.find(function(x){return x.id===draft;});
-  var hero='<section class="hm-hero night"><div class="hm-copy"><p class="hm-meta">'+greeting(esc(n))+(left!==null?' '+L(left+" days to your exam.","До экзамена "+plural(left,"","","день","дня","дней","")+".","Imtihongacha "+left+" kun."):"")+'</p>'
-    +'<h1>'+(doneToday?L("Today is done. Want more?","Сегодня сделано. Ещё подход?","Bugungi mashq bajarildi. Yana?"):L("Your session for today: "+mins+" min","Занятие на сегодня: "+plural(mins,"","","минута","минуты","минут",""),"Bugungi mashg‘ulot: "+mins+" daqiqa"))+'</h1><p class="hm-what">'+esc(parts.join(", "))+'.</p>'
-    +'<div class="hm-actions"><button class="btn btn-primary" data-action="today-start">'+(doneToday?L("One more session","Ещё одно занятие","Yana bir mashg‘ulot"):L("Start today’s session","Начать занятие","Mashg‘ulotni boshlash"))+' →</button>'
-    +(dt?'<button class="btn btn-outline" data-action="resume-test" data-id="'+esc(draft)+'">'+L("Resume ","Продолжить ","Davom etish: ")+esc(dt.skill)+' Mock</button>':'')+'</div></div>'
-    +'<div class="hm-sky">'+skyHTML()+'</div>'+levelHTML(target)+'</section>';
-  var lk=leaksHTML(3);
-  if(!lk){
-    var rt=tests.find(function(x){return x.examLength;})||tests.find(function(x){return x.skill==="Reading";}),lt=tests.find(function(x){return x.skill==="Listening";});
-    lk='<section class="lk surface"><h2>'+L("Find where your band leaks","Найдите, где вы теряете балл","Ball qayerda yo‘qolayotganini toping")+'</h2><p class="lk-sub">'+L("Take one mock. We show which question types cost you marks and what your band would be without them.","Пройдите один тест. Покажем, какие типы вопросов отнимают баллы и каким был бы результат без них.","Bitta test ishlang. Qaysi savol turlari ball olib qo‘yayotganini va ularsiz natijani ko‘rsatamiz.")+'</p><div class="hm-actions"><button class="btn btn-outline" data-action="start-test" data-id="'+lt.id+'">Listening · 30 '+t('misc.min')+'</button><button class="btn btn-outline" data-action="start-test" data-id="'+rt.id+'">Reading · 60 '+t('misc.min')+'</button></div></section>';
+  if(localStorage.getItem('fp.funnel')!=='v2'){
+    onboarding();return;
   }
-  var lx=S.attempts.filter(function(a){return a.xray;})[0];
-  var xc='<section class="hm-xray surface"><h2>'+L("Essay X-Ray","Рентген эссе","Insho X-Ray")+'</h2><p>'+(lx?L("Last essay: ","Последнее эссе: ","Oxirgi insho: ")+lx.xray.errors+' '+L("errors, ceiling ","ошибок, потолок ","xato, chegara ")+ceilText(lx.xray)+'.':L("Paste an essay and see every error explained in your language.","Вставьте эссе и увидите каждую ошибку с объяснением на русском.","Inshoni joylang va har bir xatoni o‘zbekcha izohi bilan ko‘ring."))+'</p><button class="btn btn-outline" data-page="xray">'+L("Check an essay","Проверить эссе","Inshoni tekshirish")+' →</button></section>';
-  var meta={Listening:L("4 sections, 40 questions","4 секции, 40 вопросов","4 bo‘lim, 40 savol"),Reading:L("3 passages, 40 questions","3 текста, 40 вопросов","3 matn, 40 savol"),Writing:(C.writingPrompts||[]).length+" "+t('hub.prompts'),Speaking:(C.speakingCues||[]).length+" "+t('hub.cueCards')};
-  var deck=["Listening","Reading","Writing","Speaking"].map(function(sk){
-    var a=latest(sk),go=sk==="Writing"||sk==="Speaking"?'data-page="'+sk.toLowerCase()+'"':'data-action="open-skill" data-value="'+sk+'"';
-    return '<button class="hm-skill hm-'+sk.toLowerCase()+'" '+go+'><i class="sk-ico">'+SKICO[sk]+'</i><b>'+sk+'</b><small>'+meta[sk]+'</small><span title="'+t('mvp.preliminary')+'">'+(a?Number(a.estimatedBand).toFixed(1):"→")+'</span></button>';
-  }).join("");
-  var bl='<section class="hm-blitz"><h2>'+L("Blitz","Блиц","Blits")+'</h2><p>'+(S.blitz&&S.blitz.best?L("Your record: ","Ваш рекорд: ","Rekordingiz: ")+S.blitz.best+". ":"")+L("60 seconds. Right or wrong? Then send the same round to a friend.","60 секунд. Верно или ошибка? Потом отправьте этот же раунд другу.","60 soniya. To‘g‘rimi yoki xato? Keyin shu raundni do‘stingizga yuboring.")+'</p><button class="btn btn-dark" data-page="blitz">'+L("Play","Играть","O‘ynash")+' →</button></section>';
-  app.innerHTML=hero+'<div class="hm-grid">'+lk+'<div class="hm-side">'+bl+xc+'</div></div><section class="hm-deck"><h2>'+t('home.practiceSkills')+'</h2><div class="hm-skills">'+deck+'</div></section>';
-}
+  var n=S.profile&&S.profile.name?S.profile.name.split(" ")[0]:"there",targetNum=Number(S.profile&&S.profile.target)||0,target=S.profile&&S.profile.target||"—";
+  var prompts=(C.writingPrompts||[]).length,cues=(C.speakingCues||[]).length;
+  var rt=tests.filter(function(x){return x.skill==="Reading";})[0],lt=tests.filter(function(x){return x.skill==="Listening";})[0];
+  function tile(skill,cls,icon,meta,pageName,testId){
+    var a2=latest(skill);
+    var action=testId?'<button class="skill-tile-btn" data-action="start-test" data-id="'+testId+'">'+t('home.start')+' →</button>':'<button class="skill-tile-btn" data-page="'+pageName+'">'+t('home.open')+' →</button>';
+    return '<article class="skill-tile '+cls+'">'
+      +'<div class="skill-tile-top"><span class="skill-tile-icon">'+icon+'</span><span class="skill-tile-band" title="'+t('mvp.preliminary')+'">'+(a2?Number(a2.estimatedBand).toFixed(1):'–')+'</span></div>'
+      +'<h3>'+skill+'</h3><p>'+meta+'</p>'
+      +'<div class="skill-tile-foot"><small>'+(a2?L('Latest · ','Последний · ','Oxirgi · ')+date(a2.date):L('No practice yet','Пока нет практики','Hali mashq yo‘q'))+'</small>'+action+'</div>'
+      +'</article>';
+  }
+  var deck=tile("Listening","tile-listening","◖",L("4 sections · 40 questions · 30 min","4 секции · 40 вопросов · 30 мин","4 bo‘lim · 40 savol · 30 daqiqa"),null,lt?lt.id:"")
+    +tile("Reading","tile-reading","▤",L("3 passages · 40 questions · 60 min","3 текста · 40 вопросов · 60 мин","3 matn · 40 savol · 60 daqiqa"),null,rt?rt.id:"")
+    +tile("Writing","tile-writing","✎",L(prompts+" prompts · Task 1 &amp; 2",prompts+" заданий · Task 1 и 2",prompts+" topshiriq · Task 1 va 2"),"writing",null)
+    +tile("Speaking","tile-speaking","◉",L(cues+" cue cards · Part 1–3",cues+" карточек · Части 1–3",cues+" kartochka · 1–3-qismlar"),"speaking",null);
+  var a3=S.attempts[0];
+  var last=a3?'<div class="latest-result"><div class="result-stamp">'+esc(a3.skill.charAt(0))+'</div><div class="latest-copy"><span>'+L("LAST PRACTICE","ПОСЛЕДНЯЯ ПРАКТИКА","OXIRGI MASHQ")+' · '+date(a3.date)+'</span><b>'+esc(a3.title)+'</b><small>'+esc(a3.skill)+(a3.rawScore!=null?" · "+a3.rawScore+" / 40":"")+'</small></div><strong class="latest-band">'+(a3.xray?'≤ '+ceilText(a3.xray):bandOf(a3)!==null?bandOf(a3).toFixed(1):'—')+'</strong></div>'
+    :'<div class="empty-latest"><div><b>'+t('home.progressStarts')+'</b><small>'+t('home.completePractice')+'</small></div></div>';
 
+  // Latest overall estimate & target-band gap
+  var skillBands=["Listening","Reading","Writing","Speaking"].map(function(sk){var x=latest(sk);return x?{skill:sk,band:Number(x.estimatedBand)}:null;}).filter(Boolean);
+  var overall=skillBands.length?Math.round((skillBands.reduce(function(s,x){return s+x.band;},0)/skillBands.length)*2)/2:0;
+  var gap=targetNum?Math.max(0,targetNum-overall):0;
+  var gapPct=targetNum?Math.min(100,Math.round((overall/9)*100)):0,targetPct=targetNum?Math.min(100,Math.round((targetNum/9)*100)):0;
+  var gapBlock=targetNum?'<div class="gap-card surface"><div class="section-head"><div><span class="eyebrow">'+t('homeV2.gapTitle')+'</span><h3>'+esc(target)+'</h3></div><span class="gap-delta">'+(overall?(gap>0?'-'+gap.toFixed(1):t('homeV2.gapClosed')):'—')+'</span></div>'
+    +'<div class="gap-track"><div class="gap-fill" style="width:'+gapPct+'%"></div><div class="gap-marker" style="left:'+targetPct+'%" title="'+esc(target)+'"></div></div>'
+    +'<div class="gap-labels"><span>'+t('homeV2.gapFrom')+': <b>'+(overall?overall.toFixed(1):'—')+'</b></span><span>'+t('homeV2.gapTarget')+': <b>'+esc(target)+'</b></span></div>'
+    +'<p class="gap-note">'+(overall?(gap>0?L('Close the gap with one session a day.','Закрывайте разрыв одним занятием в день.','Har kuni bitta mashg‘ulot bilan farqni kamaytiring.'):t('homeV2.gapClosed')):t('homeV2.gapNone'))+'</p></div>':"";
+
+  // Single primary CTA: first win for new users, smart next step for returning users
+  var cta,ctaSub,ctaAction="",firstWin="";
+  var activeDraft=Object.keys(S.mockDrafts||{})[0];
+  var due=(S.vocab||[]).filter(function(w){return (w.nextReview||0)<=Date.now();}).length;
+  if(!S.attempts.length&&!activeDraft&&!due){
+    cta=t('homeV2.firstCta');ctaAction='data-action="start-test" data-id="'+(lt?lt.id:(tests[0]||{}).id)+'"';
+    ctaSub=t('homeV2.firstWinSub');
+    firstWin='<div class="first-win"><span class="eyebrow">'+t('homeV2.firstWinKicker')+'</span><div class="first-win-steps">'
+      +'<div><b>01</b><span><strong>'+t('homeV2.step1')+'</strong><small>'+t('homeV2.step1Sub')+'</small></span></div>'
+      +'<div><b>02</b><span><strong>'+t('homeV2.step2')+'</strong><small>'+t('homeV2.step2Sub')+'</small></span></div>'
+      +'<div><b>03</b><span><strong>'+t('homeV2.step3')+'</strong><small>'+t('homeV2.step3Sub')+'</small></span></div></div></div>';
+  }else{
+    ctaSub=t('homeV2.todayNote');
+    if(activeDraft){cta=t('homeV2.resumeCta');ctaAction='data-action="resume-test" data-id="'+esc(activeDraft)+'"';}
+    else if(due){cta=t('homeV2.dueCta',{n:due});ctaAction='data-page="vocab"';}
+    else{
+      var weakest=skillBands.slice().sort(function(x,y){return x.band-y.band;})[0];
+      if(weakest){cta=t('homeV2.weakCta',{skill:weakest.skill});ctaAction='data-page="'+(weakest.skill==="Writing"?"writing":weakest.skill==="Speaking"?"speaking":"mocks")+'"';}
+      else{cta=t('homeV2.continueCta');ctaAction='data-page="mocks"';}
+    }
+  }
+  var ses0=buildSession(),doneToday=!!(S.days||{})[dayKey()],left=daysToExam(),st=streak();
+  if((S.attempts.length||due)&&!activeDraft){cta=doneToday?L("One more session","Ещё одно занятие","Yana bir mashg‘ulot")+" →":L("Today’s session: ","Занятие на сегодня: ","Bugungi mashg‘ulot: ")+sessionMinutes(ses0)+" "+t('misc.min')+" →";ctaAction='data-action="today-start"';ctaSub=L("Built from your own mistakes, grammar drills and words due for review.","Собрано из ваших ошибок, заданий по грамматике и слов на повторение.","O‘z xatolaringiz, grammatika mashqlari va takrorlanadigan so‘zlardan tuzilgan.");}
+  var second=(S.attempts.length||due)&&!activeDraft?'<button class="btn btn-outline" data-page="mocks">'+L("Take a mock","Пройти тест","Test ishlash")+'</button>':'<button class="btn btn-outline" data-action="today-start">'+L("Today’s session: ","Занятие дня: ","Kunlik mashg‘ulot: ")+sessionMinutes(ses0)+" "+t('misc.min')+'</button>';
+  var facts=[];if(st)facts.push(plural(st,"day in a row","days in a row","день подряд","дня подряд","дней подряд","kun ketma-ket"));if(left!==null&&left>=0)facts.push(L("exam in "+left+" days","до экзамена "+plural(left,"","","день","дня","дней",""),"imtihongacha "+left+" kun"));
+  var nyEyebrow=new Date().getMonth()===11?'<span class="focus-kicker ny-eyebrow">NEW YEAR EDITION</span><span class="focus-kicker">'+t('home.kicker')+'</span>':'<span class="focus-kicker">'+t('home.kicker')+'</span>';
+  app.innerHTML='<section class="home-hero"><div class="focus-copy">'+nyEyebrow+'<h1>'+t('home.title')+'</h1><p>'+t('home.desc')+'</p>'
+    +firstWin
+    +'<div class="focus-actions"><button class="btn btn-primary" '+ctaAction+'>'+cta+'</button>'+second+'</div>'
+    +'<div class="hero-trust"><span>'+L("Mock tests","Мок-тесты","Mock testlar")+'</span><i></i><span>'+prompts+' '+t('hub.prompts')+'</span><i></i><span>'+cues+' '+t('hub.cueCards')+'</span><i></i><span>EN · RU · UZ</span></div>'
+    +'<div class="hero-foot"><span>'+(n==="there"?t('home.littleProgress'):t('home.welcomeBack').replace("{name}",n))+'</span><span>'+t('home.freePractice')+'</span>'+(facts.length?'<span class="ny-countdown">'+facts.join(" · ")+'</span>':'')+'</div></div>'
+    +'<div class="focus-score-orb" data-page="profile" role="button" tabindex="0" title="Set your target"><div class="orb-ring"></div><span class="orb-caption">'+t('home.yourTarget')+'</span><strong>'+esc(target)+'</strong><span class="orb-sub">'+t('home.ieltsBand')+'</span><div class="orb-target">'+(target==="—"?L("Set your target →","Укажите цель →","Maqsadni tanlang →"):t('home.everyStep'))+'</div></div></section>'
+  +'<div class="dashboard-meta"><div><span class="eyebrow">'+greeting(n)+'</span><h2>'+t('home.oneStep')+'</h2><div class="next-lesson"><span>'+L("Next lesson","Следующее занятие","Keyingi dars")+'</span><p>'+ctaSub+'</p></div></div><button class="btn btn-outline" data-page="profile">'+L("My profile","Мой профиль","Profilim")+'</button></div>'
+  +'<div class="home-bottom-grid"><div class="latest-panel surface"><div class="section-head"><div><span class="eyebrow">'+t('home.keepMomentum')+'</span><h2>'+t('home.latestResult')+'</h2></div><span class="quiet-count">'+S.attempts.length+' '+t('home.attempts')+'</span></div>'+last+'<div class="quick-links"><button data-page="writing"><span class="quick-icon">✎</span><span><b>'+t('home.writingStudio')+'</b><small>'+L(prompts+' prompts · editor &amp; timer',prompts+' заданий · редактор и таймер',prompts+' topshiriq · muharrir va taymer')+'</small></span><i>↗</i></button><button data-page="speaking"><span class="quick-icon">◉</span><span><b>'+t('home.speakingRoom')+'</b><small>'+L(cues+' cue cards · recorded practice',cues+' карточек · запись ответа',cues+' kartochka · javobni yozish')+'</small></span><i>↗</i></button></div></div>'+gapBlock+'</div>'
+  +leaksHTML(3)
+  +'<section class="hm-xray surface"><div><h2>'+L("Essay X-Ray","Рентген эссе","Insho X-Ray")+'</h2><p>'+L("Paste an essay and see its errors explained in your language.","Вставьте эссе и увидите ошибки с объяснением на русском.","Inshoni joylang va xatolarni o‘zbekcha izohi bilan ko‘ring.")+'</p></div><button class="btn btn-outline" data-page="xray">'+L("Check an essay","Проверить эссе","Inshoni tekshirish")+' →</button></section>'
+  +'<section class="skill-deck"><div class="section-head"><div><span class="eyebrow">'+t('home.fourSkills')+'</span><h2>'+t('home.practiceSkills')+'</h2></div><button class="link-button" data-page="results">'+t('home.seeProgress')+'</button></div><div class="skill-deck-grid">'+deck+'</div></section>'
+  ;
+}
 var AUDIO_MANIFEST={};
 function buildAudioManifest(){
   (C.tests||[]).filter(function(x){return x.skill==="Listening";}).forEach(function(t){
@@ -1007,7 +912,7 @@ function addMistake(tt,i,val,when){
 }
 function finish(auto){if(!run)return;var t=cur(),n=0;run.answers.forEach(function(a,i){if(isCorrect(t.questions[i],a)){n++;}});clearInterval(examTick);var a={id:"mock-"+Date.now(),testId:t.id,title:t.title,skill:t.skill,date:new Date().toISOString(),rawScore:n,total:40,estimatedBand:band(t,n),answers:run.answers.slice(),official:false};S.attempts.unshift(a);S.mockDrafts=S.mockDrafts||{};delete S.mockDrafts[t.id];a.kinds={};t.questions.forEach(function(q,i){var k=a.kinds[q.kind]=a.kinds[q.kind]||{n:0,w:0};k.n++;if(!isCorrect(q,a.answers[i])){k.w++;addMistake(t,i,a.answers[i],a.date);}});stopAudio(true);
 try{S.trainWords=t.questions.filter(function(q,i){return q.type==="fill"&&!isCorrect(q,a.answers[i]);}).map(function(q){return correctText(q);}).filter(Boolean).slice(0,12);}catch(e){}
-document.body.classList.remove("in-exam","qnav-open","focus-mode");S.xp=(S.xp||0)+n*5;save();run=null;resultsMock(a,t,auto);chrome();window.scrollTo(0,0);if(n>=20){snd("win");burst();}}
+document.body.classList.remove("in-exam","qnav-open","focus-mode");save();run=null;resultsMock(a,t,auto);window.scrollTo(0,0);}
 function resultsMock(a,tt,auto){
   var list=tt.questions.map(function(q,i){var ok=isCorrect(q,a.answers[i]);return '<details class="review-item '+(ok?"correct":"incorrect")+'"><summary><span class="review-mark">'+(ok?"✓":"×")+'</span><span class="review-question"><b>'+t('mocks.q')+(i+1)+' · '+esc(q.q)+'</b><small>'+t('mocks.yourAnswer')+' '+esc(ansText(q,a.answers[i]))+'</small></span><strong>'+esc(correctText(q))+'</strong></summary><div class="review-why">'+esc(q.why)+'</div>'+(Array.isArray(q.distractors)&&!ok&&q.distractors[a.answers[i]]?'<div class="distractor-note">'+esc(q.distractors[a.answers[i]])+'</div>':'')+'</details>';}).join(""),trans=tt.skill==="Listening"?'<details class="transcript-box"><summary>'+t('mocks.readTranscript')+'</summary>'+tt.sections.map(function(s,i){return '<div class="review-audio-row"><h3>'+t('common.section')+' '+(i+1)+'</h3><button class="btn btn-outline btn-sm" data-action="review-audio" data-id="'+tt.id+'" data-section="'+i+'">'+t('hub.replaySection')+' '+(i+1)+'</button></div><p>'+esc(s.script)+'</p>';}).join("")+'</details><div id="reviewAudioSlot"></div><p class="fine-print">'+t('hub.reviewMode')+'</p>':"";
   app.innerHTML='<div class="result-page"><button class="back-link" data-action="back-mocks">'+t('misc.backLibrary')+'</button><section class="result-hero"><div><span class="eyebrow">'+(auto?t('mocks.timeComplete'):t('mocks.mockComplete'))+' · '+a.skill.toUpperCase()+'</span><h1>'+esc(a.title)+'</h1><p>'+t('misc.reviewLead')+'</p></div><div class="result-band"><span>'+L('PRELIMINARY<br>ESTIMATE','ПРЕДВАРИТЕЛЬНАЯ<br>ОЦЕНКА','DASTLABKI<br>BAHO')+'</span><b>'+Number(a.estimatedBand).toFixed(1)+'</b><small>'+a.rawScore+' / 40 · '+t('mvp.preliminary')+'</small></div></section><div class="result-caveat">'+t('misc.provenanceDet')+(tt.examLength?'':' · '+L("The texts here are shorter than in the exam, so the real band may be lower.","Тексты здесь короче экзаменационных, поэтому реальный балл может быть ниже.","Matnlar imtihondagidan qisqaroq, shuning uchun haqiqiy ball pastroq bo‘lishi mumkin."))+'</div>'+leaksHTML(3)+'<div class="result-toolbar"><div><h2>'+L("Review your answers","Разбор ответов","Javoblar tahlili")+'</h2></div>'+(mistakesOf().length?'<button class="btn btn-primary" data-action="today-start">'+L("Fix my mistakes","Исправить ошибки","Xatolarni tuzatish")+' →</button>':'<button class="btn btn-outline" data-page="mocks">'+L("Choose another mock","Выбрать другой тест","Boshqa test tanlash")+'</button>')+'</div>'+trans+'<div class="review-list">'+list+'</div>'+nextStepHTML();
@@ -1101,23 +1006,27 @@ function onboarding(){
   if(st&&st.step==="mock"){MINI.name=st.name||"";MINI.answers=st.answers||{};renderMiniMock();return;}
   if(st&&st.step==="done"){MINI.name=st.name||"";MINI.answers=st.answers||{};renderMiniDone(st);return;}
   var es=X.findErrors(X.demo),qn=(C.tests||[]).reduce(function(n,x){return n+x.questions.length;},0);
-  var tile=function(sk,p){return '<li class="hm-'+sk.toLowerCase()+'"><i class="sk-ico">'+SKICO[sk]+'</i><b>'+sk+'</b><p>'+p+'</p></li>';};
-  var cta='<button class="btn btn-primary btn-xl" data-action="onboard-start">'+L("Find my mistakes in 3 minutes","Найти мои ошибки за 3 минуты","3 daqiqada xatolarimni topish")+' →</button>';
-  app.innerHTML='<div class="ld-night">'+funnelTop()+'<section class="ld"><div class="ld-copy"><h1>'+L("Stop losing IELTS marks to the same mistakes","Хватит терять баллы IELTS на одних и тех же ошибках","Bir xil xatolar tufayli IELTS balini yo‘qotmang")+'</h1>'
-    +'<p>'+L("Alioth finds the mistakes you repeat and brings them back in a 15-minute daily session until they are gone.","Alioth находит ошибки, которые вы повторяете, и возвращает их в занятии на 15 минут в день, пока они не исчезнут.","Alioth takrorlanadigan xatolaringizni topadi va ular yo‘qolguncha kunlik 15 daqiqalik mashg‘ulotda qaytaradi.")+'</p>'
-    +'<div class="hm-actions">'+cta+'</div><p class="ld-free">'+L("Free. No sign-up, no card.","Бесплатно. Без регистрации и карты.","Bepul. Ro‘yxatdan o‘tish va kartasiz.")+' <button class="link-button" data-action="mini-skip">'+L("Go straight to the app","Сразу в приложение","To‘g‘ridan-to‘g‘ri ilovaga")+'</button></p></div>'
-    +'<div class="ldq" id="ldQuiz">'+ldCard()+'</div></section></div>'
-    +'<section class="ld-sec ld-x"><div><h2>'+L("Paste an essay. See every slip, explained in your language.","Вставьте эссе. Увидьте каждую ошибку с объяснением на русском.","Inshoni joylang. Har bir xatoni o‘zbekcha izohi bilan ko‘ring.")+'</h2><p>'+L("Essay X-Ray knows 89 mistakes typical of Russian and Uzbek speakers. Tap a highlighted phrase to try it.","Рентген эссе знает 89 ошибок, типичных для тех, кто думает на русском и узбекском. Нажмите на выделенную фразу.","Insho X-Ray o‘zbek va rus tilida o‘ylaydiganlarga xos 89 ta xatoni biladi. Belgilangan iborani bosib ko‘ring.")+'</p><button class="btn btn-outline" data-action="onboard-essay">'+L("Check my essay","Проверить моё эссе","Inshoimni tekshirish")+'</button></div>'
+  var step=function(h,p){return '<li><b>'+h+'</b><p>'+p+'</p></li>';};
+  var box=function(h,p){return '<div class="surface"><b>'+h+'</b><p>'+p+'</p></div>';},faq=function(q,p){return '<details class="surface"><summary>'+q+'</summary><p>'+p+'</p></details>';};
+  app.innerHTML=funnelTop()+'<section class="ld"><div class="ld-copy"><h1>'+L("Stop losing IELTS marks to <em>the same mistakes</em>","Хватит терять баллы IELTS на <em>одних и тех же ошибках</em>","IELTS balini <em>bir xil xatolarda</em> yo‘qotmang")+'</h1>'
+    +'<p>'+L("Alioth finds your repeated mistakes in mocks and essays and brings them back until they are gone. Explanations in English, Russian and Uzbek.","Alioth находит ваши повторяющиеся ошибки в тестах и эссе и возвращает их, пока они не исчезнут. Объяснения на русском, узбекском и английском.","Alioth test va insholardagi takroriy xatolaringizni topadi va ular yo‘qolguncha qaytaradi. Izohlar o‘zbek, rus va ingliz tillarida.")+'</p>'
+    +'<div class="hm-actions"><button class="btn btn-primary" data-action="onboard-start">'+L("Find my mistakes in 3 minutes","Найти мои ошибки за 3 минуты","3 daqiqada xatolarimni topish")+' →</button><button class="btn btn-outline" data-action="onboard-essay">'+L("Check my essay","Проверить моё эссе","Inshoimni tekshirish")+'</button></div>'
+    +'<p class="ld-free">'+L("Free. No sign-up, no card.","Бесплатно. Без регистрации и карты.","Bepul. Ro‘yxatdan o‘tish va kartasiz.")+' <button class="link-button" data-action="mini-skip">'+L("Go straight to the app","Сразу в приложение","To‘g‘ridan-to‘g‘ri ilovaga")+'</button></p></div>'
     +'<div class="ld-demo surface"><div class="ld-demo-head"><b>'+L("Essay X-Ray","Рентген эссе","Insho X-Ray")+'</b><span>'+plural(es.length,"error","errors","ошибка","ошибки","ошибок","ta xato")+'</span></div><div class="xr-text">'+markText(X.demo,es,2)+'</div><div id="ldPanel" aria-live="polite">'+errPanel(es[2],2,true)+'</div></div></section>'
-    +'<section class="ld-sec ld-week night"><div>'+skyHTML()+'</div><div><h2>'+L("One session lights one star","Одно занятие зажигает одну звезду","Bitta mashg‘ulot bitta yulduzni yoqadi")+'</h2><p>'+L("Alioth is the brightest star of the Big Dipper. Seven days of practice light all seven. Sessions are built from your own wrong answers: three correct in a row close a mistake.","Alioth — самая яркая звезда Большой Медведицы. Семь дней занятий зажигают все семь звёзд. Занятие собирается из ваших же ошибок: три верных ответа подряд закрывают ошибку.","Alioth — Katta Ayiqning eng yorqin yulduzi. Yetti kunlik mashq yettala yulduzni yoqadi. Mashg‘ulot o‘z xatolaringizdan tuziladi: ketma-ket uchta to‘g‘ri javob xatoni yopadi.")+'</p></div></section>'
-    +'<section class="ld-sec"><h2>'+L("All four papers in one place","Все четыре части экзамена в одном месте","Imtihonning to‘rtala qismi bir joyda")+'</h2><ul class="ld-tiles">'
-    +tile("Listening",L("Dialogues and talks with a transcript and review.","Диалоги и лекции с расшифровкой и разбором.","Matni va tahlili bilan dialog va ma’ruzalar."))
-    +tile("Reading",L("Passages with an explanation for every answer.","Тексты с объяснением каждого ответа.","Har bir javobi izohlangan matnlar."))
-    +tile("Writing",L("40 tasks, a timer and Essay X-Ray.","40 заданий, таймер и рентген эссе.","40 topshiriq, taymer va insho X-Ray."))
-    +tile("Speaking",L("Cue cards, recording, pace and filler count.","Карточки, запись, темп речи и слова-паразиты.","Kartochkalar, yozuv, nutq tezligi va ortiqcha so‘zlar."))
-    +'</ul><p class="ld-count">'+L("12 tests and "+qn+" original questions. Free.","12 тестов и "+qn+" оригинальных вопросов. Бесплатно.","12 ta test va "+qn+" ta original savol. Bepul.")+'</p></section>'
-    +'<section class="ld-sec ld-final night"><h2>'+L("Your first star is three minutes away","До первой звезды три минуты","Birinchi yulduzgacha uch daqiqa")+'</h2>'+cta+'</section>'
-    +'<p class="fine-print">'+L("Alioth is an independent practice app. It is not affiliated with IELTS, and its bands are estimates, not official results.","Alioth — независимое приложение для практики. Оно не связано с IELTS, а баллы здесь — оценки, не официальные результаты.","Alioth — mustaqil mashq ilovasi. U IELTS bilan bog‘liq emas, ballar esa rasmiy natija emas, taxminiy baho.")+'</p>';
+    +'<section class="ld-how"><h2>'+L("How it works","Как это работает","Bu qanday ishlaydi")+'</h2><ol>'
+    +step(L("Find the leak","Найти утечку","Xatoni topish"),L("Mocks and the essay checker show which question types and grammar rules cost you marks.","Тесты и проверка эссе показывают, какие типы вопросов и правила отнимают баллы.","Testlar va insho tekshiruvi qaysi savol turlari va qoidalar ball olib qo‘yayotganini ko‘rsatadi."))
+    +step(L("Fix it daily","Исправлять каждый день","Har kuni tuzatish"),L("A short session is built from your own mistakes. Three correct answers in a row close one.","Короткое занятие собирается из ваших же ошибок. Три верных ответа подряд закрывают ошибку.","Qisqa mashg‘ulot o‘z xatolaringizdan tuziladi. Ketma-ket uchta to‘g‘ri javob xatoni yopadi."))
+    +step(L("Check on a full mock","Проверить на полном тесте","To‘liq testda tekshirish"),L(qn+" original questions with explanations, 40 writing tasks and a speaking room with recording.",qn+" оригинальных вопросов с разбором, 40 заданий Writing и Speaking с записью голоса.","Izohli "+qn+" ta original savol, 40 ta Writing topshirig‘i va ovoz yozish bilan Speaking."))
+    +'</ol></section><section class="ld-in"><h2>'+L("What you get for free","Что вы получаете бесплатно","Bepul nimalarni olasiz")+'</h2><div class="ld-in-grid">'
+    +box("Listening · Reading",L("12 timed mocks with an explanation for every question.","12 тестов с таймером и разбором каждого вопроса.","Har bir savol izohi bilan 12 ta taymerli test."))
+    +box("Writing",L("40 tasks. The essay checker marks grammar, wording and punctuation slips it knows, in your language.","40 заданий. Проверка эссе отмечает известные ей ошибки грамматики, слов и пунктуации и объясняет на русском.","40 ta topshiriq. Insho tekshiruvi grammatika, so‘z va tinish belgilaridagi xatolarni o‘zbekcha tushuntiradi."))
+    +box("Speaking",L("12 cue cards. Record yourself, listen back, see your pace.","12 карточек. Запишите себя, переслушайте, посмотрите темп речи.","12 ta kartochka. O‘zingizni yozib oling, tinglang, nutq tezligini ko‘ring."))
+    +box(L("Blitz with a friend","Блиц с другом","Do‘st bilan Blits"),L("60 seconds: right or wrong? Send a link and your friend gets the same sentences.","60 секунд: верно или ошибка? Отправьте ссылку, и друг получит те же предложения.","60 soniya: to‘g‘rimi yoki xato? Havola yuboring, do‘stingizga o‘sha gaplar chiqadi.")+' <button class="link-button" data-page="blitz">'+L("Play now","Сыграть","O‘ynash")+' →</button>')
+    +'</div></section><section class="ld-faq"><h2>'+L("Before you start","Перед стартом","Boshlashdan oldin")+'</h2>'
+    +faq(L("Is the score official?","Это официальный балл?","Bu rasmiy ballmi?"),L("No. It is an estimate for practice. Only an IELTS test centre gives an official band.","Нет. Это примерная оценка для тренировки. Официальный балл ставит только центр IELTS.","Yo‘q. Bu mashq uchun taxminiy baho. Rasmiy ballni faqat IELTS markazi beradi."))
+    +faq(L("Are the tests as long as the real exam?","Тесты такой же длины, как на экзамене?","Testlar imtihondagidek uzunmi?"),L("Reading Mock 07 is. The others have 40 questions on shorter texts and recordings, and each card says so.","Reading Mock 07 да. В остальных 40 вопросов, но тексты и записи короче, и это написано на карточке.","Reading Mock 07 shunday. Qolganlarida 40 savol bor, matn va yozuvlar qisqaroq, bu kartochkada yozilgan."))
+    +faq(L("Where is my progress kept?","Где хранится мой прогресс?","Natijalarim qayerda saqlanadi?"),L("In this browser. You can export a backup in Settings.","В этом браузере. Копию можно скачать в настройках.","Shu brauzerda. Nusxasini sozlamalardan yuklab olish mumkin."))
+    +'<div class="hm-actions ld-last"><button class="btn btn-primary" data-action="onboard-start">'+L("Find my mistakes in 3 minutes","Найти мои ошибки за 3 минуты","3 daqiqada xatolarimni topish")+' →</button></div>'+'<p class="fine-print">'+L("Alioth is an independent practice app. It is not affiliated with IELTS, and its bands are estimates, not official results.","Alioth — независимое приложение для практики. Оно не связано с IELTS, а баллы здесь — оценки, не официальные результаты.","Alioth — mustaqil mashq ilovasi. U IELTS bilan bog‘liq emas, ballar esa rasmiy natija emas, taxminiy baho.")+'</p></section>';
 }
 function renderMiniReady(){
   document.body.classList.add("in-funnel");
@@ -1287,7 +1196,7 @@ function writing(){
   if(wq)items=items.filter(function(x){return (x.title+x.prompt).toLowerCase().indexOf(wq.toLowerCase())>=0;});
   var cats=(wf==="task1"?["All","line graph","bar chart","pie chart","table","map","process"]:["All","Opinion","Discussion","Advantages","Problem","Two-part"]).map(function(x){return '<button class="filter-pill" data-action="wcat" data-value="'+x+'">'+x+'</button>';}).join("");
   var cards=items.map(function(x){return '<article class="prompt-card"><span class="prompt-tag">'+x.kind.toUpperCase()+' · '+x.type+'</span><h3>'+esc(x.title)+'</h3>'+(x.visual?'<div class="prompt-visual">'+chartSVG(x.visual)+'</div>':"")+'<p>'+esc(x.prompt)+'</p><div class="prompt-card-foot"><span>'+x.minutes+' '+L("min","мин","daq")+', '+x.minimum+'+ '+L("words","слов","so‘z")+'</span><button data-action="open-write" data-id="'+x.id+'">'+t('common.next')+' →</button></div></article>';}).join("");
-  app.innerHTML=heading(t('writing.kicker'),t('writing.title'),t('writing.subtitle'),'<span class="library-count"><b>'+all.length+'</b><small>'+t('writing.prompts')+'</small></span>')+'<label class="search-field"><span>⌕</span><input id="writeSearch" placeholder="'+t('writing.searchPlaceholder')+'" value="'+esc(wq)+'"></label><div class="task-switch"><button class="'+(wf==="task1"?"active":"")+'" data-action="wtask" data-value="task1">Task 1 · '+n1+' '+t('writing.prompts')+'</button><button class="'+(wf==="task2"?"active":"")+'" data-action="wtask" data-value="task2">Task 2 · '+n2+' '+t('writing.prompts')+'</button></div><div class="filter-row">'+cats+'<span>'+items.length+' '+t('writing.promptsCount')+'</span></div><div class="prompt-grid">'+cards+'</div>';
+  app.innerHTML=heading(t('writing.kicker'),t('writing.title'),t('writing.subtitle'),'<span class="library-count"><b>'+all.length+'</b><small>'+t('writing.prompts')+'</small></span>')+'<section class="writing-banner"><div><span class="eyebrow">'+L("BUILD A BETTER RESPONSE","СИЛЬНЕЕ С КАЖДЫМ ОТВЕТОМ","HAR JAVOBDA KUCHLIROQ")+'</span><h2>'+L("Practise with purpose.","Пишите с целью.","Maqsad bilan yozing.")+'<br><em>'+L("Improve one step at a time.","Улучшайте шаг за шагом.","Qadam-baqadam yaxshilang.")+'</em></h2><p>'+L("Task 1 visuals, letters and Task 2 essays.","Графики и письма Task 1, эссе Task 2.","Task 1 grafik va xatlari, Task 2 insholari.")+'</p></div><div class="banner-stat"><b>'+n1+'</b><span>TASK 1</span><b>'+n2+'</b><span>TASK 2</span></div></section><label class="search-field"><span>⌕</span><input id="writeSearch" placeholder="'+t('writing.searchPlaceholder')+'" value="'+esc(wq)+'"></label><div class="task-switch"><button class="'+(wf==="task1"?"active":"")+'" data-action="wtask" data-value="task1">Task 1 · '+n1+' '+t('writing.prompts')+'</button><button class="'+(wf==="task2"?"active":"")+'" data-action="wtask" data-value="task2">Task 2 · '+n2+' '+t('writing.prompts')+'</button></div><div class="filter-row">'+cats+'<span>'+items.length+' '+t('writing.promptsCount')+'</span></div><div class="prompt-grid">'+cards+'</div>';
 }
 function speaking(){
   var cues=C.speakingCues||[],tops=C.speakingPart1||[],c=cues[ci]||cues[0],topic=tops[ci%tops.length];
@@ -1702,8 +1611,74 @@ function endColloc(){
     +'</div></div>';
 }
 function nySeason(){var d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=14);}
+/* Blitz: 60 seconds of right or wrong. Same seed = same sentences, so a link is a fair duel without a server */
+var bz=null,BZ_SEC=60;
+function rngOf(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function blitzDeck(seed){
+  var r=rngOf(seed),ids=Object.keys(X.drills).sort(),out=[];
+  for(var p=0;p<3;p++){var a=ids.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}a.forEach(function(id){var good=r()<.5;out.push({id:id,good:good,s:X.drills[id][good?1:(r()<.6?0:2)]});});}
+  return out;
+}
+function blitzStart(){
+  var d=bz&&bz.duel,seed=d?d.seed:1+Math.floor(Math.random()*999999);
+  bz={st:"play",duel:d||null,seed:seed,deck:blitzDeck(seed),i:0,score:0,combo:0,best:0,right:0,miss:[],last:null,end:Date.now()+BZ_SEC*1000};
+  clearInterval(gameTick);gameTick=setInterval(blitzTick,100);blitz();window.scrollTo(0,0);
+}
+function blitzTick(){
+  if(!bz||bz.st!=="play"||page!=="blitz"){clearInterval(gameTick);return;}
+  var left=Math.max(0,bz.end-Date.now()),b=document.getElementById("bzBar"),c=document.getElementById("bzClock");
+  if(b){b.style.width=(left/BZ_SEC/10)+"%";b.classList.toggle("hot",left<10000);}if(c)c.textContent=Math.ceil(left/1000);
+  if(left<=0)blitzEnd();
+}
+function blitzMult(){return 1+Math.min(4,Math.floor(bz.combo/4));}
+function blitzAnswer(v){
+  if(!bz||bz.st!=="play")return;
+  var it=bz.deck[bz.i],ok=v===it.good;
+  if(ok){bz.combo++;bz.right++;bz.best=Math.max(bz.best,bz.combo);bz.score+=blitzMult();}
+  else{bz.combo=0;bz.end-=3000;if(!bz.miss.some(function(m){return m.id===it.id;}))bz.miss.push({id:it.id,s:it.s,good:it.good});}
+  bz.last={ok:ok,good:it.good,right:X.drills[it.id][1]};bz.i++;
+  if(bz.i>=bz.deck.length){blitzEnd();return;}
+  blitz();
+}
+function blitzEnd(){
+  clearInterval(gameTick);bz.st="end";
+  S.blitz=S.blitz||{best:0,plays:0};bz.record=bz.score>S.blitz.best&&S.blitz.plays>0;S.blitz.best=Math.max(S.blitz.best,bz.score);S.blitz.plays++;
+  S.xrayErr=S.xrayErr||{};S.drill=S.drill||{};bz.miss.forEach(function(m){S.xrayErr[m.id]=(S.xrayErr[m.id]||0)+1;S.drill[m.id]={step:0,next:0};});
+  save();blitz();chrome();window.scrollTo(0,0);
+}
+function blitz(){
+  var fresh=localStorage.getItem('fp.funnel')!=='v2',top=fresh?funnelTop():"",d=bz&&bz.duel,who=d&&d.name?esc(d.name):L("Your friend","Ваш друг","Do‘stingiz");
+  if(fresh)document.body.classList.add("in-funnel");
+  if(!bz||bz.st==="intro"){
+    app.innerHTML=top+'<section class="surface bz-intro"><h1>'+(d?who+L(" scored "," набрал(а) ",": ")+d.score+(CURRENT_LANG==="uz"?" ball":"")+L(". Beat it.",". Побейте."," — yutib ko‘ring."):L("Blitz: 60 seconds","Блиц: 60 секунд","Blits: 60 soniya"))+'</h1><p>'+L("You see one sentence at a time. Decide: is it right, or is there a mistake? Four correct in a row raise the multiplier. A wrong answer costs 3 seconds.","Предложения идут по одному. Решайте: верно или есть ошибка? Четыре верных подряд повышают множитель. Ошибка отнимает 3 секунды.","Gaplar bittadan chiqadi. Qaror qiling: to‘g‘rimi yoki xato bormi? Ketma-ket to‘rtta to‘g‘ri javob ko‘paytirgichni oshiradi. Xato 3 soniyani oladi.")+(d?" "+L("You get exactly the same sentences.","Вам достанутся те же самые предложения.","Sizga aynan o‘sha gaplar tushadi."):"")+'</p><button class="btn btn-primary btn-xl" data-action="bz-start">'+(d?L("Accept the duel","Принять вызов","Chaqiruvni qabul qilish"):L("Start","Поехали","Boshladik"))+'</button>'+(S.blitz&&S.blitz.best?'<p class="bz-best">'+L("Your record: ","Ваш рекорд: ","Rekordingiz: ")+S.blitz.best+'</p>':'')+'</section>';
+    return;
+  }
+  if(bz.st==="play"){
+    var it=bz.deck[bz.i],left=Math.max(0,bz.end-Date.now()),l=bz.last;
+    app.innerHTML=top+'<section class="bz"><div class="bz-top"><span class="bz-score" aria-label="'+L("Score","Счёт","Hisob")+'">'+bz.score+(d?'<i> / '+d.score+'</i>':'')+'</span><span class="bz-mult'+(blitzMult()>1?" on":"")+'">×'+blitzMult()+'</span><span class="bz-clock" id="bzClock">'+Math.ceil(left/1000)+'</span></div><div class="bz-time"><i id="bzBar" class="'+(left<10000?"hot":"")+'" style="width:'+(left/BZ_SEC/10)+'%"></i></div>'
+      +'<div class="bz-card"><p lang="en">'+esc(it.s)+'</p></div>'
+      +'<div class="bz-btns"><button class="bz-no" data-action="bz-ans" data-value="0">'+L("Mistake","Ошибка","Xato")+'<kbd>←</kbd></button><button class="bz-yes" data-action="bz-ans" data-value="1">'+L("Correct","Верно","To‘g‘ri")+'<kbd>→</kbd></button></div>'
+      +'<p class="bz-last '+(l?(l.ok?"ok":"no"):"")+'" aria-live="polite">'+(l?'<b>'+(l.ok?"✓":"×")+'</b> <span lang="en">'+esc(l.right)+'</span>':'&nbsp;')+'</p></section>';
+    return;
+  }
+  var win=d?bz.score-d.score:0,tot=bz.i||0;
+  var head=d?(win>0?L("You won the duel","Вы выиграли дуэль","Duelda yutdingiz"):win<0?L("So close. Rematch?","Чуть-чуть не хватило. Реванш?","Ozgina qoldi. Revansh?"):L("A draw","Ничья","Durang")):bz.record?L("New record","Новый рекорд","Yangi rekord"):L("Time is up","Время вышло","Vaqt tugadi");
+  app.innerHTML=top+'<section class="bz-end"><div class="surface bz-sum"><h1>'+head+'</h1><div class="bz-big">'+bz.score+(d?'<i> : '+d.score+'</i>':'')+'</div>'
+    +'<div class="end-nums"><div><b>'+bz.right+'<i>/'+tot+'</i></b><small>'+L("correct","верно","to‘g‘ri")+'</small></div><div><b>×'+bz.best+'</b><small>'+L("best combo","лучшая серия","eng yaxshi seriya")+'</small></div></div>'
+    +'<div class="tx-actions"><button class="btn btn-primary" data-action="bz-share">'+(d?L("Send your score back","Отправить свой счёт","Hisobingizni yuborish"):L("Challenge a friend","Вызвать друга на дуэль","Do‘stni duelga chaqirish"))+'</button><button class="btn btn-outline" data-action="'+(d?"bz-start":"bz-new")+'">'+(d?L("Rematch","Реванш","Revansh"):L("Play again","Ещё раз","Yana bir marta"))+'</button></div></div>'
+    +(bz.miss.length?'<section class="surface bz-miss"><h2>'+L("What tripped you up","На чём вы споткнулись","Nimada adashdingiz")+'</h2><p class="lk-sub">'+L("These are now in your daily session.","Эти правила уже добавлены в занятие дня.","Bu qoidalar kunlik mashg‘ulotga qo‘shildi.")+'</p>'+bz.miss.slice(0,6).map(function(m){var r=X.ruleById(m.id);return '<div class="bz-row">'+(m.good?'':'<s lang="en">'+esc(m.s)+'</s>')+'<b lang="en">'+esc(X.drills[m.id][1])+'</b><p>'+esc(L(r.msg.en,r.msg.ru,r.msg.uz))+'</p></div>';}).join("")+'</section>':'')
+    +'<div class="tx-actions"><button class="btn '+(fresh?"btn-primary":"btn-outline")+'" data-page="'+(fresh?"home":"today")+'">'+(fresh?L("See what Alioth does","Посмотреть, что умеет Alioth","Alioth nima qila olishini ko‘rish"):L("Fix them in the daily session","Исправить в занятии дня","Kunlik mashg‘ulotda tuzatish"))+' →</button></div></section>';
+}
+function blitzShare(){
+  var n=S.profile&&S.profile.name?S.profile.name.split(" ")[0].slice(0,24):"",url="https://selavroco.github.io/alioth/#duel="+bz.seed+"."+bz.score+(n?"."+encodeURIComponent(n):"");
+  var txt=L("I scored "+bz.score+" in the 60-second IELTS grammar Blitz. Same sentences, your turn:","Мой счёт в Блице по грамматике IELTS: "+bz.score+" за 60 секунд. Те же предложения, твоя очередь:","IELTS grammatikasi bo‘yicha Blitsda 60 soniyada "+bz.score+" ball oldim. Gaplar o‘sha, navbat seniki:");
+  if(navigator.share){navigator.share({title:"Alioth",text:txt,url:url}).catch(function(){});return;}
+  window.open("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt),"_blank","noopener");
+}
+document.addEventListener("keydown",function(e){if(page==="blitz"&&bz&&bz.st==="play"&&!e.repeat&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();blitzAnswer(e.key==="ArrowRight");}});
+
 function games(){
-  app.innerHTML=heading(t('games.kicker'),t('games.title'),t('games.subtitle'))+'<div class="games-grid"><div class="game-card game-hero"><h3>'+L("Blitz","Блиц","Blits")+'</h3><p>'+L("60 seconds, one question: is the sentence right or wrong? Challenge a friend with a link.","60 секунд и один вопрос: предложение верное или с ошибкой? Вызовите друга по ссылке.","60 soniya va bitta savol: gap to‘g‘rimi yoki xatomi? Do‘stingizni havola orqali chaqiring.")+'</p><button class="btn btn-dark" data-page="blitz">'+L("Play","Играть","O‘ynash")+'</button></div><div class="game-card"><h3>IELTS Runner</h3><p>'+L("Reading speed game — spot the correct word before time runs out.","Игра на скорость: найдите нужное слово, пока не вышло время.","Tezlik o‘yini: vaqt tugaguncha to‘g‘ri so‘zni toping.")+'</p><button class="btn btn-primary" data-action="game-runner">'+L("Play","Играть","O‘ynash")+'</button></div><div class="game-card"><h3>Speak or Die</h3><p>'+L("Quick speaking drills on a timer.","Быстрые ответы вслух на время.","Vaqtga og‘zaki javoblar.")+'</p><button class="btn btn-primary" data-action="game-speak">'+L("Play","Играть","O‘ynash")+'</button></div><div class="game-card"><h3>Speaking Challenge</h3><p>'+L("Answer cue-card questions under pressure.","Ответ по карточке Part 2 с таймером.","Part 2 kartochkasi bo‘yicha taymerli javob.")+'</p><button class="btn btn-primary" data-action="game-challenge">'+L("Play","Играть","O‘ynash")+'</button></div>'+(nySeason()?'<div class="game-card ny-card"><h3 style="color:#b45309">✦ New Year Word Tree</h3><p>'+L("Educational New Year game — learn vocabulary and decorate the tree.","Новогодняя игра — учите слова и украшайте ёлку.","Yangi yil o‘yini — so‘z o‘rganing va daraxtni bezang.")+'</p><button class="btn btn-primary" data-action="game-nytree">'+L("Play","Играть","O‘ynash")+'</button></div>':'')+'<div class="game-card"><h3>Collocations</h3><p>'+L("Complete phrases with the word that fits best.","Подберите слово, которое сочетается с фразой.","Iboraga mos so‘zni tanlang.")+'</p><button class="btn btn-primary" data-action="game-colloc">'+L("Play","Играть","O‘ynash")+'</button></div></div>';
+  app.innerHTML=heading(t('games.kicker'),t('games.title'),t('games.subtitle'))+'<div class="games-grid"><div class="game-card"><h3>'+L("Blitz","Блиц","Blits")+'</h3><p>'+L("60 seconds, one question: is the sentence right or wrong? Challenge a friend with a link.","60 секунд и один вопрос: предложение верное или с ошибкой? Вызовите друга по ссылке.","60 soniya va bitta savol: gap to‘g‘rimi yoki xatomi? Do‘stingizni havola orqali chaqiring.")+'</p><button class="btn btn-primary" data-page="blitz">'+L("Play","Играть","O‘ynash")+'</button></div><div class="game-card"><h3>IELTS Runner</h3><p>'+L("Reading speed game — spot the correct word before time runs out.","Игра на скорость: найдите нужное слово, пока не вышло время.","Tezlik o‘yini: vaqt tugaguncha to‘g‘ri so‘zni toping.")+'</p><button class="btn btn-primary" data-action="game-runner">'+L("Play","Играть","O‘ynash")+'</button></div><div class="game-card"><h3>Speak or Die</h3><p>'+L("Quick speaking drills on a timer.","Быстрые ответы вслух на время.","Vaqtga og‘zaki javoblar.")+'</p><button class="btn btn-primary" data-action="game-speak">'+L("Play","Играть","O‘ynash")+'</button></div><div class="game-card"><h3>Speaking Challenge</h3><p>'+L("Answer cue-card questions under pressure.","Ответ по карточке Part 2 с таймером.","Part 2 kartochkasi bo‘yicha taymerli javob.")+'</p><button class="btn btn-primary" data-action="game-challenge">'+L("Play","Играть","O‘ynash")+'</button></div>'+(nySeason()?'<div class="game-card ny-card"><h3 style="color:#b45309">✦ New Year Word Tree</h3><p>'+L("Educational New Year game — learn vocabulary and decorate the tree.","Новогодняя игра — учите слова и украшайте ёлку.","Yangi yil o‘yini — so‘z o‘rganing va daraxtni bezang.")+'</p><button class="btn btn-primary" data-action="game-nytree">'+L("Play","Играть","O‘ynash")+'</button></div>':'')+'<div class="game-card"><h3>Collocations</h3><p>'+L("Complete phrases with the word that fits best.","Подберите слово, которое сочетается с фразой.","Iboraga mos so‘zni tanlang.")+'</p><button class="btn btn-primary" data-action="game-colloc">'+L("Play","Играть","O‘ynash")+'</button></div></div>';
 }
 function tools(){
   var num=function(id,label,max,step){return '<label>'+label+'<input id="'+id+'" type="number" inputmode="decimal" min="0" max="'+max+'" step="'+step+'"></label>';};
@@ -1850,7 +1825,9 @@ function settings(){
   +'<section class="set-card surface">'
     +'<div class="set-row"><div class="set-label"><b>'+t('settingsV2.language')+'</b><small>'+L("Interface language","Язык интерфейса","Interfeys tili")+'</small></div><div class="set-segs">'+langBtn('en','English')+langBtn('ru','Русский')+langBtn('uz','O‘zbek')+'</div></div>'
     +'<div class="set-row"><div class="set-label"><b>'+t('settingsV2.colourTheme')+'</b><small>'+L("Light is calm in the day, dark at night.","Светлая — днём, тёмная — вечером.","Kunduzi yorug‘, kechasi to‘q.")+'</small></div><div class="set-segs">'+themeBtn('light',t('settingsV2.light'))+themeBtn('dark',t('settingsV2.dark'))+'</div></div>'
-    +'<div class="set-row"><div class="set-label"><b>'+L("Sounds","Звуки","Tovushlar")+'</b><small>'+L("Short signals for answers and wins.","Короткие сигналы на ответы и победы.","Javob va g‘alaba uchun qisqa signallar.")+'</small></div><button class="set-toggle '+(st.sound!==false?'on':'')+'" data-action="sound-toggle" role="switch" aria-checked="'+(st.sound!==false)+'"><i></i><span>'+(st.sound!==false?L("On","Вкл","Yoqilgan"):L("Off","Выкл","O‘chiq"))+'</span></button></div>'
+    +'<div class="set-row"><div class="set-label"><b>'+t('settingsV2.accent')+'</b></div><div class="accent-row set-swatches">'
+      +["coral","violet","ocean","teal","amber","pink"].map(function(k){return '<button class="accent-swatch '+(st.accent===k?'active':'')+'" data-action="accent" data-value="'+k+'" title="'+k+'"><i style="background:'+(ACCENTS[k].a)+'"></i></button>';}).join("")
+    +'</div></div>'
     +'<div class="set-row"><div class="set-label"><b>'+L("Study reminders","Напоминания о занятиях","Mashq eslatmalari")+'</b><small>'+L("A gentle nudge to keep your streak.","Мягкое напоминание, чтобы не терять серию.","Seriyani saqlash uchun muloyim eslatma.")+'</small></div><button class="set-toggle '+(st.reminders?'on':'')+'" data-action="reminder-toggle" role="switch" aria-checked="'+!!st.reminders+'"><i></i><span>'+(st.reminders?L("On","Вкл","Yoqilgan"):L("Off","Выкл","O‘chiq"))+'</span></button></div>'
     +'<div class="set-row"><div class="set-label"><b>'+t('data.account')+'</b><small>'+(server?esc(account):currentLocalUser()?esc(currentLocalUser().email):L("Sign in to sync progress across devices.","Войдите, чтобы синхронизировать прогресс.","Sinxron uchun kiring."))+'</small></div><button class="btn btn-outline btn-sm" data-action="open-account">'+(server||currentLocalUser()?t('accountV2.connected'):t('accountV2.signIn'))+'</button></div>'
     +'<div class="set-row set-progress"><div class="set-label"><b>'+t('settingsV2.yourData')+'</b><small>'+(server?t('status.cloudNote'):t('status.backupNote'))+'</small></div>'
@@ -1859,8 +1836,19 @@ function settings(){
     +'<div class="set-row set-danger"><div class="set-label"><b>'+t('settingsV2.clearData')+'</b><small>'+L("Export a backup first — this cannot be undone.","Сначала экспортируйте копию — действие нельзя отменить.","Avval zaxira oling — qaytarib bo‘lmaydi.")+'</small></div><button class="btn btn-outline btn-sm set-clear-btn" data-action="clear-data">'+t('settingsV2.clearBtn')+'</button></div>'
   +'</section>';
 }
-var ACCENTS={coral:{a:"#d92d20",s:"#fdeceb",p:"#7c3aed"},violet:{a:"#4f46e5",s:"#eceafd",p:"#4f46e5"},ocean:{a:"#2563eb",s:"#dbeafe",p:"#06b6d4"},teal:{a:"#0f766e",s:"#ccfbf1",p:"#4f46e5"},amber:{a:"#b45309",s:"#fef3c7",p:"#e11d48"},pink:{a:"#db2777",s:"#fce7f3",p:"#8b5cf6"}};
-function applyAccent(){}
+var ACCENTS={coral:{a:"#ff4d4d",s:"#ffe6e6",p:"#a855f7"},violet:{a:"#7c3aed",s:"#ede9fe",p:"#ff4d4d"},ocean:{a:"#2563eb",s:"#dbeafe",p:"#06b6d4"},teal:{a:"#0d9488",s:"#ccfbf1",p:"#4f46e5"},amber:{a:"#d97706",s:"#fef3c7",p:"#e11d48"},pink:{a:"#db2777",s:"#fce7f3",p:"#8b5cf6"}};
+function applyAccent(){
+  var key=(S.settings&&S.settings.accent)||"coral";
+  var ac=ACCENTS[key]||ACCENTS.coral;
+  var r=document.documentElement.style;
+  var dark=S.settings&&S.settings.theme==="dark",mix=function(c){return dark?"color-mix(in srgb,"+c+" 72%,white)":c;},soft=dark?"color-mix(in srgb,"+ac.a+" 24%,#141d2e)":ac.s;
+  r=document.body.style;
+  r.setProperty("--accent",mix(ac.a));
+  r.setProperty("--btn",key==="coral"||!ACCENTS[key]?"#d92d20":ac.a);
+  r.setProperty("--accent-soft",soft);
+  r.setProperty("--accent-purple",mix(ac.p));
+  r.setProperty("--accent-purple-soft",soft);
+}
 function speakWord(w){
   if(!w)return;
   try{stopAudio(true);}catch(e){}
@@ -1897,21 +1885,12 @@ document.addEventListener("click",function(e){
   if(!b.dataset.action){nav(b.dataset.page);return;}
   var a=b.dataset.action;
   if(a==="today-start"){startSession();return;}
-  if(a==="bz-start"){blitzStart();return;}
-  if(a==="bz-ans"){blitzAnswer(b.dataset.value==="1");return;}
-  if(a==="bz-share"){blitzShare();return;}
-  if(a==="bz-card"){storyCard();return;}
-  if(a==="bz-new"){bz=null;blitz();return;}
-  if(a==="ld-ans"){ldAnswer(b.dataset.value==="1");return;}
-  if(a==="ld-next"){ldq.i++;ldq.val=null;ldPaint();return;}
-  if(a==="sound-toggle"){S.settings.sound=S.settings.sound===false;save();settings();snd("ok",1);return;}
-  if(a==="install-app"){if(installEvt){installEvt.prompt();installEvt=null;b.hidden=true;}return;}
   if(a==="today-kind"){startSession(b.dataset.kind);return;}
   if(a==="tx-answer"){txAnswer(Number(b.dataset.index));return;}
   if(a==="tx-check"){var ti=document.getElementById("txInput"),tv=ti?ti.value:ses.val;if(!tv||(tv.trim&&!tv.trim())){toast(L("Write an answer first.","Сначала впишите ответ.","Avval javob yozing."));return;}txAnswer(tv);return;}
   if(a==="tx-multi"){var mv=Array.isArray(ses.val)?ses.val.slice():[],mi=Number(b.dataset.index),mp=mv.indexOf(mi);if(mp>=0)mv.splice(mp,1);else mv.push(mi);ses.val=mv;b.classList.toggle("on",mp<0);return;}
   if(a==="tx-reveal"){ses.val=0;today();return;}
-  if(a==="tx-rate"){var wi=ses.items[ses.i],g=Number(b.dataset.grade);reviewWord(wi.id,g);if(g>0){ses.ok++;ses.xp=(ses.xp||0)+5;S.xp=(S.xp||0)+5;snd("ok",1);}txNext();return;}
+  if(a==="tx-rate"){var wi=ses.items[ses.i],g=Number(b.dataset.grade);reviewWord(wi.id,g);if(g>0)ses.ok++;txNext();return;}
   if(a==="tx-next"){txNext();return;}
   if(a==="share-app"){shareApp(b.dataset.kind);return;}
   if(a==="xr-sel"){xrSelect(Number(b.dataset.index));return;}
@@ -1979,6 +1958,10 @@ document.addEventListener("click",function(e){
   if(a==="clear-ai-key"){localStorage.removeItem('fp.openaiKey');var ki2=document.getElementById("aiKeyInput");if(ki2)ki2.value="";toast("AI key removed.");return;}
   if(a==="save-api-base"){var av=(document.getElementById("apiBaseInput")||{}).value||"";av=String(av).trim().replace(/\/+$/,"");if(av&&!/^https?:\/\//i.test(av)){toast("Enter a URL starting with https://");return;}if(av)localStorage.setItem('fp.apiBase',av);else localStorage.removeItem('fp.apiBase');toast(av?"Server URL saved. Sign in to sync.":"Using the built-in local server.");render();return;}
   if(a==="clear-api-base"){localStorage.removeItem('fp.apiBase');toast("Using the built-in local server.");render();return;}
+  if(a==="bz-start"){blitzStart();return;}
+  if(a==="bz-ans"){blitzAnswer(b.dataset.value==="1");return;}
+  if(a==="bz-share"){blitzShare();return;}
+  if(a==="bz-new"){bz=null;blitz();return;}
   if(a==="accent"){S.settings.accent=b.dataset.value;save();render();return;}
   if(a==="vocab-speak"){var vw=S.vocab.find(function(x){return x.id===b.dataset.id;});if(vw)speakWord(vw.word+(vw.example?". "+vw.example:""));return;}
   if(a==="share-cert"){var ob=overallBand();var txt="Alioth IELTS practice certificate \u00b7 "+certName()+" \u00b7 Overall practice band: "+(ob!==null?ob.toFixed(1):"\u2014")+" \u00b7 https://selavroco.github.io/alioth/";if(navigator.share){navigator.share({title:"Alioth certificate",text:txt}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("Certificate text copied \u2014 paste it anywhere to share.");});}else{toast(txt);}return;}
@@ -2074,7 +2057,8 @@ document.getElementById("themeToggle").onclick=function(){S.settings.theme=S.set
 document.getElementById("accountButton").onclick=dataDrawer;
 document.getElementById("sidebarToggle").onclick=function(){var x=document.body.classList.toggle("sidebar-collapsed");this.setAttribute("aria-expanded",String(!x));this.textContent=x?"›":"‹";};
 window.addEventListener("beforeunload",function(e){if(unsavedWork()){e.preventDefault();e.returnValue="";}});
-window.addEventListener("hashchange",function(){if(!guardLeave()){history.replaceState(null,"",""+(page?"#"+page:""));return;}var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","today","xray","pricing","settings"].indexOf(p)>=0){if(p===page&&!run)return;stopAudio(true);page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(pricingTick);clearInterval(planLoadTick);clearInterval(saleTick);render();}});
+window.addEventListener("hashchange",function(){if(/^#duel=/.test(location.hash))location.reload();});
+window.addEventListener("hashchange",function(){if(!guardLeave()){history.replaceState(null,"",""+(page?"#"+page:""));return;}var p=location.hash.slice(1);if(["home","mocks","writing","speaking","plan","vocab","games","tools","results","profile","today","xray","blitz","pricing","settings"].indexOf(p)>=0){if(p===page&&!run)return;stopAudio(true);page=p;run=null;clearInterval(examTick);clearInterval(gameTick);clearInterval(pricingTick);clearInterval(planLoadTick);clearInterval(saleTick);render();}});
 function localUsers(){try{return JSON.parse(localStorage.getItem('fp.users')||'{}');}catch(e){return {};}}
 function saveLocalUsers(u){try{localStorage.setItem('fp.users',JSON.stringify(u));}catch(e){}}
 function currentLocalUser(){var em=localStorage.getItem('fp.session');if(!em)return null;var u=localUsers()[em];return u?Object.assign({email:em},u):null;}
@@ -2148,7 +2132,7 @@ async function oauthFinish(provider,payload){
     server=true;csrf=x.csrf;account=x.user.email;admin=!!(x.user&&x.user.admin);ai=!!(x.features&&x.features.aiEvaluation);
     localStorage.removeItem('fp.session');
     var local=S;S=Object.assign(fresh(),x.data||{});
-    S.settings=Object.assign({theme:"light",accent:"violet",dailyGoal:20},S.settings||{});
+    S.settings=Object.assign({theme:"light",accent:"coral",dailyGoal:20},S.settings||{});
     var sa=Array.isArray(S.attempts)?S.attempts:[],la=Array.isArray(local.attempts)?local.attempts:[];
     if(la.length>sa.length)S.attempts=la;
     if((!S.profile||!S.profile.name)&&local.profile)S.profile=local.profile;

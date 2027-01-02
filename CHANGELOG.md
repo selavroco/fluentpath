@@ -1,20 +1,17 @@
 # Alioth (@alioth by selvaro) — Changelog
 
-## 4.0 — Night sky (Jan 2027)
+## 4.1 — Original design back (Jan 2027)
 
-### New
-- **New identity**: night sky, yellow star, new logo and icons, Unbounded + Onest fonts served from the repo (no Google Fonts), one colour per exam paper. Lives in `theme.css`.
-- **The Big Dipper week**: every daily session lights one of seven stars, Monday to Sunday. Alioth is one of them.
-- **Blitz**: 60 seconds of "correct or mistake?" with combos and a multiplier. Missed rules go into the daily session.
-- **Duels by link**: `#duel=<seed>.<score>.<name>` gives a friend the same sentences. No server needed.
-- **Story picture** of a Blitz score, XP and levels, combo, sounds (can be turned off), star burst (off with reduced motion).
-- **Playable first screen**: five sentences before any sign-up.
+### Restored
+- The original look: logo, violet-to-red buttons, coral accent, DM Sans and Inter, menu icons, home page, Writing banner, accent colour picker. The night-sky theme of 4.0 is gone.
 
-### Fixed
-- After submitting a mock the page opened at the bottom instead of at the score.
-- Reading text faded in slowly when an exam opened.
-- Text smaller than 12px raised to 12px.
+### Kept or improved
+- **Blitz** and duels by link, now a card in Games: 60 seconds of "correct or mistake?"; missed rules go into the daily session.
+- Home shows the daily session, streak, days to the exam and where marks are lost, inside the original layout.
+- First screen: clearer headline, what is free, and honest answers about scores, test length and data.
+- After submitting a mock the page opens at the score, and exam text appears at once.
 - Search pages no longer call the shorter mocks full length.
+- The selected language, Task 1 / Task 2 tab and page labels are readable.
 
 ## 3.0 — Find what costs you the band (Jan 2027)
 

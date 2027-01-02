@@ -15,8 +15,8 @@
   <meta property="og:title" content="IELTS Listening Practice — практика аудирования с таймером | Alioth">
   <meta property="og:description" content="Практика IELTS Listening: 5 полных мок-тестов с аудио, 4 секции и 40 вопросов, тайминг экзамена, транскрипт и разбор ответов. Диагностика за 2 минуты.">
   <meta property="og:url" content="https://selavroco.github.io/alioth/listening/ru/">
-  <meta property="og:image" content="https://selavroco.github.io/alioth/assets/og.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://selavroco.github.io/alioth/assets/alioth-logo.png">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="IELTS Listening Practice — практика аудирования с таймером | Alioth">
   <meta name="twitter:description" content="Практика IELTS Listening: 5 полных мок-тестов с аудио, 4 секции и 40 вопросов, тайминг экзамена, транскрипт и разбор ответов. Диагностика за 2 минуты.">
   <link rel="icon" type="image/svg+xml" href="../../logo.svg">
@@ -24,13 +24,9 @@
   <link rel="manifest" href="../../manifest.webmanifest">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Сколько длится мок-тест Listening?","acceptedAnswer":{"@type":"Answer","text":"Около 30 минут на 40 вопросов плюс короткие паузы подготовки перед секциями. Записи короче экзаменационных."}},{"@type":"Question","name":"Можно ли переслушать аудио?","acceptedAnswer":{"@type":"Answer","text":"В Exam Mode аудио звучит один раз и перемотка отключена. После сдачи Review Mode открывает повтор и полный транскрипт."}},{"@type":"Question","name":"Это официальный балл?","acceptedAnswer":{"@type":"Answer","text":"Нет. Alioth показывает предварительную оценку по собственным ключам — это оригинальная практика, а не официальный балл IELTS."}}]}</script>
   <style>
-@font-face{font-family:Onest;src:url(../../assets/fonts/onest-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Onest;src:url(../../assets/fonts/onest-cyrillic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Unbounded;src:url(../../assets/fonts/unbounded-latin-wght-normal.woff2) format('woff2');font-weight:200 900;font-display:swap}
-@font-face{font-family:Unbounded;src:url(../../assets/fonts/unbounded-cyrillic-wght-normal.woff2) format('woff2');font-weight:200 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-:root{--bg:#f1f3fb;--surface:#fff;--ink:#0b1033;--muted:#59628a;--border:#dde3f2;--accent:#2545e8;--purple:#2545e8;--radius:20px}
+:root{--bg:#f7f8fa;--surface:#fff;--ink:#14213a;--muted:#4f5f7c;--border:#e2e8f0;--accent:#d92d20;--purple:#7c3aed;--radius:16px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Onest,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Inter','DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--purple)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:6px}
 .site-header{background:var(--surface);border-bottom:1px solid var(--border)}
@@ -40,7 +36,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--purple);outline-off
 .brand small{display:block;font-size:11px;color:var(--muted);font-weight:600}
 .lang-switch{margin-left:auto;display:flex;gap:6px}
 .lang-switch a{padding:8px 14px;border:1px solid var(--border);border-radius:999px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;min-height:38px;display:inline-flex;align-items:center}
-.lang-switch a[aria-current="page"]{background:#0b1033;color:#fff;border-color:#0b1033}
+.lang-switch a[aria-current="page"]{background:#111827;color:#fff;border-color:#111827}
 .lang-switch a:hover{border-color:var(--purple);color:var(--purple)}
 .lang-switch a[aria-current="page"]:hover{color:#fff}
 .shell{max-width:960px;margin:0 auto;padding:28px 20px 56px}
@@ -48,7 +44,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--purple);outline-off
 .crumbs a{color:var(--muted);text-decoration:none}
 .crumbs a:hover{color:var(--purple);text-decoration:underline}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px}
-h1,h2{font-family:Unbounded,Onest,sans-serif}h1 em{font-style:normal;color:#ffce2e}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--purple),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:18px;color:#33415e;max-width:720px;margin:0 0 22px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;margin:0 0 18px;box-shadow:0 1px 2px rgba(20,33,58,.05)}
 h2{font-size:21px;letter-spacing:-.01em;margin:0 0 12px}
@@ -58,13 +54,13 @@ h2{font-size:21px;letter-spacing:-.01em;margin:0 0 12px}
 .card p:last-child{margin-bottom:0}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none}
-.btn-primary{background:#ffce2e;color:#0b1033;box-shadow:0 4px 0 #d69c00}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--accent));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.22)}
 .btn-primary:hover{filter:brightness(1.07)}
 .btn-outline{background:var(--surface);border:1px solid var(--border);color:var(--ink)}
 .btn-outline:hover{border-color:var(--purple);color:var(--purple)}
 .skill-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
 .skill-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-decoration:none;color:var(--ink)}
-.skill-card:hover{border-color:var(--purple);box-shadow:0 8px 24px rgba(37,69,232,.12)}
+.skill-card:hover{border-color:var(--purple);box-shadow:0 8px 24px rgba(124,58,237,.12)}
 .skill-card b{display:block;font-size:16px;margin-bottom:4px}
 .skill-card span{font-size:13px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted)}
@@ -77,8 +73,6 @@ footer.site-footer{border-top:1px solid var(--border);background:var(--surface)}
 .footer-in a{color:var(--muted);text-decoration:none;font-weight:700}
 .footer-in a:hover{color:var(--purple)}
 @media(max-width:720px){.skill-cards{grid-template-columns:1fr}.card{padding:20px}.shell{padding:20px 14px 48px}.cta .btn{width:100%}}
-.site-header{background:#0b1033;border:0}.brand,.brand small{color:#fff}.brand small{color:#ffce2e}.lang-switch a{color:#d3d9f7;border-color:#ffffff3d}.lang-switch a[aria-current="page"],.lang-switch a[aria-current="page"]:hover{background:#fff;color:#0b1033;border-color:#fff}.lang-switch a:hover{color:#ffce2e;border-color:#ffce2e}
-.shell>h1{background:#0b1033;color:#fff;border-radius:28px 28px 0 0;margin:0;padding:40px 32px 14px;font-size:clamp(25px,4.2vw,40px)}.shell>.lead{background:#0b1033;color:#c9d0f2;border-radius:0 0 28px 28px;max-width:none;margin:0 0 18px;padding:0 32px 36px}h2{font-size:19px}.card{border-width:2px;box-shadow:none}
 </style>
 </head>
 <body>
